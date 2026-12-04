@@ -24,6 +24,7 @@ describe('MusicaPage', () => {
     alterar: vi.fn(),
     alterarStatus: vi.fn(),
     excluir: vi.fn(),
+    definirTom: vi.fn(),
     removerTom: vi.fn(),
   };
   const momentos = umRecurso<MomentoLiturgico[]>([
@@ -106,6 +107,63 @@ describe('MusicaPage', () => {
     });
     expect(avisos.sucesso).toHaveBeenCalledWith('Música cadastrada.');
     expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['..'], expect.anything());
+  });
+
+  it('no cadastro, guarda o tom escolhido e grava depois de criar a musica', async () => {
+    api.criar.mockResolvedValue(umaMusica({ id: 12 }));
+    api.definirTom.mockResolvedValue(umaMusica({ id: 12 }));
+    folha.open.mockReturnValue({ afterDismissed: () => of({ acao: 'definido', tom: ana }) });
+    const { tela, fixture } = await abrirTela();
+
+    digitar(tela, 'Título', 'Noite de Paz');
+    botao(tela, 'add Definir tom de um vocalista')!.click();
+    await fixture.whenStable();
+
+    expect(folha.open).toHaveBeenCalledWith(expect.anything(), {
+      data: { musica: null, tons: [], tom: null },
+    });
+    expect(tela.textContent).toContain('Ana');
+    expect(api.definirTom).not.toHaveBeenCalled();
+
+    await salvar(tela, fixture);
+
+    expect(api.criar).toHaveBeenCalled();
+    expect(api.definirTom).toHaveBeenCalledWith(12, 8, 'A');
+    expect(avisos.sucesso).toHaveBeenCalledWith('Música cadastrada.');
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['..'], expect.anything());
+  });
+
+  it('no cadastro, remover um tom so tira da lista, sem confirmar', async () => {
+    folha.open.mockReturnValueOnce({ afterDismissed: () => of({ acao: 'definido', tom: ana }) });
+    const { tela, fixture } = await abrirTela();
+    botao(tela, 'add Definir tom de um vocalista')!.click();
+    await fixture.whenStable();
+
+    folha.open.mockReturnValueOnce({ afterDismissed: () => of({ acao: 'remover' }) });
+    [...tela.querySelectorAll<HTMLButtonElement>('[mat-list-item]')]
+      .find((item) => item.textContent?.includes('Ana'))!
+      .click();
+    await fixture.whenStable();
+
+    expect(confirmacao.perguntar).not.toHaveBeenCalled();
+    expect(tela.textContent).toContain('Nenhum vocalista tem tom nesta música.');
+  });
+
+  it('se um tom falha depois de criar, abre a musica salva e mostra o erro', async () => {
+    const erro = new ErroApi(409, 'Este ministeriado não tem função de voz.');
+    api.criar.mockResolvedValue(umaMusica({ id: 12 }));
+    api.definirTom.mockRejectedValue(erro);
+    folha.open.mockReturnValue({ afterDismissed: () => of({ acao: 'definido', tom: ana }) });
+    const { tela, fixture } = await abrirTela();
+    digitar(tela, 'Título', 'Noite de Paz');
+    botao(tela, 'add Definir tom de um vocalista')!.click();
+    await fixture.whenStable();
+
+    await salvar(tela, fixture);
+
+    expect(avisos.erro).toHaveBeenCalledWith(erro);
+    expect(avisos.sucesso).not.toHaveBeenCalled();
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['..', 12], expect.anything());
   });
 
   it('recusa tom e link em formato errado antes de chamar o backend', async () => {

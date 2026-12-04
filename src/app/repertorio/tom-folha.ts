@@ -13,16 +13,25 @@ import { MusicaApi } from './musica-api';
 import { MENSAGEM_DE_TOM_INVALIDO, normalizarTom, tomValido } from './tom';
 
 export interface DadosDaFolhaDeTom {
-  musica: Musica;
+  /**
+   * A música já salva, ou `null` no cadastro de uma música nova: aí a folha não chama a API e
+   * só devolve o tom escolhido, que a página grava depois de criar a música.
+   */
+  musica: Musica | null;
+  /** Os tons que a música (salva ou ainda no formulário) já tem. */
+  tons: TomDoVocalista[];
   /** `null` para definir o tom de um vocalista que ainda não tem. */
   tom: TomDoVocalista | null;
 }
 
 /**
- * Salvar acontece aqui dentro e devolve a música atualizada; remover fica com a página, que
- * pede confirmação.
+ * Numa música salva, salvar acontece aqui dentro e devolve a música atualizada; numa música
+ * nova, devolve só o tom (`definido`). Remover fica com a página.
  */
-export type ResultadoDaFolhaDeTom = { acao: 'salvo'; musica: Musica } | { acao: 'remover' };
+export type ResultadoDaFolhaDeTom =
+  | { acao: 'salvo'; musica: Musica }
+  | { acao: 'definido'; tom: TomDoVocalista }
+  | { acao: 'remover' };
 
 /** Tom de um vocalista numa música, em folha inferior. */
 @Component({
@@ -91,14 +100,17 @@ export class TomFolha {
 
   /** Quem pode ter tom (o backend confere de novo) e ainda não tem nesta música. */
   protected readonly vocalistas = computed(() => {
-    const comTom = new Set(this.dados.musica.tonsVocalistas.map((tom) => tom.ministeriadoId));
-    const pagina = this.ministeriados.hasValue() ? this.ministeriados.value() : undefined;
-    return (pagina?.conteudo ?? []).filter(
+    const comTom = new Set(this.dados.tons.map((tom) => tom.ministeriadoId));
+    return this.ativos().filter(
       (ministeriado) =>
         !comTom.has(ministeriado.id) &&
         ministeriado.funcoes.some((funcao) => funcao.tipo === 'VOZ'),
     );
   });
+
+  private readonly ativos = computed(() =>
+    this.ministeriados.hasValue() ? this.ministeriados.value().conteudo : [],
+  );
 
   protected readonly formulario = form(
     signal<{ ministeriadoId: number | null; tom: string }>({
@@ -118,6 +130,17 @@ export class TomFolha {
     evento.preventDefault();
     void submit(this.formulario, async (formulario) => {
       const { ministeriadoId, tom } = formulario().value();
+      if (this.dados.musica === null) {
+        const nome =
+          this.dados.tom?.nome ??
+          this.ativos().find((ministeriado) => ministeriado.id === ministeriadoId)?.nome ??
+          '';
+        this.folha.dismiss({
+          acao: 'definido',
+          tom: { ministeriadoId: ministeriadoId!, nome, tom: normalizarTom(tom) },
+        });
+        return undefined;
+      }
       try {
         const musica = await this.api.definirTom(
           this.dados.musica.id,

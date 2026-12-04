@@ -140,6 +140,36 @@ test('define, troca e remove o tom de um vocalista', async ({ page, request }) =
   await expect(page.getByText('Nenhum vocalista tem tom nesta música.')).toBeVisible();
 });
 
+test('cadastra a musica nova ja com o tom de dois vocalistas', async ({ page, request }) => {
+  const id = await criarMinisterio(request, nomeUnico('Versões'));
+  const voz = await idDaFuncao(request, id, 'Voz');
+  for (const nome of ['Ana Voz', 'Bia Voz']) {
+    await criarMinisteriado(request, id, { nome, email: emailUnico('voz'), funcaoIds: [voz] });
+  }
+
+  await page.goto(`/m/${id}/repertorio/nova`);
+  await page.getByLabel('Título', { exact: true }).fill('Ressuscitou');
+  for (const [vocalista, tom] of [
+    ['Ana Voz', 'a'],
+    ['Bia Voz', 'D'],
+  ]) {
+    await page.getByRole('button', { name: 'Definir tom de um vocalista' }).click();
+    await page.getByRole('combobox', { name: 'Vocalista' }).click();
+    await page.getByRole('option', { name: vocalista }).click();
+    await page.getByLabel('Tom', { exact: true }).fill(tom);
+    await page.getByRole('button', { name: 'Salvar' }).last().click();
+    await expect(page.getByRole('button', { name: new RegExp(vocalista) })).toBeVisible();
+  }
+  await expect(page.getByText('Os tons são gravados junto com a música')).toBeVisible();
+  await semRolagemHorizontal(page);
+
+  await page.getByRole('button', { name: 'Salvar' }).first().click();
+  await expect(page).toHaveURL(new RegExp(`/m/${id}/repertorio$`));
+  await page.getByText('Ressuscitou').click();
+  await expect(page.getByRole('button', { name: /Ana Voz/ })).toContainText('A');
+  await expect(page.getByRole('button', { name: /Bia Voz/ })).toContainText('D');
+});
+
 test('so exclui musica que nao esta em escala', async ({ page, request }) => {
   const id = await criarMinisterio(request, nomeUnico('Excluir música'));
   const usada = await criarMusica(request, id, { titulo: 'Usada' });
