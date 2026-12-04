@@ -68,7 +68,9 @@ $largura-menu: 15rem;
   font: var(--mat-sys-label-medium);
   text-decoration: none;
 
-  &.ativo {
+  // `destacado`: "Mais" nas telas que se abrem a partir dele (ver Shell.emSubtelaDeMais).
+  &.ativo,
+  &.destacado {
     color: var(--mat-sys-primary);
     font-weight: 600;
   }
@@ -118,7 +120,8 @@ $largura-menu: 15rem;
     border-radius: 1.75rem;
     font: var(--mat-sys-label-large);
 
-    &.ativo {
+    &.ativo,
+    &.destacado {
       background: var(--mat-sys-secondary-container);
       color: var(--mat-sys-on-secondary-container);
     }

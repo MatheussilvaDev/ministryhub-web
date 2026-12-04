@@ -26,7 +26,9 @@ Angular 22, TypeScript 6, Angular Material 3 + CDK, Signal Forms, Vitest (`ng te
 - **Erros**: toda falha HTTP chega como `ErroApi` (`erroInterceptor`). Em formulário, devolva `errosDaApi(formulario, erro)` na `action` do `submit()`: 400 vai para os campos, o resto para o topo do formulário. Fora de formulário, `Avisos.erro(erro)`.
 - **Ministério**: rotas por ministério ficam sob `/m/:ministerioId` (o `ministerioGuard` carrega o ministério); o `ministerioInterceptor` põe o `X-Ministerio-Id`. Nunca monte o cabeçalho à mão. Ministério inativo: `MinisterioAtual.somenteLeitura()` desabilita os botões de escrita.
 - **Datas** em pt-BR, no fuso do ministério (`-03:00`, configurado no `DatePipe`).
-- **Ações destrutivas** (inativar, excluir, cancelar) pedem confirmação com `Confirmacao.perguntar(...)`.
+- **Ações que não se desfazem ou que travam o uso** (excluir, cancelar, inativar o ministério) pedem confirmação com `Confirmacao.perguntar(...)`. Ativar e desativar um cadastro (função, momento) não pedem: desfazem com um toque.
+- **Cadastro simples = lista + folha.** A lista abre o formulário numa folha inferior (`<Entidade>Folha`). Salvar acontece na folha, com os erros no formulário; a folha devolve `'alternarStatus'` ou `'excluir'` e a lista faz o resto (confirmação, chamada, aviso, `reload()`). Ver `funcao/`.
+- **Trocar de ministério recria a tela** (`@for` com `track` no id em volta do `<router-outlet>` do `Shell`), então os componentes não precisam reagir à troca.
 - Toda tela é carregada sob demanda (`loadComponent`). Orçamento do bundle inicial: 500 kB (aviso), 1 MB (erro).
 - Nomes do domínio em português sem acento (`Ministeriado`, `Funcao`); termos técnicos em inglês (`Api`, `Page`, `routes`). Página: `<nome>-page.ts`, classe `<Nome>Page`.
 

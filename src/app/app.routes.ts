@@ -1,11 +1,13 @@
 import type { Routes } from '@angular/router';
 
 import { ministerioGuard } from './core/ministerio.guard';
-import { EmBrevePage } from './em-breve/em-breve-page';
 
 /** Tela de um bloco futuro da etapa 9 (ver `docs/specs/etapa-9-frontend.md` no backend). */
 function emBreve(titulo: string, bloco: string) {
-  return { component: EmBrevePage, data: { titulo, texto: `Esta tela chega no bloco ${bloco}.` } };
+  return {
+    loadComponent: () => import('./em-breve/em-breve-page').then((m) => m.EmBrevePage),
+    data: { titulo, texto: `Esta tela chega no bloco ${bloco}.` },
+  };
 }
 
 /** Toda tela é carregada sob demanda, para o primeiro acesso pela rede do celular ser leve. */
@@ -24,8 +26,16 @@ export const routes: Routes = [
       { path: 'escalas', title: 'Escalas', ...emBreve('Escalas', '9e') },
       { path: 'ministeriados', title: 'Ministeriados', ...emBreve('Ministeriados', '9c') },
       { path: 'repertorio', title: 'Repertório', ...emBreve('Repertório', '9d') },
-      { path: 'funcoes', title: 'Funções', ...emBreve('Funções', '9b') },
-      { path: 'momentos', title: 'Momentos litúrgicos', ...emBreve('Momentos litúrgicos', '9b') },
+      {
+        path: 'funcoes',
+        title: 'Funções',
+        loadComponent: () => import('./funcao/funcoes-page').then((m) => m.FuncoesPage),
+      },
+      {
+        path: 'momentos',
+        title: 'Momentos litúrgicos',
+        loadComponent: () => import('./momento/momentos-page').then((m) => m.MomentosPage),
+      },
       {
         path: 'mais',
         title: 'Mais',

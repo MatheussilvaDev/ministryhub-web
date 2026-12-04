@@ -21,7 +21,13 @@
 
 <nav class="navegacao" aria-label="Navegação principal">
   @for (item of itens; track item.rota) {
-    <a class="item" [routerLink]="item.rota" routerLinkActive="ativo" ariaCurrentWhenActive="page">
+    <a
+      class="item"
+      [routerLink]="item.rota"
+      routerLinkActive="ativo"
+      ariaCurrentWhenActive="page"
+      [class.destacado]="item.rota === 'mais' && emSubtelaDeMais()"
+    >
       <mat-icon aria-hidden="true">{{ item.icone }}</mat-icon>
       <span>{{ item.rotulo }}</span>
     </a>
@@ -29,5 +35,9 @@
 </nav>
 
 <main class="conteudo">
-  <router-outlet />
+  <!-- Recria a tela ao trocar de ministério: o Angular reaproveitaria o componente, com os
+       dados do ministério anterior. -->
+  @for (id of [ministerios.atual()?.id]; track id) {
+    <router-outlet />
+  }
 </main>

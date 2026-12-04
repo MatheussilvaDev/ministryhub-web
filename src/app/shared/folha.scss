@@ -1,0 +1,43 @@
+// Estilo comum dos formulários em folha inferior (bottom sheet).
+h2 {
+  margin: 0.5rem 0 1rem;
+  font: var(--mat-sys-title-large);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.aviso-leitura {
+  margin: 0 0 1rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.5rem 0 1rem;
+}
+
+.acoes-secundarias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+button {
+  min-height: 48px;
+}
+
+.excluir {
+  color: var(--mat-sys-error);
+}
