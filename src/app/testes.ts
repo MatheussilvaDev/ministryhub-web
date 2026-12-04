@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 import { signal } from '@angular/core';
 
-import type { Funcao, Ministeriado, Ministerio, PaginaDeMinisteriados } from './api/tipos';
+import type { Funcao, Ministeriado, Ministerio, Musica, PaginaDeMinisteriados } from './api/tipos';
 
 /** Ministério de exemplo para os testes unitários. */
 export function umMinisterio(dados: Partial<Ministerio> = {}): Ministerio {
@@ -35,10 +35,34 @@ export function umMinisteriado(dados: Partial<Ministeriado> = {}): Ministeriado 
   };
 }
 
-export function umaPagina(
-  conteudo: Ministeriado[],
-  dados: Partial<PaginaDeMinisteriados> = {},
-): PaginaDeMinisteriados {
+export function umaMusica(dados: Partial<Musica> = {}): Musica {
+  return {
+    id: 3,
+    titulo: 'Noite de Paz',
+    artista: 'Franz Gruber',
+    tomOriginal: 'G',
+    linkCifra: null,
+    linkReferencia: null,
+    observacoes: null,
+    ativa: true,
+    podeExcluir: true,
+    momentos: [],
+    tonsVocalistas: [],
+    ...dados,
+  };
+}
+
+/** Página de qualquer lista paginada do backend. */
+export function umaPagina<T>(
+  conteudo: T[],
+  dados: Partial<Omit<PaginaDeMinisteriados, 'conteudo'>> = {},
+): {
+  conteudo: T[];
+  pagina: number;
+  tamanho: number;
+  totalElementos: number;
+  totalPaginas: number;
+} {
   return {
     conteudo,
     pagina: 0,

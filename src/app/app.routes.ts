@@ -24,6 +24,8 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'escalas' },
       { path: 'escalas', title: 'Escalas', ...emBreve('Escalas', '9e') },
+      // O histórico de uma música já aponta para a escala; a tela chega no 9e.
+      { path: 'escalas/:id', title: 'Escala', ...emBreve('Escala', '9e') },
       {
         path: 'ministeriados',
         title: 'Ministeriados',
@@ -42,7 +44,21 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./ministeriado/ministeriado-page').then((m) => m.MinisteriadoPage),
       },
-      { path: 'repertorio', title: 'Repertório', ...emBreve('Repertório', '9d') },
+      {
+        path: 'repertorio',
+        title: 'Repertório',
+        loadComponent: () => import('./repertorio/musicas-page').then((m) => m.MusicasPage),
+      },
+      {
+        path: 'repertorio/nova',
+        title: 'Nova música',
+        loadComponent: () => import('./repertorio/musica-page').then((m) => m.MusicaPage),
+      },
+      {
+        path: 'repertorio/:id',
+        title: 'Música',
+        loadComponent: () => import('./repertorio/musica-page').then((m) => m.MusicaPage),
+      },
       {
         path: 'funcoes',
         title: 'Funções',

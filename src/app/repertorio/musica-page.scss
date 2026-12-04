@@ -1,0 +1,48 @@
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  a {
+    min-height: 48px;
+  }
+}
+
+.momentos {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  border: none;
+
+  legend {
+    margin-bottom: 0.5rem;
+    font: var(--mat-sys-title-small);
+  }
+}
+
+.secao {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+
+  h2 {
+    margin: 0;
+    font: var(--mat-sys-title-medium);
+  }
+
+  > button {
+    align-self: flex-start;
+    min-height: 48px;
+  }
+}
+
+.tom {
+  font: var(--mat-sys-title-medium);
+  color: var(--mat-sys-on-surface);
+}
+
+.carregar-mais {
+  align-self: center;
+  min-height: 48px;
+}

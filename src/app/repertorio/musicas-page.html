@@ -1,0 +1,87 @@
+<h1>Repertório</h1>
+
+<div class="busca">
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+    <mat-label>Buscar por título ou artista</mat-label>
+    <input
+      #campoDeBusca
+      matInput
+      type="search"
+      autocomplete="off"
+      [value]="busca()"
+      (input)="busca.set(campoDeBusca.value)"
+    />
+  </mat-form-field>
+  <button mat-stroked-button type="button" (click)="abrirFiltros()">
+    <mat-icon>tune</mat-icon>
+    Filtros
+  </button>
+</div>
+
+@if (etiquetas().length > 0) {
+  <mat-chip-set aria-label="Filtros ativos">
+    @for (etiqueta of etiquetas(); track etiqueta.chave) {
+      <mat-chip (removed)="tirarFiltro(etiqueta.chave)">
+        {{ etiqueta.texto }}
+        <button matChipRemove [attr.aria-label]="'Tirar o filtro ' + etiqueta.texto">
+          <mat-icon>cancel</mat-icon>
+        </button>
+      </mat-chip>
+    }
+  </mat-chip-set>
+}
+
+@if (resposta.isLoading() && musicas().length === 0) {
+  <app-esqueleto />
+} @else if (erroAoCarregar(); as erro) {
+  <app-estado-vazio icone="cloud_off" titulo="Não deu para carregar" [texto]="erro">
+    <button mat-stroked-button type="button" (click)="resposta.reload()">Tentar de novo</button>
+  </app-estado-vazio>
+} @else if (musicas().length === 0) {
+  <app-estado-vazio
+    icone="library_music"
+    titulo="Nenhuma música por aqui"
+    texto="Cadastre as músicas que o ministério toca, com o tom e o link da cifra."
+  />
+} @else {
+  @if (total() !== undefined) {
+    <p class="total">{{ total() }} {{ total() === 1 ? 'música' : 'músicas' }}</p>
+  }
+  <mat-nav-list class="lista">
+    @for (musica of musicas(); track musica.id) {
+      <a mat-list-item [routerLink]="[musica.id]">
+        <span matListItemTitle>{{ musica.titulo }}</span>
+        @if (subtitulo(musica); as texto) {
+          <span matListItemLine>{{ texto }}</span>
+        }
+        @if (!musica.ativa) {
+          <app-chip-de-status matListItemMeta [ativo]="false" rotuloInativo="Desativada" />
+        }
+      </a>
+    }
+  </mat-nav-list>
+  @if (temMais()) {
+    <button
+      mat-stroked-button
+      type="button"
+      class="carregar-mais"
+      [disabled]="resposta.isLoading()"
+      (click)="carregarMais()"
+    >
+      Carregar mais
+    </button>
+  }
+}
+
+<button
+  mat-fab
+  extended
+  type="button"
+  class="botao-flutuante"
+  [disabled]="ministerios.somenteLeitura()"
+  (click)="nova()"
+>
+  <mat-icon>add</mat-icon>
+  Nova música
+</button>

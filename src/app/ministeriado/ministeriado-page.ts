@@ -89,7 +89,7 @@ function modeloDe(ministeriado: Ministeriado | undefined): Modelo {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ministeriado-page.html',
-  styleUrl: './ministeriado-page.scss',
+  styleUrls: ['../shared/formulario-page.scss', './ministeriado-page.scss'],
 })
 export class MinisteriadoPage {
   private readonly api = inject(MinisteriadoApi);
@@ -108,6 +108,13 @@ export class MinisteriadoPage {
   protected readonly novo = computed(() => this.idNumerico() === undefined);
 
   protected readonly ministeriado = this.api.detalhe(this.idNumerico);
+  /**
+   * O ministeriado como está agora no backend. Inativar e reativar atualizam só esta cópia,
+   * para não apagar o que a pessoa já digitou no formulário.
+   */
+  protected readonly atual = linkedSignal(() =>
+    this.ministeriado.hasValue() ? this.ministeriado.value() : undefined,
+  );
   private readonly todasAsFuncoes = inject(FuncaoApi).lista(signal(undefined));
   protected readonly rotuloDoTipo = ROTULO_DO_TIPO_MINISTERIADO;
   protected readonly alterandoStatus = signal(false);
@@ -212,11 +219,10 @@ export class MinisteriadoPage {
     const status = ministeriado.status === 'ATIVO' ? 'INATIVO' : 'ATIVO';
     this.alterandoStatus.set(true);
     try {
-      await this.api.alterarStatus(ministeriado.id, status);
+      this.atual.set(await this.api.alterarStatus(ministeriado.id, status));
       this.avisos.sucesso(
         status === 'ATIVO' ? 'Ministeriado reativado.' : 'Ministeriado inativado.',
       );
-      this.ministeriado.reload();
     } catch (erro) {
       this.avisos.erro(erro);
     } finally {
