@@ -1,0 +1,87 @@
+.resumo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  p {
+    margin: 0;
+  }
+
+  .linha {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .quando {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font: var(--mat-sys-body-large);
+
+    mat-icon {
+      color: var(--mat-sys-on-surface-variant);
+    }
+  }
+
+  .observacoes {
+    white-space: pre-line;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .editar {
+    align-self: flex-start;
+    min-height: 48px;
+  }
+}
+
+.realizada {
+  font: var(--mat-sys-label-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.secao {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+
+  h2 {
+    margin: 0;
+    font: var(--mat-sys-title-medium);
+  }
+
+  > button {
+    align-self: flex-start;
+    min-height: 48px;
+  }
+}
+
+.inativo {
+  color: var(--mat-sys-error);
+}
+
+.confirmacao {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font: var(--mat-sys-label-large);
+
+  small {
+    font: var(--mat-sys-label-small);
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.confirmacao.confirmado {
+  color: var(--mat-sys-primary);
+}
+
+.confirmacao.recusado {
+  color: var(--mat-sys-error);
+}
+
+.confirmacao.pendente {
+  color: var(--mat-sys-on-surface-variant);
+}

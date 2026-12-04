@@ -163,7 +163,7 @@ test('so exclui quem nao esta em escala', async ({ page, request }) => {
 
 test('ministerio inativo abre o cadastro so para leitura', async ({ page, request }) => {
   const id = await criarMinisterio(request, nomeUnico('Inativo'));
-  const ministeriado = await criarMinisteriado(request, id, {
+  await criarMinisteriado(request, id, {
     nome: 'Somente Leitura',
     email: emailUnico('leitura'),
     funcaoIds: [await idDaFuncao(request, id, 'Voz')],

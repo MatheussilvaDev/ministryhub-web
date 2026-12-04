@@ -59,19 +59,44 @@ export async function criarMinisteriado(
   return ((await resposta.json()) as { id: number }).id;
 }
 
-/** Cria uma escala em rascunho daqui a uma semana, das 19h às 21h. */
+/** Data `aaaa-mm-dd` daqui a `dias` dias, no fuso do ministério. */
+export function daquiA(dias: number): string {
+  const data = new Date(Date.now() + dias * 24 * 3600 * 1000);
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(data);
+}
+
+/** Cria uma escala em rascunho (por padrão daqui a uma semana, das 19h às 21h). */
 export async function criarEscala(
   request: APIRequestContext,
   ministerioId: number,
+  dados: { titulo?: string; dias?: number; inicio?: string; fim?: string } = {},
 ): Promise<number> {
-  const inicio = new Date(Date.now() + 7 * 24 * 3600 * 1000);
-  const fim = new Date(inicio.getTime() + 2 * 3600 * 1000);
+  const dia = daquiA(dados.dias ?? 7);
   const escala = await request.post('/api/v1/escalas', {
     headers: { 'X-Ministerio-Id': String(ministerioId) },
-    data: { titulo: 'Missa', inicio: inicio.toISOString(), fim: fim.toISOString() },
+    data: {
+      titulo: dados.titulo ?? 'Missa',
+      inicio: `${dia}T${dados.inicio ?? '19:00'}:00-03:00`,
+      fim: `${dia}T${dados.fim ?? '21:00'}:00-03:00`,
+    },
   });
   expect(escala.status()).toBe(201);
   return ((await escala.json()) as { id: number }).id;
+}
+
+/** Adiciona o ministeriado à escala, nas funções dadas. */
+export async function adicionarIntegrante(
+  request: APIRequestContext,
+  ministerioId: number,
+  escalaId: number,
+  ministeriadoId: number,
+  funcaoIds: number[],
+): Promise<void> {
+  const resposta = await request.post(`/api/v1/escalas/${escalaId}/integrantes`, {
+    headers: { 'X-Ministerio-Id': String(ministerioId) },
+    data: { ministeriadoId, funcaoIds },
+  });
+  expect(resposta.ok()).toBe(true);
 }
 
 /** Põe o ministeriado numa escala daqui a uma semana, o que impede excluí-lo. */
@@ -82,11 +107,7 @@ export async function escalar(
   funcaoId: number,
 ): Promise<void> {
   const id = await criarEscala(request, ministerioId);
-  const integrante = await request.post(`/api/v1/escalas/${id}/integrantes`, {
-    headers: { 'X-Ministerio-Id': String(ministerioId) },
-    data: { ministeriadoId, funcaoIds: [funcaoId] },
-  });
-  expect(integrante.ok()).toBe(true);
+  await adicionarIntegrante(request, ministerioId, id, ministeriadoId, [funcaoId]);
 }
 
 /** Cadastra uma música direto na API. */

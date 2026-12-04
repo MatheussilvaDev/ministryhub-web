@@ -1,0 +1,85 @@
+<h2>{{ atual ? atual.titulo : 'Pôr uma música' }}</h2>
+
+@if (!atual) {
+  <mat-form-field>
+    <mat-label>Música</mat-label>
+    <input
+      #campoBusca
+      matInput
+      type="search"
+      autocomplete="off"
+      [matAutocomplete]="opcoesDeMusica"
+      (input)="busca.set(campoBusca.value); escolhida.set(null)"
+    />
+    <mat-autocomplete
+      #opcoesDeMusica="matAutocomplete"
+      [displayWith]="nomeDaMusica"
+      (optionSelected)="escolhida.set($event.option.value)"
+    >
+      @for (musica of encontradas(); track musica.id) {
+        <mat-option [value]="musica">
+          {{ musica.titulo }}
+          @if (musica.artista) {
+            <small> · {{ musica.artista }}</small>
+          }
+        </mat-option>
+      }
+    </mat-autocomplete>
+    <mat-hint>Busque pelo título ou artista no repertório.</mat-hint>
+  </mat-form-field>
+}
+
+<mat-form-field>
+  <mat-label>Momento</mat-label>
+  <mat-select [value]="momentoId()" (selectionChange)="momentoId.set($event.value)">
+    <mat-option [value]="null">Sem momento</mat-option>
+    @for (momento of opcoesDeMomento(); track momento.id) {
+      <mat-option [value]="momento.id">{{ momento.nome }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+
+<mat-form-field>
+  <mat-label>Vocalista</mat-label>
+  <mat-select [value]="vocalistaId()" (selectionChange)="vocalistaId.set($event.value)">
+    <mat-option [value]="null">Sem vocalista</mat-option>
+    @for (integrante of vocalistas; track integrante.id) {
+      <mat-option [value]="integrante.ministeriadoId">{{ integrante.nome }}</mat-option>
+    }
+  </mat-select>
+  @if (vocalistas.length === 0) {
+    <mat-hint>Escale alguém com função de voz para escolher o vocalista.</mat-hint>
+  }
+</mat-form-field>
+
+<mat-form-field>
+  <mat-label>Tom</mat-label>
+  <input
+    #campoTom
+    matInput
+    autocomplete="off"
+    autocapitalize="characters"
+    [value]="tom()"
+    (input)="tom.set(campoTom.value)"
+  />
+  <mat-hint>Vazio: o tom do vocalista ou, sem ele, o original.</mat-hint>
+</mat-form-field>
+
+@if (erro(); as mensagem) {
+  <p class="erro-formulario" role="alert">{{ mensagem }}</p>
+}
+
+<div class="acoes">
+  <button mat-button type="button" (click)="fechar()">Voltar</button>
+  <button mat-flat-button type="button" [disabled]="salvando()" (click)="salvar()">
+    {{ atual ? 'Salvar' : 'Pôr na escala' }}
+  </button>
+</div>
+
+@if (atual) {
+  <div class="acoes-secundarias">
+    <button mat-button type="button" class="excluir" [disabled]="salvando()" (click)="tirar()">
+      Tirar da escala
+    </button>
+  </div>
+}

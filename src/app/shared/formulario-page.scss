@@ -70,3 +70,14 @@ mat-form-field {
     bottom: 0;
   }
 }
+
+// Dois campos lado a lado (início e fim), que cabem juntos já nos 360 px.
+.horarios {
+  display: flex;
+  gap: 0.5rem;
+
+  mat-form-field {
+    flex: 1;
+    min-width: 0;
+  }
+}

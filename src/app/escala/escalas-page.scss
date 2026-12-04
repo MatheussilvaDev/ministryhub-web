@@ -1,0 +1,20 @@
+.titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+
+  button {
+    min-height: 48px;
+  }
+}
+
+.cancelada [matListItemTitle] {
+  text-decoration: line-through;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+// O slot de meta da lista estica o conteúdo; a etiqueta fica no tamanho dela.
+.meta {
+  align-self: flex-start;
+}
