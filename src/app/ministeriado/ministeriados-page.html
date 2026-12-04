@@ -1,0 +1,85 @@
+<h1>Ministeriados</h1>
+
+<div class="busca">
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+    <mat-label>Buscar pelo nome</mat-label>
+    <input
+      #campoDeBusca
+      matInput
+      type="search"
+      autocomplete="off"
+      [value]="busca()"
+      (input)="busca.set(campoDeBusca.value)"
+    />
+  </mat-form-field>
+  <button mat-stroked-button type="button" (click)="abrirFiltros()">
+    <mat-icon>tune</mat-icon>
+    Filtros
+  </button>
+</div>
+
+@if (etiquetas().length > 0) {
+  <mat-chip-set aria-label="Filtros ativos">
+    @for (etiqueta of etiquetas(); track etiqueta.chave) {
+      <mat-chip (removed)="tirarFiltro(etiqueta.chave)">
+        {{ etiqueta.texto }}
+        <button matChipRemove [attr.aria-label]="'Tirar o filtro ' + etiqueta.texto">
+          <mat-icon>cancel</mat-icon>
+        </button>
+      </mat-chip>
+    }
+  </mat-chip-set>
+}
+
+@if (resposta.isLoading() && ministeriados().length === 0) {
+  <app-esqueleto />
+} @else if (erroAoCarregar(); as erro) {
+  <app-estado-vazio icone="cloud_off" titulo="Não deu para carregar" [texto]="erro">
+    <button mat-stroked-button type="button" (click)="resposta.reload()">Tentar de novo</button>
+  </app-estado-vazio>
+} @else if (ministeriados().length === 0) {
+  <app-estado-vazio
+    icone="groups"
+    titulo="Ninguém por aqui"
+    texto="Cadastre quem serve no ministério, com as funções de cada um."
+  />
+} @else {
+  @if (total() !== undefined) {
+    <p class="total">{{ total() }} {{ total() === 1 ? 'ministeriado' : 'ministeriados' }}</p>
+  }
+  <mat-nav-list class="lista">
+    @for (ministeriado of ministeriados(); track ministeriado.id) {
+      <a mat-list-item [routerLink]="[ministeriado.id]">
+        <span matListItemTitle>{{ ministeriado.nome }}</span>
+        <span matListItemLine>{{ resumoDasFuncoes(ministeriado) }}</span>
+        @if (ministeriado.status === 'INATIVO') {
+          <app-chip-de-status matListItemMeta [ativo]="false" />
+        }
+      </a>
+    }
+  </mat-nav-list>
+  @if (temMais()) {
+    <button
+      mat-stroked-button
+      type="button"
+      class="carregar-mais"
+      [disabled]="resposta.isLoading()"
+      (click)="carregarMais()"
+    >
+      Carregar mais
+    </button>
+  }
+}
+
+<button
+  mat-fab
+  extended
+  type="button"
+  class="botao-flutuante"
+  [disabled]="ministerios.somenteLeitura()"
+  (click)="novo()"
+>
+  <mat-icon>person_add</mat-icon>
+  Novo ministeriado
+</button>
