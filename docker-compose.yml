@@ -1,0 +1,41 @@
+# Sistema completo em containers: banco, backend (construído direto do repositório do backend)
+# e frontend.
+#   docker compose up --build   -> abra http://localhost:8000
+# No dia a dia de desenvolvimento, prefira `npm start` com o backend rodando pelo README dele.
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ministryhub
+      POSTGRES_USER: ministryhub
+      POSTGRES_PASSWORD: ministryhub
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ministryhub -d ministryhub']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: https://github.com/MatheussilvaDev/MinistryHub.git#main
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/ministryhub
+      DB_USER: ministryhub
+      DB_PASSWORD: ministryhub
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build: .
+    environment:
+      BACKEND_URL: http://backend:8080
+    ports:
+      - '${WEB_PORT:-8000}:80'
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

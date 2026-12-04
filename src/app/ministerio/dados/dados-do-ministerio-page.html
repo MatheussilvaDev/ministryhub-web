@@ -1,0 +1,45 @@
+<h1>Dados do ministério</h1>
+
+<dl class="dados">
+  <div>
+    <dt>Código</dt>
+    <dd data-testid="codigo">{{ ministerio().id }}</dd>
+  </div>
+  <div>
+    <dt>Situação</dt>
+    <dd><app-chip-de-status [ativo]="ministerio().status === 'ATIVO'" /></dd>
+  </div>
+  <div>
+    <dt>Criado em</dt>
+    <dd>{{ ministerio().criadoEm | date: 'dd/MM/yyyy' }}</dd>
+  </div>
+</dl>
+
+<form novalidate (submit)="renomear($event)">
+  <mat-form-field>
+    <mat-label>Nome do ministério</mat-label>
+    <input matInput autocomplete="organization" [formField]="renomeacao.nome" />
+    @for (erro of renomeacao.nome().errors(); track erro.kind) {
+      <mat-error>{{ erro.message }}</mat-error>
+    }
+  </mat-form-field>
+  @for (erro of renomeacao().errors(); track $index) {
+    <p class="erro-formulario" role="alert">{{ erro.message }}</p>
+  }
+  <button mat-flat-button type="submit" [disabled]="renomeacao().submitting()">Salvar nome</button>
+</form>
+
+<section class="situacao" aria-labelledby="titulo-situacao">
+  <h2 id="titulo-situacao">Situação</h2>
+  @if (ministerio().status === 'ATIVO') {
+    <p>Inativar deixa o ministério só para consulta. Nenhum dado é apagado.</p>
+    <button mat-stroked-button type="button" [disabled]="alterandoStatus()" (click)="inativar()">
+      Inativar ministério
+    </button>
+  } @else {
+    <p>O ministério está inativo: dá para consultar, mas não alterar.</p>
+    <button mat-flat-button type="button" [disabled]="alterandoStatus()" (click)="reativar()">
+      Reativar ministério
+    </button>
+  }
+</section>

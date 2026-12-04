@@ -1,0 +1,133 @@
+// Mobile-first: os estilos base são os do celular; a media query só acrescenta o layout largo.
+$altura-navegacao: 4rem;
+$largura-menu: 15rem;
+
+:host {
+  display: block;
+  min-height: 100%;
+}
+
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--mat-sys-surface-container);
+}
+
+.seletor {
+  max-width: 100%;
+  min-height: 48px;
+  font: var(--mat-sys-title-medium);
+}
+
+.nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.faixa-inativo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 1rem;
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+
+  span {
+    flex: 1;
+  }
+}
+
+.conteudo {
+  padding: 1rem 1rem calc(#{$altura-navegacao} + 1rem);
+}
+
+.navegacao {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  height: $altura-navegacao;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--mat-sys-surface-container);
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  min-width: 48px;
+  min-height: 48px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+  text-decoration: none;
+
+  &.ativo {
+    color: var(--mat-sys-primary);
+    font-weight: 600;
+  }
+}
+
+@media (min-width: 960px) {
+  :host {
+    display: grid;
+    grid-template-areas:
+      'topo topo'
+      'faixa faixa'
+      'navegacao conteudo';
+    grid-template-columns: $largura-menu 1fr;
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .topo {
+    grid-area: topo;
+  }
+
+  .faixa-inativo {
+    grid-area: faixa;
+  }
+
+  .conteudo {
+    grid-area: conteudo;
+  }
+
+  .navegacao {
+    grid-area: navegacao;
+    position: sticky;
+    top: 4rem;
+    align-self: start;
+    grid-auto-flow: row;
+    grid-auto-rows: 3.5rem;
+    height: auto;
+    padding: 0.5rem;
+    border-top: none;
+    background: none;
+  }
+
+  .item {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 1rem;
+    padding: 0 1rem;
+    border-radius: 1.75rem;
+    font: var(--mat-sys-label-large);
+
+    &.ativo {
+      background: var(--mat-sys-secondary-container);
+      color: var(--mat-sys-on-secondary-container);
+    }
+  }
+
+  .conteudo {
+    width: 100%;
+    max-width: 60rem;
+    padding: 1.5rem;
+    box-sizing: border-box;
+  }
+}

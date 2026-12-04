@@ -1,0 +1,50 @@
+# CLAUDE.md
+
+Contexto e regras para quem desenvolve no frontend do MinistryHub (pessoas e agentes).
+
+## O projeto
+
+Frontend Angular do [MinistryHub](https://github.com/MatheussilvaDev/MinistryHub) (backend Java/Spring em outro repositório). O coordenador de um ministério de música cuida de funções, ministeriados, repertório e escalas. Primeiro usuário real: Ministério de Música Maranathá. Também é portfólio, então clareza e testes importam tanto quanto funcionar.
+
+Fonte da verdade (no repositório do backend):
+
+- `docs/specs/etapa-9-frontend.md`: escopo, telas por bloco (9a a 9e), decisões do grupo 5 e a seção **Mobile-first**.
+- `docs/decisoes.md` e `docs/adr/`: decisões do sistema.
+- Swagger do backend (`/swagger-ui.html`): contrato da API.
+
+## Stack
+
+Angular 22, TypeScript 6, Angular Material 3 + CDK, Signal Forms, Vitest (`ng test`), Playwright, ESLint + Prettier, npm. Sem NgRx, sem Tailwind, sem SSR.
+
+## Regras
+
+- **Mobile-first.** Estilos base para 360 px; `@media (min-width: 600px | 960px)` só acrescenta. Alvos de toque com pelo menos 48 × 48 px; nada depende de hover; listas em cartões no celular; filtros e diálogos como folha inferior (`MatBottomSheet`); nenhuma tela com rolagem horizontal (o e2e confere).
+- **Componentes standalone, `OnPush`, signals.** `input()`/`output()`, `inject()`, controle de fluxo `@if`/`@for`. Sem NgModules, sem `any`.
+- **Tipos da API só do `schema.d.ts`**, pelos apelidos de `src/app/api/tipos.ts`. Nunca escreva uma interface que repita um DTO. Mudou o backend: `npm run api:tipos` e commite o `schema.d.ts`.
+- **Serviços de API escritos à mão** (`<Entidade>Api`), um por feature: escritas devolvem `Promise` (encaixam no `submit()` dos Signal Forms); leituras de lista usam `httpResource`.
+- **O backend tem as regras.** O formulário valida só o que ajuda quem digita (obrigatório, tamanho, formato). A mensagem mostrada é sempre a do backend, sem reescrever.
+- **Erros**: toda falha HTTP chega como `ErroApi` (`erroInterceptor`). Em formulário, devolva `errosDaApi(formulario, erro)` na `action` do `submit()`: 400 vai para os campos, o resto para o topo do formulário. Fora de formulário, `Avisos.erro(erro)`.
+- **Ministério**: rotas por ministério ficam sob `/m/:ministerioId` (o `ministerioGuard` carrega o ministério); o `ministerioInterceptor` põe o `X-Ministerio-Id`. Nunca monte o cabeçalho à mão. Ministério inativo: `MinisterioAtual.somenteLeitura()` desabilita os botões de escrita.
+- **Datas** em pt-BR, no fuso do ministério (`-03:00`, configurado no `DatePipe`).
+- **Ações destrutivas** (inativar, excluir, cancelar) pedem confirmação com `Confirmacao.perguntar(...)`.
+- Toda tela é carregada sob demanda (`loadComponent`). Orçamento do bundle inicial: 500 kB (aviso), 1 MB (erro).
+- Nomes do domínio em português sem acento (`Ministeriado`, `Funcao`); termos técnicos em inglês (`Api`, `Page`, `routes`). Página: `<nome>-page.ts`, classe `<Nome>Page`.
+
+## Como rodar e testar
+
+```bash
+npm start              # precisa do backend em localhost:8080
+npm test               # Vitest
+npm run lint && npm run format:check
+npm run e2e            # Playwright, backend no ar
+```
+
+- Teste unitário de componente: `TestBed.createComponent`, API trocada por `vi.fn()` (`{ provide: FuncaoApi, useValue: { listar } }`), dados de exemplo em `src/app/testes.ts`.
+- Teste de serviço de API: `provideHttpClientTesting()` + `HttpTestingController`, conferindo método, URL e corpo.
+- E2e: cada teste cria os próprios dados pela API (`e2e/apoio.ts`, nomes com `nomeUnico`), porque o banco é compartilhado entre os perfis. Chame `semRolagemHorizontal(page)` em toda tela nova.
+- Nomes de teste descrevem o comportamento em português.
+
+## Fluxo de trabalho
+
+- Um bloco da etapa 9 por branch e PR, com CI verde e revisão do Matheus antes do merge.
+- Prefira código explícito e pequeno a abstrações espertas; explique no PR o que não for óbvio.
