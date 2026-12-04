@@ -1,0 +1,85 @@
+<header class="marca">
+  <mat-icon aria-hidden="true">music_note</mat-icon>
+  <h1>MinistryHub</h1>
+  <p>Escalas, repertório e ministeriados do seu ministério, no celular.</p>
+</header>
+
+@if (criado(); as ministerio) {
+  <mat-card appearance="outlined" class="criado" role="status">
+    <mat-card-header>
+      <mat-card-title>Ministério criado</mat-card-title>
+      <mat-card-subtitle>{{ ministerio.nome }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <p class="codigo">
+        Código <strong data-testid="codigo-criado">{{ ministerio.id }}</strong>
+      </p>
+      <p>
+        Guarde este código. Ainda não há login: é com ele que você ou outro coordenador abre o
+        ministério em outro aparelho.
+      </p>
+    </mat-card-content>
+    <mat-card-actions align="end">
+      <button mat-flat-button type="button" (click)="entrar(ministerio)">Entrar</button>
+    </mat-card-actions>
+  </mat-card>
+} @else {
+  @if (ministerios.usados().length > 0) {
+    <section aria-labelledby="titulo-usados">
+      <h2 id="titulo-usados">Neste aparelho</h2>
+      <mat-nav-list>
+        @for (usado of ministerios.usados(); track usado.id) {
+          <a mat-list-item [routerLink]="['/m', usado.id]">
+            <mat-icon matListItemIcon aria-hidden="true">groups</mat-icon>
+            <span matListItemTitle>{{ usado.nome }}</span>
+            <span matListItemLine>Código {{ usado.id }}</span>
+          </a>
+        }
+      </mat-nav-list>
+    </section>
+  }
+
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Criar ministério</mat-card-title>
+    </mat-card-header>
+    <form novalidate (submit)="criar($event)">
+      <mat-card-content>
+        <mat-form-field>
+          <mat-label>Nome do ministério</mat-label>
+          <input matInput autocomplete="organization" [formField]="criacao.nome" />
+          @for (erro of criacao.nome().errors(); track erro.kind) {
+            <mat-error>{{ erro.message }}</mat-error>
+          }
+        </mat-form-field>
+        @for (erro of criacao().errors(); track $index) {
+          <p class="erro-formulario" role="alert">{{ erro.message }}</p>
+        }
+      </mat-card-content>
+      <mat-card-actions align="end">
+        <button mat-flat-button type="submit" [disabled]="criacao().submitting()">Criar</button>
+      </mat-card-actions>
+    </form>
+  </mat-card>
+
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Abrir pelo código</mat-card-title>
+      <mat-card-subtitle>O código aparece ao criar o ministério.</mat-card-subtitle>
+    </mat-card-header>
+    <form novalidate (submit)="abrir($event)">
+      <mat-card-content>
+        <mat-form-field>
+          <mat-label>Código</mat-label>
+          <input matInput type="number" inputmode="numeric" [formField]="abertura.codigo" />
+          @for (erro of abertura.codigo().errors(); track erro.kind) {
+            <mat-error>{{ erro.message }}</mat-error>
+          }
+        </mat-form-field>
+      </mat-card-content>
+      <mat-card-actions align="end">
+        <button mat-stroked-button type="submit" [disabled]="abertura().submitting()">Abrir</button>
+      </mat-card-actions>
+    </form>
+  </mat-card>
+}

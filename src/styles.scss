@@ -1,0 +1,44 @@
+// Tema Material 3. As cores e fontes das telas vêm das variáveis --mat-sys-*.
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$violet-palette,
+        tertiary: mat.$orange-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  // Segue o tema claro ou escuro do celular.
+  color-scheme: light dark;
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-large);
+  margin: 0;
+  height: 100%;
+}
+
+.erro-formulario {
+  margin: 0;
+  color: var(--mat-sys-error);
+}
+
+// No celular, o aviso (snackbar) aparece acima da barra de navegação inferior.
+@media (max-width: 959.98px) {
+  .mat-mdc-snack-bar-container {
+    margin-bottom: 4.5rem !important;
+  }
+}

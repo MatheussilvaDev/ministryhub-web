@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Lint, testes e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - name: Formatação (Prettier)
+        run: npm run format:check
+      - name: Lint
+        run: npm run lint
+      - name: Testes unitários (Vitest)
+        run: npm test -- --watch=false
+      - name: Build de produção
+        run: npm run build
+
+  e2e:
+    name: E2e contra o backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Checkout do backend (main)
+        uses: actions/checkout@v4
+        with:
+          repository: MatheussilvaDev/MinistryHub
+          path: backend
+
+      - name: Subir banco e backend
+        run: |
+          docker compose --project-directory backend --profile app up -d --build
+          curl --retry 60 --retry-delay 2 --retry-all-errors -sf http://localhost:8080/actuator/health
+
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # O schema.d.ts é versionado; se o backend mudou e ninguém regerou, o CI avisa aqui.
+      - name: Tipos em dia com o OpenAPI do backend
+        run: |
+          npm run api:tipos
+          git diff --exit-code -- src/app/api/schema.d.ts
+
+      - name: Instalar navegadores do Playwright
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: E2e (celular Android, iPhone e computador)
+        run: npm run e2e
+
+      - name: Publicar relatório do Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-playwright
+          path: playwright-report/
+          if-no-files-found: ignore
+
+      - name: Logs do backend
+        if: failure()
+        run: docker compose --project-directory backend --profile app logs app

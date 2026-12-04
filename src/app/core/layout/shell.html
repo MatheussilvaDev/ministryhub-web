@@ -1,0 +1,33 @@
+<mat-toolbar class="topo">
+  <button
+    mat-button
+    type="button"
+    class="seletor"
+    aria-label="Trocar de ministério"
+    (click)="trocarDeMinisterio()"
+  >
+    <span class="nome">{{ ministerios.atual()?.nome }}</span>
+    <mat-icon iconPositionEnd>expand_more</mat-icon>
+  </button>
+</mat-toolbar>
+
+@if (ministerios.somenteLeitura()) {
+  <div class="faixa-inativo" role="status">
+    <mat-icon aria-hidden="true">lock</mat-icon>
+    <span>Ministério inativo: só leitura.</span>
+    <a mat-button routerLink="ministerio">Reativar</a>
+  </div>
+}
+
+<nav class="navegacao" aria-label="Navegação principal">
+  @for (item of itens; track item.rota) {
+    <a class="item" [routerLink]="item.rota" routerLinkActive="ativo" ariaCurrentWhenActive="page">
+      <mat-icon aria-hidden="true">{{ item.icone }}</mat-icon>
+      <span>{{ item.rotulo }}</span>
+    </a>
+  }
+</nav>
+
+<main class="conteudo">
+  <router-outlet />
+</main>
