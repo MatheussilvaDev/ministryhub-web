@@ -1,0 +1,50 @@
+<h1>Momentos litúrgicos</h1>
+
+<mat-button-toggle-group
+  class="filtro"
+  aria-label="Quais momentos mostrar"
+  hideSingleSelectionIndicator
+  [value]="filtro()"
+  (change)="filtro.set($event.value)"
+>
+  <mat-button-toggle value="ativos">Ativos</mat-button-toggle>
+  <mat-button-toggle value="todos">Todos</mat-button-toggle>
+</mat-button-toggle-group>
+
+@if (momentos.isLoading() && momentos.value().length === 0) {
+  <app-esqueleto />
+} @else if (erroAoCarregar(); as erro) {
+  <app-estado-vazio icone="cloud_off" titulo="Não deu para carregar" [texto]="erro">
+    <button mat-stroked-button type="button" (click)="momentos.reload()">Tentar de novo</button>
+  </app-estado-vazio>
+} @else if (momentos.value().length === 0) {
+  <app-estado-vazio
+    icone="format_list_numbered"
+    titulo="Nenhum momento"
+    texto="Momentos são as partes da celebração em que as músicas entram: entrada, comunhão..."
+  />
+} @else {
+  <mat-action-list class="lista">
+    @for (momento of momentos.value(); track momento.id) {
+      <button mat-list-item type="button" (click)="abrir(momento)">
+        <span matListItemAvatar class="ordem" aria-hidden="true">{{ momento.ordem }}</span>
+        <span matListItemTitle>{{ momento.nome }}</span>
+        @if (!momento.ativo) {
+          <app-chip-de-status matListItemMeta [ativo]="false" rotuloInativo="Desativado" />
+        }
+      </button>
+    }
+  </mat-action-list>
+}
+
+<button
+  mat-fab
+  extended
+  type="button"
+  class="botao-flutuante"
+  [disabled]="ministerios.somenteLeitura()"
+  (click)="abrir(null)"
+>
+  <mat-icon>add</mat-icon>
+  Novo momento
+</button>

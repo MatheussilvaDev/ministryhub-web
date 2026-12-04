@@ -14,13 +14,13 @@ Frontend do [MinistryHub](https://github.com/MatheussilvaDev/MinistryHub), siste
 
 Etapa 9 do MVP 1, em blocos (spec: [`docs/specs/etapa-9-frontend.md`](https://github.com/MatheussilvaDev/MinistryHub/blob/main/docs/specs/etapa-9-frontend.md) no backend):
 
-| Bloco | Conteúdo                                                    | Estado     |
-| ----- | ----------------------------------------------------------- | ---------- |
-| 9a    | Base: layout mobile-first, escolha do ministério, erros, CI | Em revisão |
-| 9b    | Funções e momentos litúrgicos                               | A fazer    |
-| 9c    | Ministeriados                                               | A fazer    |
-| 9d    | Repertório                                                  | A fazer    |
-| 9e    | Escalas                                                     | A fazer    |
+| Bloco | Conteúdo                                                    | Estado        |
+| ----- | ----------------------------------------------------------- | ------------- |
+| 9a    | Base: layout mobile-first, escolha do ministério, erros, CI | Entregue (#1) |
+| 9b    | Funções e momentos litúrgicos                               | Em revisão    |
+| 9c    | Ministeriados                                               | A fazer       |
+| 9d    | Repertório                                                  | A fazer       |
+| 9e    | Escalas                                                     | A fazer       |
 
 > Ainda não há login (vem depois do MVP 1). Não exponha o sistema na internet sem uma proteção na frente.
 
@@ -79,6 +79,8 @@ src/app
 ├── core         MinisterioAtual, interceptors, guard, layout (shell, seletor de ministério)
 ├── shared       ErroApi, avisos, confirmação, estado vazio, chip de status
 ├── ministerio   tela inicial e dados do ministério
+├── funcao       funções (Voz, Violão...)
+├── momento      momentos litúrgicos
 ├── mais         destinos que não cabem na barra inferior
 └── em-breve     lugar das telas dos próximos blocos
 ```

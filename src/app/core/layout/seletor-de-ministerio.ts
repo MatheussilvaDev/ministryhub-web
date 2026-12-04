@@ -66,9 +66,14 @@ export class SeletorDeMinisterio {
   private readonly folha = inject(MatBottomSheetRef);
   private readonly router = inject(Router);
 
+  /**
+   * Abre o outro ministério na mesma seção (Funções continua em Funções). Só a seção: um
+   * detalhe, como uma escala, é de um ministério e não existe no outro.
+   */
   protected abrir(id: number): void {
     this.folha.dismiss();
-    void this.router.navigate(['/m', id]);
+    const secao = /^\/m\/\d+\/([^/?]+)/.exec(this.router.url)?.[1];
+    void this.router.navigate(secao ? ['/m', id, secao] : ['/m', id]);
   }
 
   protected esquecer(id: number): void {

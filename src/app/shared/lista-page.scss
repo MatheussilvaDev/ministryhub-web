@@ -1,0 +1,38 @@
+// Estilo comum das telas de lista (funções, momentos...). Mobile-first.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  // Espaço para o botão flutuante não cobrir o último item.
+  padding-bottom: 5rem;
+}
+
+h1 {
+  margin: 0;
+  font: var(--mat-sys-headline-small);
+}
+
+.filtro {
+  align-self: flex-start;
+}
+
+.filtro mat-button-toggle {
+  min-height: 48px;
+}
+
+.lista [mat-list-item] {
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+[matListItemMeta] {
+  align-self: center;
+}
+
+.ordem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  font: var(--mat-sys-label-large);
+}

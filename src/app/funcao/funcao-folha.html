@@ -1,0 +1,48 @@
+<h2>{{ dados.funcao ? 'Editar função' : 'Nova função' }}</h2>
+
+@if (dados.somenteLeitura) {
+  <p class="aviso-leitura">Ministério inativo: só leitura.</p>
+}
+
+<form novalidate (submit)="salvar($event)">
+  <mat-form-field>
+    <mat-label>Nome</mat-label>
+    <input matInput [formField]="formulario.nome" />
+    @for (erro of formulario.nome().errors(); track erro.kind) {
+      <mat-error>{{ erro.message }}</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Tipo</mat-label>
+    <mat-select [formField]="formulario.tipo">
+      @for (tipo of tipos; track tipo[0]) {
+        <mat-option [value]="tipo[0]">{{ tipo[1] }}</mat-option>
+      }
+    </mat-select>
+    <mat-hint>Voz habilita a pessoa como vocalista nas escalas.</mat-hint>
+    @for (erro of formulario.tipo().errors(); track erro.kind) {
+      <mat-error>{{ erro.message }}</mat-error>
+    }
+  </mat-form-field>
+
+  @for (erro of formulario().errors(); track $index) {
+    <p class="erro-formulario" role="alert">{{ erro.message }}</p>
+  }
+
+  <div class="acoes">
+    <button mat-button type="button" (click)="fechar()">Voltar</button>
+    @if (!dados.somenteLeitura) {
+      <button mat-flat-button type="submit" [disabled]="formulario().submitting()">Salvar</button>
+    }
+  </div>
+</form>
+
+@if (dados.funcao && !dados.somenteLeitura) {
+  <div class="acoes-secundarias">
+    <button mat-button type="button" (click)="fechar('alternarStatus')">
+      {{ dados.funcao.ativa ? 'Desativar' : 'Ativar' }}
+    </button>
+    <button mat-button type="button" class="excluir" (click)="fechar('excluir')">Excluir</button>
+  </div>
+}

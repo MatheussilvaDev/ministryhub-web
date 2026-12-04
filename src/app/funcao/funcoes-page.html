@@ -1,0 +1,50 @@
+<h1>Funções</h1>
+
+<mat-button-toggle-group
+  class="filtro"
+  aria-label="Quais funções mostrar"
+  hideSingleSelectionIndicator
+  [value]="filtro()"
+  (change)="filtro.set($event.value)"
+>
+  <mat-button-toggle value="ativas">Ativas</mat-button-toggle>
+  <mat-button-toggle value="todas">Todas</mat-button-toggle>
+</mat-button-toggle-group>
+
+@if (funcoes.isLoading() && funcoes.value().length === 0) {
+  <app-esqueleto />
+} @else if (erroAoCarregar(); as erro) {
+  <app-estado-vazio icone="cloud_off" titulo="Não deu para carregar" [texto]="erro">
+    <button mat-stroked-button type="button" (click)="funcoes.reload()">Tentar de novo</button>
+  </app-estado-vazio>
+} @else if (funcoes.value().length === 0) {
+  <app-estado-vazio
+    icone="piano"
+    titulo="Nenhuma função"
+    texto="Funções são o que cada pessoa faz no ministério: voz, violão, teclado..."
+  />
+} @else {
+  <mat-action-list class="lista">
+    @for (funcao of funcoes.value(); track funcao.id) {
+      <button mat-list-item type="button" (click)="abrir(funcao)">
+        <span matListItemTitle>{{ funcao.nome }}</span>
+        <span matListItemLine>{{ rotuloDoTipo[funcao.tipo] }}</span>
+        @if (!funcao.ativa) {
+          <app-chip-de-status matListItemMeta [ativo]="false" rotuloInativo="Desativada" />
+        }
+      </button>
+    }
+  </mat-action-list>
+}
+
+<button
+  mat-fab
+  extended
+  type="button"
+  class="botao-flutuante"
+  [disabled]="ministerios.somenteLeitura()"
+  (click)="abrir(null)"
+>
+  <mat-icon>add</mat-icon>
+  Nova função
+</button>

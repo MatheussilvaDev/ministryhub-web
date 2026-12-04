@@ -36,6 +36,22 @@ body {
   color: var(--mat-sys-error);
 }
 
+// Ação principal da tela, no canto inferior direito, ao alcance do polegar. No celular, fica
+// acima da barra de navegação.
+.botao-flutuante {
+  position: fixed !important;
+  right: 1rem;
+  bottom: calc(4rem + 1rem + env(safe-area-inset-bottom));
+  z-index: 1;
+}
+
+@media (min-width: 960px) {
+  .botao-flutuante {
+    bottom: 1.5rem;
+    right: 1.5rem;
+  }
+}
+
 // No celular, o aviso (snackbar) aparece acima da barra de navegação inferior.
 @media (max-width: 959.98px) {
   .mat-mdc-snack-bar-container {
