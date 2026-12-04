@@ -1,0 +1,129 @@
+<header class="cabecalho">
+  <a mat-icon-button routerLink=".." aria-label="Voltar para a lista">
+    <mat-icon>arrow_back</mat-icon>
+  </a>
+  <h1>{{ novo() ? 'Novo ministeriado' : 'Ministeriado' }}</h1>
+  @if (ministeriado.hasValue() && ministeriado.value()!.status === 'INATIVO') {
+    <app-chip-de-status [ativo]="false" />
+  }
+</header>
+
+@if (!novo() && ministeriado.isLoading() && !ministeriado.hasValue()) {
+  <app-esqueleto [quantidade]="4" />
+} @else if (ministeriado.error()) {
+  <app-estado-vazio icone="person_off" titulo="Não deu para abrir este ministeriado">
+    <a mat-stroked-button routerLink="..">Voltar para a lista</a>
+  </app-estado-vazio>
+} @else {
+  <form novalidate (submit)="salvar($event)">
+    <mat-form-field>
+      <mat-label>Nome</mat-label>
+      <input matInput autocomplete="name" [formField]="formulario.nome" />
+      @for (erro of formulario.nome().errors(); track erro.kind) {
+        <mat-error>{{ erro.message }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>E-mail</mat-label>
+      <input
+        matInput
+        type="email"
+        inputmode="email"
+        autocomplete="email"
+        [formField]="formulario.email"
+      />
+      <mat-hint>Identifica a pessoa, mesmo que ela sirva em outro ministério.</mat-hint>
+      @for (erro of formulario.email().errors(); track erro.kind) {
+        <mat-error>{{ erro.message }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Data de entrada</mat-label>
+      <input matInput type="date" [formField]="formulario.dataEntrada" />
+      <mat-hint>Sem ela, vale a data de hoje.</mat-hint>
+    </mat-form-field>
+
+    <fieldset class="funcoes" [disabled]="ministerios.somenteLeitura()">
+      <legend>Funções</legend>
+      @for (funcao of opcoes(); track funcao.id) {
+        <div class="funcao">
+          <mat-checkbox
+            [checked]="tipoDe(funcao) !== undefined"
+            [disabled]="ministerios.somenteLeitura()"
+            (change)="marcar(funcao, $event.checked)"
+          >
+            {{ funcao.nome }}
+            @if (!funcao.ativa) {
+              <span class="desativada">(desativada)</span>
+            }
+          </mat-checkbox>
+          @if (tipoDe(funcao); as tipo) {
+            <mat-button-toggle-group
+              hideSingleSelectionIndicator
+              [attr.aria-label]="'Situação em ' + funcao.nome"
+              [value]="tipo"
+              [disabled]="ministerios.somenteLeitura()"
+              (change)="definirTipo(funcao, $event.value)"
+            >
+              <mat-button-toggle value="SERVO">{{ rotuloDoTipo.SERVO }}</mat-button-toggle>
+              <mat-button-toggle value="PREPARACAO">{{
+                rotuloDoTipo.PREPARACAO
+              }}</mat-button-toggle>
+            </mat-button-toggle-group>
+          }
+        </div>
+      }
+      @if (formulario.funcoes().touched()) {
+        @for (erro of formulario.funcoes().errors(); track erro.kind) {
+          <p class="erro-formulario" role="alert">{{ erro.message }}</p>
+        }
+      }
+    </fieldset>
+
+    <mat-form-field>
+      <mat-label>Observações</mat-label>
+      <textarea
+        matInput
+        rows="3"
+        cdkTextareaAutosize
+        [formField]="formulario.observacoes"
+      ></textarea>
+      @for (erro of formulario.observacoes().errors(); track erro.kind) {
+        <mat-error>{{ erro.message }}</mat-error>
+      }
+    </mat-form-field>
+
+    @for (erro of formulario().errors(); track $index) {
+      <p class="erro-formulario" role="alert">{{ erro.message }}</p>
+    }
+
+    @if (!ministerios.somenteLeitura()) {
+      <div class="barra-salvar">
+        <button mat-flat-button type="submit" [disabled]="formulario().submitting()">Salvar</button>
+      </div>
+    }
+  </form>
+
+  @if (ministeriado.hasValue() && !ministerios.somenteLeitura()) {
+    @let atual = ministeriado.value()!;
+    <section class="outras-acoes" aria-label="Outras ações">
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="alterandoStatus()"
+        (click)="alternarStatus(atual)"
+      >
+        {{ atual.status === 'ATIVO' ? 'Inativar' : 'Reativar' }}
+      </button>
+      @if (atual.podeExcluir) {
+        <button mat-button type="button" class="excluir" (click)="excluir(atual)">Excluir</button>
+      } @else {
+        <p class="dica">
+          Está em alguma escala, então não pode ser excluído. Inative em vez disso.
+        </p>
+      }
+    </section>
+  }
+}

@@ -24,7 +24,24 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'escalas' },
       { path: 'escalas', title: 'Escalas', ...emBreve('Escalas', '9e') },
-      { path: 'ministeriados', title: 'Ministeriados', ...emBreve('Ministeriados', '9c') },
+      {
+        path: 'ministeriados',
+        title: 'Ministeriados',
+        loadComponent: () =>
+          import('./ministeriado/ministeriados-page').then((m) => m.MinisteriadosPage),
+      },
+      {
+        path: 'ministeriados/novo',
+        title: 'Novo ministeriado',
+        loadComponent: () =>
+          import('./ministeriado/ministeriado-page').then((m) => m.MinisteriadoPage),
+      },
+      {
+        path: 'ministeriados/:id',
+        title: 'Ministeriado',
+        loadComponent: () =>
+          import('./ministeriado/ministeriado-page').then((m) => m.MinisteriadoPage),
+      },
       { path: 'repertorio', title: 'Repertório', ...emBreve('Repertório', '9d') },
       {
         path: 'funcoes',

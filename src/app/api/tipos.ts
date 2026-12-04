@@ -20,6 +20,15 @@ export type MomentoLiturgico = Schemas['MomentoLiturgicoResponse'];
 export type SalvarMomentoLiturgico = Schemas['SalvarMomentoLiturgicoRequest'];
 export type AlterarStatusMomentoLiturgico = Schemas['AlterarStatusMomentoLiturgicoRequest'];
 
+export type Ministeriado = Schemas['MinisteriadoResponse'];
+export type FuncaoDoMinisteriado = Schemas['FuncaoDoMinisteriadoResponse'];
+export type StatusMinisteriado = Ministeriado['status'];
+export type TipoMinisteriado = FuncaoDoMinisteriado['tipoMinisteriado'];
+export type SalvarMinisteriado = Schemas['SalvarMinisteriadoRequest'];
+export type FuncaoDoMinisteriadoSolicitada = Schemas['FuncaoDoMinisteriadoRequest'];
+export type AlterarStatusMinisteriado = Schemas['AlterarStatusMinisteriadoRequest'];
+export type PaginaDeMinisteriados = Schemas['PaginaResponseMinisteriadoResponse'];
+
 export type Problema = Schemas['ProblemDetail'];
 
 /** O `PaginaResponse<T>` do backend, que o OpenAPI só descreve já com o `T` aplicado. */
