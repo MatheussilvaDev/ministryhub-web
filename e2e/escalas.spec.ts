@@ -1,0 +1,217 @@
+import { type Page, expect, test } from '@playwright/test';
+
+import {
+  adicionarIntegrante,
+  criarEscala,
+  criarMinisteriado,
+  criarMinisterio,
+  criarMusica,
+  daquiA,
+  emailUnico,
+  idDaFuncao,
+  nomeUnico,
+  semRolagemHorizontal,
+} from './apoio';
+
+/** Ministério com Ana (voz), Bruno (violão, em preparação) e duas músicas. */
+async function prepararMinisterio(request: Parameters<typeof criarMinisterio>[0]) {
+  const id = await criarMinisterio(request, nomeUnico('Escalas'));
+  const voz = await idDaFuncao(request, id, 'Voz');
+  const violao = await idDaFuncao(request, id, 'Violão');
+  const ana = await criarMinisteriado(request, id, {
+    nome: 'Ana Voz',
+    email: emailUnico('ana'),
+    funcaoIds: [voz],
+  });
+  const resposta = await request.post('/api/v1/ministeriados', {
+    headers: { 'X-Ministerio-Id': String(id) },
+    data: {
+      nome: 'Bruno Violão',
+      email: emailUnico('bruno'),
+      funcoes: [{ funcaoId: violao, tipoMinisteriado: 'PREPARACAO' }],
+    },
+  });
+  expect(resposta.status()).toBe(201);
+  const bruno = ((await resposta.json()) as { id: number }).id;
+  await criarMusica(request, id, { titulo: 'Noite de Paz', artista: 'Franz Gruber' });
+  await criarMusica(request, id, { titulo: 'Santo' });
+  return { id, voz, violao, ana, bruno };
+}
+
+const integrante = (page: Page, nome: string) =>
+  page.getByRole('button', { name: new RegExp(`^${nome}`) });
+
+test('cria, escala, confirma, poe musicas e publica', async ({ page, request }) => {
+  const { id } = await prepararMinisterio(request);
+
+  await page.goto(`/m/${id}/escalas`);
+  await expect(page.getByText('Nenhuma escala por aqui')).toBeVisible();
+  await semRolagemHorizontal(page);
+
+  await page.getByRole('button', { name: 'Nova escala' }).click();
+  await expect(page).toHaveURL(`/m/${id}/escalas/nova`);
+  await page.getByLabel('Título', { exact: true }).fill('Missa de domingo');
+  await page.getByLabel('Data', { exact: true }).fill(daquiA(5));
+  await page.getByLabel('Local', { exact: true }).fill('Igreja Matriz');
+  await semRolagemHorizontal(page);
+  await page.getByRole('button', { name: 'Criar escala' }).click();
+
+  await expect(page).toHaveURL(new RegExp(`/m/${id}/escalas/\\d+$`));
+  await expect(page.getByRole('heading', { name: 'Missa de domingo' })).toBeVisible();
+  await expect(page.getByText('Ninguém escalado ainda.')).toBeVisible();
+
+  // Escalar Ana na voz e Bruno no violão (só ele, em preparação: gera aviso).
+  await page.getByRole('button', { name: 'Escalar alguém' }).click();
+  await page.getByRole('combobox', { name: 'Ministeriado' }).click();
+  await page.getByRole('option', { name: 'Ana Voz' }).click();
+  await page.getByRole('checkbox', { name: 'Voz' }).check();
+  await semRolagemHorizontal(page);
+  await page.getByRole('button', { name: 'Escalar', exact: true }).click();
+  await expect(integrante(page, 'Ana Voz')).toContainText('Pendente');
+
+  await page.getByRole('button', { name: 'Escalar alguém' }).click();
+  await page.getByRole('combobox', { name: 'Ministeriado' }).click();
+  await expect(page.getByRole('option', { name: 'Ana Voz' })).toBeHidden();
+  await page.getByRole('option', { name: 'Bruno Violão' }).click();
+  await page.getByRole('checkbox', { name: /Violão/ }).check();
+  await page.getByRole('button', { name: 'Escalar', exact: true }).click();
+  await expect(
+    page.getByText('A função Violão está só com ministeriados em preparação.'),
+  ).toBeVisible();
+
+  // Confirmação: Ana confirma com um toque; Bruno recusa com motivo.
+  await integrante(page, 'Ana Voz').click();
+  await page.getByRole('radio', { name: 'Confirmado' }).click();
+  await expect(integrante(page, 'Ana Voz')).toContainText('Confirmado');
+  await integrante(page, 'Bruno Violão').click();
+  await page.getByRole('radio', { name: 'Recusado' }).click();
+  await page.getByLabel('Motivo (opcional)').fill('Viagem');
+  await page.getByRole('button', { name: 'Registrar recusa' }).click();
+  await expect(integrante(page, 'Bruno Violão')).toContainText('Motivo: Viagem');
+  await expect(page.getByText(/Bruno Violão recusou/)).toBeVisible();
+
+  // Músicas: busca no repertório, vocalista e tom.
+  await page.getByRole('button', { name: 'Pôr uma música' }).click();
+  await page.getByRole('combobox', { name: 'Música' }).fill('noite');
+  await page.getByRole('option', { name: /Noite de Paz/ }).click();
+  await page.getByRole('combobox', { name: 'Vocalista' }).click();
+  await page.getByRole('option', { name: 'Ana Voz' }).click();
+  await page.getByLabel('Tom', { exact: true }).fill('a');
+  await semRolagemHorizontal(page);
+  await page.getByRole('button', { name: 'Pôr na escala' }).click();
+  await expect(page.getByRole('button', { name: /^Noite de Paz/ })).toContainText('Ana Voz');
+  await expect(page.getByLabel('Tom A')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Publicar' }).click();
+  await page.getByRole('button', { name: 'Publicar', exact: true }).last().click();
+  await expect(page.locator('app-etiqueta-da-escala')).toHaveText('Publicada');
+  await expect(page.getByRole('button', { name: 'Excluir rascunho' })).toBeHidden();
+  await semRolagemHorizontal(page);
+
+  await page.getByRole('link', { name: 'Voltar para as escalas' }).click();
+  await expect(page.getByRole('link', { name: /Missa de domingo/ })).toContainText('Publicada');
+});
+
+test('avisa o conflito de horario e leva a outra escala', async ({ page, request }) => {
+  const { id, voz, ana } = await prepararMinisterio(request);
+  const missa = await criarEscala(request, id, { titulo: 'Missa', dias: 3 });
+  const casamento = await criarEscala(request, id, {
+    titulo: 'Casamento',
+    dias: 3,
+    inicio: '20:00',
+    fim: '22:00',
+  });
+  await adicionarIntegrante(request, id, missa, ana, [voz]);
+  await adicionarIntegrante(request, id, casamento, ana, [voz]);
+
+  await page.goto(`/m/${id}/escalas/${missa}`);
+  await expect(page.getByText(/Ana Voz também está na escala "Casamento"/)).toBeVisible();
+  await page.getByRole('link', { name: 'Ver a outra escala' }).click();
+  await expect(page).toHaveURL(`/m/${id}/escalas/${casamento}`);
+  await expect(page.getByRole('heading', { name: 'Casamento' })).toBeVisible();
+});
+
+test('reordena as musicas arrastando e salva a ordem', async ({ page, request }) => {
+  const { id } = await prepararMinisterio(request);
+  const escala = await criarEscala(request, id, { titulo: 'Ensaio' });
+  const musicas = (await (
+    await request.get('/api/v1/musicas', { headers: { 'X-Ministerio-Id': String(id) } })
+  ).json()) as { conteudo: { id: number; titulo: string }[] };
+  const porTitulo = (titulo: string) => musicas.conteudo.find((m) => m.titulo === titulo)!.id;
+  await request.put(`/api/v1/escalas/${escala}/musicas`, {
+    headers: { 'X-Ministerio-Id': String(id) },
+    data: [{ musicaId: porTitulo('Santo') }, { musicaId: porTitulo('Noite de Paz') }],
+  });
+
+  await page.goto(`/m/${id}/escalas/${escala}`);
+  const titulos = page.locator('app-musicas-da-escala .titulo');
+  await expect(titulos).toHaveText(['Santo', 'Noite de Paz']);
+
+  const alca = page.getByRole('button', { name: 'Arrastar Noite de Paz' });
+  const destino = page.getByRole('button', { name: 'Arrastar Santo' });
+  const de = (await alca.boundingBox())!;
+  const para = (await destino.boundingBox())!;
+  await page.mouse.move(de.x + de.width / 2, de.y + de.height / 2);
+  await page.mouse.down();
+  for (let passo = 1; passo <= 10; passo++) {
+    await page.mouse.move(de.x + de.width / 2, de.y + (para.y - 10 - de.y) * (passo / 10));
+  }
+  await page.mouse.up();
+
+  await expect(titulos).toHaveText(['Noite de Paz', 'Santo']);
+  await page.reload();
+  await expect(titulos).toHaveText(['Noite de Paz', 'Santo']);
+});
+
+test('cancela a publicada, que fica so leitura, e exclui o rascunho', async ({ page, request }) => {
+  const { id, voz, ana } = await prepararMinisterio(request);
+  const publicada = await criarEscala(request, id, { titulo: 'Publicada' });
+  await adicionarIntegrante(request, id, publicada, ana, [voz]);
+  await request.post(`/api/v1/escalas/${publicada}/publicar`, {
+    headers: { 'X-Ministerio-Id': String(id) },
+  });
+  const rascunho = await criarEscala(request, id, { titulo: 'Rascunho', dias: 8 });
+
+  await page.goto(`/m/${id}/escalas/${publicada}`);
+  await page.getByRole('button', { name: 'Cancelar escala' }).click();
+  await page.getByRole('button', { name: 'Cancelar escala', exact: true }).last().click();
+  await expect(page.locator('app-etiqueta-da-escala')).toHaveText('Cancelada');
+  await expect(page.getByRole('button', { name: 'Escalar alguém' })).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Editar dados' })).toBeHidden();
+  await expect(integrante(page, 'Ana Voz')).toBeDisabled();
+
+  await page.goto(`/m/${id}/escalas/${rascunho}`);
+  await page.getByRole('button', { name: 'Excluir rascunho' }).click();
+  await page.getByRole('button', { name: 'Excluir', exact: true }).last().click();
+  await expect(page).toHaveURL(`/m/${id}/escalas`);
+  await expect(page.getByRole('link', { name: /^Rascunho/ })).toBeHidden();
+  await expect(page.getByRole('link', { name: /^Publicada/ })).toContainText('Cancelada');
+});
+
+test('edita os dados e filtra por ministeriado', async ({ page, request }) => {
+  const { id, voz, ana } = await prepararMinisterio(request);
+  const comAna = await criarEscala(request, id, { titulo: 'Com Ana', dias: 2 });
+  await adicionarIntegrante(request, id, comAna, ana, [voz]);
+  await criarEscala(request, id, { titulo: 'Sem Ana', dias: 4 });
+
+  await page.goto(`/m/${id}/escalas/${comAna}`);
+  await page.getByRole('link', { name: 'Editar dados' }).click();
+  await expect(page).toHaveURL(`/m/${id}/escalas/${comAna}/editar`);
+  await expect(page.getByLabel('Início', { exact: true })).toHaveValue('19:00');
+  await page.getByLabel('Fim', { exact: true }).fill('01:00');
+  await expect(page.getByText('Termina no dia seguinte.')).toBeVisible();
+  await page.getByLabel('Fim', { exact: true }).fill('21:30');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(page).toHaveURL(`/m/${id}/escalas/${comAna}`);
+  await expect(page.getByText(/às 21:30/)).toBeVisible();
+
+  await page.goto(`/m/${id}/escalas`);
+  await expect(page.locator('mat-nav-list a')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Filtros' }).click();
+  await page.getByRole('combobox', { name: 'Ministeriado' }).click();
+  await page.getByRole('option', { name: 'Ana Voz' }).click();
+  await page.getByRole('button', { name: 'Aplicar' }).click();
+  await expect(page.locator('mat-nav-list a')).toHaveCount(1);
+  await expect(page.getByRole('link', { name: /Com Ana/ })).toBeVisible();
+  await semRolagemHorizontal(page);
+});

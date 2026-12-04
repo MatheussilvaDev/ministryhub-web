@@ -2,14 +2,6 @@ import type { Routes } from '@angular/router';
 
 import { ministerioGuard } from './core/ministerio.guard';
 
-/** Tela de um bloco futuro da etapa 9 (ver `docs/specs/etapa-9-frontend.md` no backend). */
-function emBreve(titulo: string, bloco: string) {
-  return {
-    loadComponent: () => import('./em-breve/em-breve-page').then((m) => m.EmBrevePage),
-    data: { titulo, texto: `Esta tela chega no bloco ${bloco}.` },
-  };
-}
-
 /** Toda tela é carregada sob demanda, para o primeiro acesso pela rede do celular ser leve. */
 export const routes: Routes = [
   {
@@ -23,9 +15,26 @@ export const routes: Routes = [
     canActivate: [ministerioGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'escalas' },
-      { path: 'escalas', title: 'Escalas', ...emBreve('Escalas', '9e') },
-      // O histórico de uma música já aponta para a escala; a tela chega no 9e.
-      { path: 'escalas/:id', title: 'Escala', ...emBreve('Escala', '9e') },
+      {
+        path: 'escalas',
+        title: 'Escalas',
+        loadComponent: () => import('./escala/escalas-page').then((m) => m.EscalasPage),
+      },
+      {
+        path: 'escalas/nova',
+        title: 'Nova escala',
+        loadComponent: () => import('./escala/escala-form-page').then((m) => m.EscalaFormPage),
+      },
+      {
+        path: 'escalas/:id',
+        title: 'Escala',
+        loadComponent: () => import('./escala/escala-page').then((m) => m.EscalaPage),
+      },
+      {
+        path: 'escalas/:id/editar',
+        title: 'Editar escala',
+        loadComponent: () => import('./escala/escala-form-page').then((m) => m.EscalaFormPage),
+      },
       {
         path: 'ministeriados',
         title: 'Ministeriados',

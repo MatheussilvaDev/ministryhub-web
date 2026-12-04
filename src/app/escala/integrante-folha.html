@@ -1,0 +1,95 @@
+<h2>{{ integrante ? integrante.nome : 'Escalar alguém' }}</h2>
+
+@if (integrante) {
+  <section aria-labelledby="titulo-confirmacao">
+    <h3 id="titulo-confirmacao">Confirmação</h3>
+    <mat-button-toggle-group
+      aria-labelledby="titulo-confirmacao"
+      hideSingleSelectionIndicator
+      [value]="confirmacao()"
+      [disabled]="salvando()"
+      (change)="escolherConfirmacao($event.value)"
+    >
+      <mat-button-toggle value="CONFIRMADO">Confirmado</mat-button-toggle>
+      <mat-button-toggle value="RECUSADO">Recusado</mat-button-toggle>
+      <mat-button-toggle value="PENDENTE">Pendente</mat-button-toggle>
+    </mat-button-toggle-group>
+    @if (confirmacao() === 'RECUSADO') {
+      <mat-form-field class="motivo">
+        <mat-label>Motivo (opcional)</mat-label>
+        <input
+          #campoMotivo
+          matInput
+          maxlength="200"
+          [value]="motivo()"
+          (input)="motivo.set(campoMotivo.value)"
+        />
+      </mat-form-field>
+      <div class="acoes">
+        <button
+          mat-flat-button
+          type="button"
+          [disabled]="salvando()"
+          (click)="registrarConfirmacao()"
+        >
+          Registrar recusa
+        </button>
+      </div>
+    }
+  </section>
+}
+
+@if (!soConfirmacao) {
+  <section aria-labelledby="titulo-funcoes">
+    @if (!integrante) {
+      <mat-form-field>
+        <mat-label>Ministeriado</mat-label>
+        <mat-select
+          [value]="ministeriadoId()"
+          (selectionChange)="escolherMinisteriado($event.value)"
+        >
+          @for (ministeriado of disponiveis; track ministeriado.id) {
+            <mat-option [value]="ministeriado.id">{{ ministeriado.nome }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>Ministeriados ativos que ainda não estão na escala.</mat-hint>
+      </mat-form-field>
+    }
+
+    @if (ministeriadoId() !== null) {
+      <h3 id="titulo-funcoes">Funções nesta escala</h3>
+      @for (funcao of opcoes(); track funcao.id) {
+        <mat-checkbox
+          [checked]="funcaoIds().includes(funcao.id)"
+          (change)="marcar(funcao.id, $event.checked)"
+        >
+          {{ funcao.nome }}
+          @if (funcao.tipoMinisteriado === 'PREPARACAO') {
+            <span class="preparacao">(em preparação)</span>
+          }
+        </mat-checkbox>
+      }
+    }
+  </section>
+}
+
+@if (erro(); as mensagem) {
+  <p class="erro-formulario" role="alert">{{ mensagem }}</p>
+}
+
+<div class="acoes">
+  <button mat-button type="button" (click)="fechar()">Voltar</button>
+  @if (!soConfirmacao) {
+    <button mat-flat-button type="button" [disabled]="salvando()" (click)="salvarFuncoes()">
+      {{ integrante ? 'Salvar funções' : 'Escalar' }}
+    </button>
+  }
+</div>
+
+@if (integrante && !soConfirmacao) {
+  <div class="acoes-secundarias">
+    <button mat-button type="button" class="excluir" (click)="fechar({ acao: 'remover' })">
+      Tirar da escala
+    </button>
+  </div>
+}

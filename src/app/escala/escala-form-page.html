@@ -1,0 +1,93 @@
+<header class="cabecalho">
+  <a mat-icon-button routerLink=".." aria-label="Voltar">
+    <mat-icon>arrow_back</mat-icon>
+  </a>
+  <h1>{{ nova() ? 'Nova escala' : 'Editar escala' }}</h1>
+</header>
+
+@if (!nova() && escala.isLoading() && !escala.hasValue()) {
+  <app-esqueleto [quantidade]="4" />
+} @else if (escala.error()) {
+  <app-estado-vazio icone="event_busy" titulo="Não deu para abrir esta escala">
+    <a mat-stroked-button routerLink="..">Voltar</a>
+  </app-estado-vazio>
+} @else {
+  @if (realizada()) {
+    <p class="dica">Esta escala já aconteceu: só as observações podem mudar.</p>
+  } @else if (cancelada()) {
+    <p class="dica">Escala cancelada: só leitura.</p>
+  }
+
+  <form novalidate (submit)="salvar($event)">
+    <mat-form-field>
+      <mat-label>Título</mat-label>
+      <input matInput autocomplete="off" [formField]="formulario.titulo" />
+      <mat-hint>Missa de domingo 19h, Ensaio geral...</mat-hint>
+      @for (erro of formulario.titulo().errors(); track erro.kind) {
+        <mat-error>{{ erro.message }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Data</mat-label>
+      <input matInput type="date" [formField]="formulario.data" />
+      @for (erro of formulario.data().errors(); track erro.kind) {
+        <mat-error>{{ erro.message }}</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="horarios">
+      <mat-form-field>
+        <mat-label>Início</mat-label>
+        <input matInput type="time" [formField]="formulario.horaInicio" />
+        @for (erro of formulario.horaInicio().errors(); track erro.kind) {
+          <mat-error>{{ erro.message }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Fim</mat-label>
+        <input matInput type="time" [formField]="formulario.horaFim" />
+        @if (terminaNoDiaSeguinte()) {
+          <mat-hint>Termina no dia seguinte.</mat-hint>
+        }
+        @for (erro of formulario.horaFim().errors(); track erro.kind) {
+          <mat-error>{{ erro.message }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <mat-form-field>
+      <mat-label>Local</mat-label>
+      <input matInput autocomplete="off" [formField]="formulario.local" />
+      @for (erro of formulario.local().errors(); track erro.kind) {
+        <mat-error>{{ erro.message }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Observações</mat-label>
+      <textarea
+        matInput
+        rows="3"
+        cdkTextareaAutosize
+        [formField]="formulario.observacoes"
+      ></textarea>
+      <mat-hint>Horário do ensaio, roupa, recados...</mat-hint>
+      @for (erro of formulario.observacoes().errors(); track erro.kind) {
+        <mat-error>{{ erro.message }}</mat-error>
+      }
+    </mat-form-field>
+
+    @for (erro of formulario().errors(); track $index) {
+      <p class="erro-formulario" role="alert">{{ erro.message }}</p>
+    }
+
+    @if (!ministerios.somenteLeitura() && !cancelada()) {
+      <div class="barra-salvar">
+        <button mat-flat-button type="submit" [disabled]="formulario().submitting()">
+          {{ nova() ? 'Criar escala' : 'Salvar' }}
+        </button>
+      </div>
+    }
+  </form>
+}

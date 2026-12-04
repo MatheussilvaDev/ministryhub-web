@@ -1,0 +1,76 @@
+<div class="titulo">
+  <h1>Escalas</h1>
+  <button mat-stroked-button type="button" (click)="abrirFiltros()">
+    <mat-icon>tune</mat-icon>
+    Filtros
+  </button>
+</div>
+
+@if (etiquetas().length > 0) {
+  <mat-chip-set aria-label="Filtros ativos">
+    @for (etiqueta of etiquetas(); track etiqueta.chave) {
+      <mat-chip (removed)="tirarFiltro(etiqueta.chave)">
+        {{ etiqueta.texto }}
+        <button matChipRemove [attr.aria-label]="'Tirar o filtro ' + etiqueta.texto">
+          <mat-icon>cancel</mat-icon>
+        </button>
+      </mat-chip>
+    }
+  </mat-chip-set>
+}
+
+@if (resposta.isLoading() && escalas().length === 0) {
+  <app-esqueleto />
+} @else if (erroAoCarregar(); as erro) {
+  <app-estado-vazio icone="cloud_off" titulo="Não deu para carregar" [texto]="erro">
+    <button mat-stroked-button type="button" (click)="resposta.reload()">Tentar de novo</button>
+  </app-estado-vazio>
+} @else if (escalas().length === 0) {
+  <app-estado-vazio
+    icone="event"
+    titulo="Nenhuma escala por aqui"
+    [texto]="
+      etiquetas().length === 0
+        ? 'Não há escalas de hoje em diante. Crie a próxima ou veja as passadas nos filtros.'
+        : 'Nenhuma escala com estes filtros.'
+    "
+  />
+} @else {
+  <mat-nav-list class="lista">
+    @for (escala of escalas(); track escala.id) {
+      <a mat-list-item [routerLink]="[escala.id]" [class.cancelada]="escala.status === 'CANCELADA'">
+        <span matListItemTitle>{{ escala.titulo }}</span>
+        <span matListItemLine>{{ quando(escala) }}</span>
+        @if (escala.local) {
+          <span matListItemLine>{{ escala.local }}</span>
+        }
+        <span matListItemMeta class="meta"
+          ><app-etiqueta-da-escala [status]="escala.status"
+        /></span>
+      </a>
+    }
+  </mat-nav-list>
+  @if (temMais()) {
+    <button
+      mat-stroked-button
+      type="button"
+      class="carregar-mais"
+      [disabled]="resposta.isLoading()"
+      (click)="carregarMais()"
+    >
+      Carregar mais
+    </button>
+  }
+}
+
+<button
+  mat-fab
+  extended
+  type="button"
+  class="botao-flutuante"
+  [disabled]="ministerios.somenteLeitura()"
+  (click)="nova()"
+>
+  <mat-icon>add</mat-icon>
+  Nova escala
+</button>

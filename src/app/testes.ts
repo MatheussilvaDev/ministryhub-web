@@ -1,7 +1,15 @@
 import { vi } from 'vitest';
 import { signal } from '@angular/core';
 
-import type { Funcao, Ministeriado, Ministerio, Musica, PaginaDeMinisteriados } from './api/tipos';
+import type {
+  Escala,
+  Funcao,
+  Integrante,
+  Ministeriado,
+  Ministerio,
+  Musica,
+  PaginaDeMinisteriados,
+} from './api/tipos';
 
 /** Ministério de exemplo para os testes unitários. */
 export function umMinisterio(dados: Partial<Ministerio> = {}): Ministerio {
@@ -48,6 +56,38 @@ export function umaMusica(dados: Partial<Musica> = {}): Musica {
     podeExcluir: true,
     momentos: [],
     tonsVocalistas: [],
+    ...dados,
+  };
+}
+
+export function umIntegrante(dados: Partial<Integrante> = {}): Integrante {
+  return {
+    id: 11,
+    ministeriadoId: 5,
+    nome: 'Ana Souza',
+    ativo: true,
+    confirmacao: 'PENDENTE',
+    confirmacaoEm: null,
+    confirmacaoOrigem: null,
+    motivoRecusa: null,
+    funcoes: [{ id: 2, nome: 'Voz', tipo: 'VOZ', tipoMinisteriado: 'SERVO' }],
+    ...dados,
+  };
+}
+
+export function umaEscala(dados: Partial<Escala> = {}): Escala {
+  return {
+    id: 20,
+    titulo: 'Missa de domingo',
+    inicio: '2026-12-13T19:00:00-03:00',
+    fim: '2026-12-13T21:00:00-03:00',
+    local: 'Igreja Matriz',
+    observacoes: null,
+    status: 'RASCUNHO',
+    realizada: false,
+    avisos: [],
+    integrantes: [],
+    musicas: [],
     ...dados,
   };
 }
