@@ -28,7 +28,7 @@ Angular 22, TypeScript 6, Angular Material 3 + CDK, Signal Forms, Vitest (`ng te
 - **Datas** em pt-BR, no fuso do ministério (`-03:00`, configurado no `DatePipe`).
 - **Ações que não se desfazem ou que travam o uso** (excluir, cancelar, inativar o ministério) pedem confirmação com `Confirmacao.perguntar(...)`. Ativar e desativar um cadastro (função, momento) não pedem: desfazem com um toque.
 - **Cadastro simples = lista + folha.** A lista abre o formulário numa folha inferior (`<Entidade>Folha`). Salvar acontece na folha, com os erros no formulário; a folha devolve `'alternarStatus'` ou `'excluir'` e a lista faz o resto (confirmação, chamada, aviso, `reload()`). Ver `funcao/`.
-- **Cadastro grande = tela inteira.** Quando o formulário não cabe numa folha (ministeriado), a lista navega para `<entidade>/novo` e `<entidade>/:id`; o id chega como `input()` (`withComponentInputBinding`), a barra de salvar fica presa no rodapé e, depois de salvar ou excluir, a tela volta para a lista. Ver `ministeriado/`.
+- **Cadastro grande = tela inteira.** Quando o formulário não cabe numa folha (ministeriado), a lista navega para `<entidade>/novo` e `<entidade>/:id`; o id chega como `input()` (`withComponentInputBinding`), a barra de salvar fica presa no rodapé e, depois de salvar ou excluir, a tela volta para a lista. Ações que valem na hora (ativar, tons do vocalista) atualizam uma cópia (`atual`) com a resposta do backend, sem `reload()`, para não apagar o que já foi digitado no formulário. Estilos comuns em `shared/formulario-page.scss`. Ver `ministeriado/` e `repertorio/`.
 - **Listas paginadas** usam "Carregar mais" (nada de números de página): um `linkedSignal` volta a página para 0 quando a busca ou os filtros mudam e outro soma as páginas carregadas. Filtros abrem numa folha e aparecem como etiquetas que se tiram com um toque.
 - **Trocar de ministério recria a tela** (`@for` com `track` no id em volta do `<router-outlet>` do `Shell`), então os componentes não precisam reagir à troca.
 - Toda tela é carregada sob demanda (`loadComponent`). Orçamento do bundle inicial: 500 kB (aviso), 1 MB (erro).
@@ -45,7 +45,7 @@ npm run e2e            # Playwright, backend no ar
 
 - Teste unitário de componente: `TestBed.createComponent`, API trocada por `vi.fn()` (`{ provide: FuncaoApi, useValue: { listar } }`), dados de exemplo em `src/app/testes.ts`.
 - Teste de serviço de API: `provideHttpClientTesting()` + `HttpTestingController`, conferindo método, URL e corpo.
-- E2e: cada teste cria os próprios dados pela API (`e2e/apoio.ts`, nomes com `nomeUnico`), porque o banco é compartilhado entre os perfis. Chame `semRolagemHorizontal(page)` em toda tela nova.
+- E2e: cada teste cria os próprios dados pela API (`e2e/apoio.ts`, nomes com `nomeUnico`), porque o banco é compartilhado entre os perfis. Chame `semRolagemHorizontal(page)` em toda tela nova. Use `getByLabel(..., { exact: true })`: "Nome" também casa com "Buscar pelo nome" da tela anterior enquanto a navegação termina.
 - Nomes de teste descrevem o comportamento em português.
 
 ## Fluxo de trabalho

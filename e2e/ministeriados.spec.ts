@@ -25,7 +25,7 @@ test('cadastra com funcoes e tipo, edita e inativa um ministeriado', async ({ pa
   await expect(page.getByText('Escolha pelo menos uma função.')).toBeVisible();
   await semRolagemHorizontal(page);
 
-  await page.getByLabel('Nome').fill('Joana Lima');
+  await page.getByLabel('Nome', { exact: true }).fill('Joana Lima');
   await page.getByLabel('E-mail').fill(email);
   await page.getByRole('checkbox', { name: 'Violão' }).check();
   await page.getByRole('checkbox', { name: 'Voz' }).check();
@@ -40,8 +40,8 @@ test('cadastra com funcoes e tipo, edita e inativa um ministeriado', async ({ pa
   await expect(joana).toContainText('Violão · Voz (em preparação)');
 
   await joana.click();
-  await expect(page.getByLabel('Nome')).toHaveValue('Joana Lima');
-  await page.getByLabel('Nome').fill('Joana Lima Souza');
+  await expect(page.getByLabel('Nome', { exact: true })).toHaveValue('Joana Lima');
+  await page.getByLabel('Nome', { exact: true }).fill('Joana Lima Souza');
   await page.getByRole('checkbox', { name: 'Violão' }).uncheck();
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByRole('link', { name: /Joana Lima Souza/ })).toContainText(
@@ -73,7 +73,7 @@ test('mostra o 409 de pessoa repetida e avisa quando o e-mail ja tem nome', asyn
 
   // O e-mail já é de alguém de outro ministério: o cadastro usa o nome salvo e a tela avisa.
   await page.goto(`/m/${id}/ministeriados/novo`);
-  await page.getByLabel('Nome').fill('Carlinhos');
+  await page.getByLabel('Nome', { exact: true }).fill('Carlinhos');
   await page.getByLabel('E-mail').fill(email);
   await page.getByRole('checkbox', { name: 'Voz' }).check();
   await page.getByRole('button', { name: 'Salvar' }).click();
@@ -86,7 +86,7 @@ test('mostra o 409 de pessoa repetida e avisa quando o e-mail ja tem nome', asyn
 
   // De novo no mesmo ministério: a regra é do backend, e a mensagem dele aparece no formulário.
   await page.goto(`/m/${id}/ministeriados/novo`);
-  await page.getByLabel('Nome').fill('Carlos Alberto');
+  await page.getByLabel('Nome', { exact: true }).fill('Carlos Alberto');
   await page.getByLabel('E-mail').fill(email);
   await page.getByRole('checkbox', { name: 'Voz' }).check();
   await page.getByRole('button', { name: 'Salvar' }).click();
@@ -176,7 +176,7 @@ test('ministerio inativo abre o cadastro so para leitura', async ({ page, reques
   await page.goto(`/m/${id}/ministeriados`);
   await expect(page.getByRole('button', { name: 'Novo ministeriado' })).toBeDisabled();
   await page.getByRole('link', { name: /Somente Leitura/ }).click();
-  await expect(page.getByLabel('Nome')).toBeDisabled();
+  await expect(page.getByLabel('Nome', { exact: true })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Salvar' })).toBeHidden();
   await expect(page.getByRole('button', { name: 'Inativar' })).toBeHidden();
 });

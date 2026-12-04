@@ -3,7 +3,7 @@
     <mat-icon>arrow_back</mat-icon>
   </a>
   <h1>{{ novo() ? 'Novo ministeriado' : 'Ministeriado' }}</h1>
-  @if (ministeriado.hasValue() && ministeriado.value()!.status === 'INATIVO') {
+  @if (atual()?.status === 'INATIVO') {
     <app-chip-de-status [ativo]="false" />
   }
 </header>
@@ -106,24 +106,25 @@
     }
   </form>
 
-  @if (ministeriado.hasValue() && !ministerios.somenteLeitura()) {
-    @let atual = ministeriado.value()!;
-    <section class="outras-acoes" aria-label="Outras ações">
-      <button
-        mat-stroked-button
-        type="button"
-        [disabled]="alterandoStatus()"
-        (click)="alternarStatus(atual)"
-      >
-        {{ atual.status === 'ATIVO' ? 'Inativar' : 'Reativar' }}
-      </button>
-      @if (atual.podeExcluir) {
-        <button mat-button type="button" class="excluir" (click)="excluir(atual)">Excluir</button>
-      } @else {
-        <p class="dica">
-          Está em alguma escala, então não pode ser excluído. Inative em vez disso.
-        </p>
-      }
-    </section>
+  @if (atual(); as salvo) {
+    @if (!ministerios.somenteLeitura()) {
+      <section class="outras-acoes" aria-label="Outras ações">
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="alterandoStatus()"
+          (click)="alternarStatus(salvo)"
+        >
+          {{ salvo.status === 'ATIVO' ? 'Inativar' : 'Reativar' }}
+        </button>
+        @if (salvo.podeExcluir) {
+          <button mat-button type="button" class="excluir" (click)="excluir(salvo)">Excluir</button>
+        } @else {
+          <p class="dica">
+            Está em alguma escala, então não pode ser excluído. Inative em vez disso.
+          </p>
+        }
+      </section>
+    }
   }
 }

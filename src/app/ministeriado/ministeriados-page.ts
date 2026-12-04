@@ -54,7 +54,7 @@ const ESPERA_DA_BUSCA_MS = 300;
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ministeriados-page.html',
-  styleUrls: ['../shared/lista-page.scss', './ministeriados-page.scss'],
+  styleUrl: '../shared/lista-page.scss',
 })
 export class MinisteriadosPage {
   private readonly api = inject(MinisteriadoApi);

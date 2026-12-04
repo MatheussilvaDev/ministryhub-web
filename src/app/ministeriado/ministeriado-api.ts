@@ -45,6 +45,17 @@ export class MinisteriadoApi {
     });
   }
 
+  /**
+   * Os ministeriados ativos de uma vez (até 100, o máximo do backend), para escolher numa
+   * lista, como o vocalista de uma música.
+   */
+  ativos(): HttpResourceRef<PaginaDeMinisteriados | undefined> {
+    return httpResource<PaginaDeMinisteriados>(() => ({
+      url: URL,
+      params: { status: 'ATIVO', page: 0, size: 100 },
+    }));
+  }
+
   /** Um ministeriado; `undefined` no id não busca nada (cadastro novo). */
   detalhe(id: Signal<number | undefined>): HttpResourceRef<Ministeriado | undefined> {
     return httpResource<Ministeriado>(() => {

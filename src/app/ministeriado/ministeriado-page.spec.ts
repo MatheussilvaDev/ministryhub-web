@@ -190,7 +190,7 @@ describe('MinisteriadoPage', () => {
 
     expect(confirmacao.perguntar).not.toHaveBeenCalled();
     expect(api.alterarStatus).toHaveBeenCalledWith(5, 'INATIVO');
-    expect(detalhe.reload).toHaveBeenCalled();
+    expect(tela.textContent).toContain('Reativar');
   });
 
   it('exclui so depois de confirmar', async () => {

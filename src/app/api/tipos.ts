@@ -35,3 +35,12 @@ export type Problema = Schemas['ProblemDetail'];
 export type Pagina<T> = Omit<Schemas['PaginaResponseMusicaResponse'], 'conteudo'> & {
   conteudo: T[];
 };
+
+export type Musica = Schemas['MusicaResponse'];
+export type TomDoVocalista = Schemas['TomDoVocalista'];
+export type SalvarMusica = Schemas['SalvarMusicaRequest'];
+export type AlterarStatusMusica = Schemas['AlterarStatusMusicaRequest'];
+export type DefinirTomVocalista = Schemas['DefinirTomVocalistaRequest'];
+export type PaginaDeMusicas = Schemas['PaginaResponseMusicaResponse'];
+export type ExecucaoDaMusica = Schemas['ExecucaoMusicaResponse'];
+export type PaginaDeExecucoes = Schemas['PaginaResponseExecucaoMusicaResponse'];

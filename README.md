@@ -18,8 +18,8 @@ Etapa 9 do MVP 1, em blocos (spec: [`docs/specs/etapa-9-frontend.md`](https://gi
 | ----- | ----------------------------------------------------------- | ------------- |
 | 9a    | Base: layout mobile-first, escolha do ministério, erros, CI | Entregue (#1) |
 | 9b    | Funções e momentos litúrgicos                               | Entregue (#2) |
-| 9c    | Ministeriados                                               | Em revisão    |
-| 9d    | Repertório                                                  | A fazer       |
+| 9c    | Ministeriados                                               | Entregue (#3) |
+| 9d    | Repertório                                                  | Em revisão    |
 | 9e    | Escalas                                                     | A fazer       |
 
 > Ainda não há login (vem depois do MVP 1). Não exponha o sistema na internet sem uma proteção na frente.
@@ -82,6 +82,7 @@ src/app
 ├── funcao       funções (Voz, Violão...)
 ├── momento      momentos litúrgicos
 ├── ministeriado ministeriados (lista paginada com filtros, cadastro em tela inteira)
+├── repertorio   músicas, tons dos vocalistas e histórico
 ├── mais         destinos que não cabem na barra inferior
 └── em-breve     lugar das telas dos próximos blocos
 ```

@@ -59,6 +59,21 @@ export async function criarMinisteriado(
   return ((await resposta.json()) as { id: number }).id;
 }
 
+/** Cria uma escala em rascunho daqui a uma semana, das 19h às 21h. */
+export async function criarEscala(
+  request: APIRequestContext,
+  ministerioId: number,
+): Promise<number> {
+  const inicio = new Date(Date.now() + 7 * 24 * 3600 * 1000);
+  const fim = new Date(inicio.getTime() + 2 * 3600 * 1000);
+  const escala = await request.post('/api/v1/escalas', {
+    headers: { 'X-Ministerio-Id': String(ministerioId) },
+    data: { titulo: 'Missa', inicio: inicio.toISOString(), fim: fim.toISOString() },
+  });
+  expect(escala.status()).toBe(201);
+  return ((await escala.json()) as { id: number }).id;
+}
+
 /** Põe o ministeriado numa escala daqui a uma semana, o que impede excluí-lo. */
 export async function escalar(
   request: APIRequestContext,
@@ -66,18 +81,51 @@ export async function escalar(
   ministeriadoId: number,
   funcaoId: number,
 ): Promise<void> {
-  const headers = { 'X-Ministerio-Id': String(ministerioId) };
-  const inicio = new Date(Date.now() + 7 * 24 * 3600 * 1000);
-  const fim = new Date(inicio.getTime() + 2 * 3600 * 1000);
-  const escala = await request.post('/api/v1/escalas', {
-    headers,
-    data: { titulo: 'Missa', inicio: inicio.toISOString(), fim: fim.toISOString() },
-  });
-  expect(escala.status()).toBe(201);
-  const { id } = (await escala.json()) as { id: number };
+  const id = await criarEscala(request, ministerioId);
   const integrante = await request.post(`/api/v1/escalas/${id}/integrantes`, {
-    headers,
+    headers: { 'X-Ministerio-Id': String(ministerioId) },
     data: { ministeriadoId, funcaoIds: [funcaoId] },
   });
   expect(integrante.ok()).toBe(true);
+}
+
+/** Cadastra uma música direto na API. */
+export async function criarMusica(
+  request: APIRequestContext,
+  ministerioId: number,
+  dados: { titulo: string; artista?: string; momentoIds?: number[] },
+): Promise<number> {
+  const resposta = await request.post('/api/v1/musicas', {
+    headers: { 'X-Ministerio-Id': String(ministerioId) },
+    data: dados,
+  });
+  expect(resposta.status()).toBe(201);
+  return ((await resposta.json()) as { id: number }).id;
+}
+
+/** Põe a música numa escala daqui a uma semana, o que impede excluí-la. */
+export async function usarEmEscala(
+  request: APIRequestContext,
+  ministerioId: number,
+  musicaId: number,
+): Promise<void> {
+  const id = await criarEscala(request, ministerioId);
+  const resposta = await request.put(`/api/v1/escalas/${id}/musicas`, {
+    headers: { 'X-Ministerio-Id': String(ministerioId) },
+    data: [{ musicaId }],
+  });
+  expect(resposta.ok()).toBe(true);
+}
+
+/** Id de um momento litúrgico padrão ("Comunhão", "Entrada"...). */
+export async function idDoMomento(
+  request: APIRequestContext,
+  ministerioId: number,
+  nome: string,
+): Promise<number> {
+  const resposta = await request.get('/api/v1/momentos', {
+    headers: { 'X-Ministerio-Id': String(ministerioId) },
+  });
+  const momentos = (await resposta.json()) as { id: number; nome: string }[];
+  return momentos.find((momento) => momento.nome === nome)!.id;
 }
