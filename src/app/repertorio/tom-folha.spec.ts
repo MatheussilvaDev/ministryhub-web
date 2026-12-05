@@ -45,7 +45,8 @@ describe('TomFolha', () => {
 
   it('oferece so quem tem voz e ainda nao tem tom nesta musica', async () => {
     const { fixture } = abrir({
-      musica: umaMusica({ tonsVocalistas: [{ ministeriadoId: 8, nome: 'Ana', tom: 'A' }] }),
+      musica: umaMusica(),
+      tons: [{ ministeriadoId: 8, nome: 'Ana', tom: 'A' }],
       tom: null,
     });
     await fixture.whenStable();
@@ -63,6 +64,7 @@ describe('TomFolha', () => {
     musicaApi.definirTom.mockResolvedValue(atualizada);
     const { fixture, tela } = abrir({
       musica: umaMusica(),
+      tons: [],
       tom: { ministeriadoId: 8, nome: 'Ana', tom: 'A' },
     });
     await fixture.whenStable();
@@ -81,6 +83,7 @@ describe('TomFolha', () => {
     );
     const { fixture, tela } = abrir({
       musica: umaMusica(),
+      tons: [],
       tom: { ministeriadoId: 8, nome: 'Ana', tom: 'A' },
     });
     await fixture.whenStable();
@@ -90,5 +93,24 @@ describe('TomFolha', () => {
 
     expect(tela.textContent).toContain('Este ministeriado não tem função de voz.');
     expect(folha.dismiss).not.toHaveBeenCalled();
+  });
+
+  it('numa musica nova, devolve o tom escolhido sem chamar a API', async () => {
+    const { fixture, tela } = abrir({ musica: null, tons: [], tom: null });
+    await fixture.whenStable();
+
+    const componente = fixture.componentInstance as unknown as {
+      formulario: { ministeriadoId: () => { value: { set(valor: number): void } } };
+    };
+    componente.formulario.ministeriadoId().value.set(9);
+    digitarTom(tela, 'd');
+    tela.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(musicaApi.definirTom).not.toHaveBeenCalled();
+    expect(folha.dismiss).toHaveBeenCalledWith({
+      acao: 'definido',
+      tom: { ministeriadoId: 9, nome: 'Bia', tom: 'D' },
+    });
   });
 });

@@ -78,8 +78,9 @@ function ouNulo(texto: string): string | null {
 }
 
 /**
- * Cadastro e edição de uma música, numa tela inteira. Na edição, a tela também mostra os tons
- * dos vocalistas (que mudam na hora, sem o "Salvar" do formulário) e o histórico de escalas.
+ * Cadastro e edição de uma música, numa tela inteira, com os tons dos vocalistas (as "versões"
+ * da música). Na edição, os tons mudam na hora, sem o "Salvar" do formulário, e a tela mostra o
+ * histórico de escalas; no cadastro, os tons esperam e são gravados logo depois de criar.
  */
 @Component({
   selector: 'app-musica-page',
@@ -129,6 +130,12 @@ export class MusicaPage {
   );
   private readonly momentos = inject(MomentoApi).lista(signal(undefined));
   protected readonly alterandoStatus = signal(false);
+  /** No cadastro, os tons escolhidos esperam aqui e são gravados logo depois de criar a música. */
+  protected readonly tonsNovos = signal<TomDoVocalista[]>([]);
+  /** Os tons mostrados: os da música salva ou, no cadastro, os que ainda vão ser gravados. */
+  protected readonly tons = computed(() =>
+    this.nova() ? this.tonsNovos() : (this.atual()?.tonsVocalistas ?? []),
+  );
 
   private readonly modelo = linkedSignal(() =>
     modeloDe(this.musica.hasValue() ? this.musica.value() : undefined),
@@ -180,32 +187,69 @@ export class MusicaPage {
         observacoes: ouNulo(valor.observacoes),
       };
       const id = this.idNumerico();
+      let criada: Musica;
       try {
-        if (id === undefined) {
-          await this.api.criar(dados);
-        } else {
+        if (id !== undefined) {
           await this.api.alterar(id, dados);
+          this.avisos.sucesso('Música salva.');
+          await this.voltarParaALista();
+          return undefined;
         }
-        this.avisos.sucesso(id === undefined ? 'Música cadastrada.' : 'Música salva.');
-        await this.voltarParaALista();
-        return undefined;
+        criada = await this.api.criar(dados);
       } catch (erro) {
         return errosDaApi(formulario, erro);
       }
+      await this.gravarTonsNovos(criada);
+      return undefined;
     });
   }
 
-  protected async abrirTom(musica: Musica, tom: TomDoVocalista | null): Promise<void> {
+  /**
+   * Grava os tons escolhidos no cadastro, um por vez. Se algum falhar, a música já existe: a
+   * tela abre a música salva, com os tons que deram certo, e mostra o erro do backend.
+   */
+  private async gravarTonsNovos(musica: Musica): Promise<void> {
+    try {
+      for (const tom of this.tonsNovos()) {
+        await this.api.definirTom(musica.id, tom.ministeriadoId, tom.tom);
+      }
+    } catch (erro) {
+      this.avisos.erro(erro);
+      await this.router.navigate(['..', musica.id], { relativeTo: this.rota });
+      return;
+    }
+    this.avisos.sucesso('Música cadastrada.');
+    await this.voltarParaALista();
+  }
+
+  protected async abrirTom(tom: TomDoVocalista | null): Promise<void> {
+    const musica = this.nova() ? null : (this.atual() ?? null);
+    if (!this.nova() && musica === null) {
+      return;
+    }
     const folha = this.bottomSheet.open<TomFolha, DadosDaFolhaDeTom, ResultadoDaFolhaDeTom>(
       TomFolha,
-      { data: { musica, tom } },
+      { data: { musica, tons: this.tons(), tom } },
     );
     const resultado = await firstValueFrom(folha.afterDismissed());
     if (resultado?.acao === 'salvo') {
       this.atual.set(resultado.musica);
       this.avisos.sucesso('Tom salvo.');
+    } else if (resultado?.acao === 'definido') {
+      const novo = resultado.tom;
+      this.tonsNovos.update((tons) => [
+        ...tons.filter((outro) => outro.ministeriadoId !== novo.ministeriadoId),
+        novo,
+      ]);
     } else if (tom && resultado?.acao === 'remover') {
-      await this.removerTom(musica, tom);
+      if (musica === null) {
+        // Nada foi gravado ainda: tirar da lista basta, sem confirmação.
+        this.tonsNovos.update((tons) =>
+          tons.filter((outro) => outro.ministeriadoId !== tom.ministeriadoId),
+        );
+      } else {
+        await this.removerTom(musica, tom);
+      }
     }
   }
 

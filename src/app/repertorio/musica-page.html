@@ -123,19 +123,19 @@
     }
   </form>
 
-  @if (atual(); as musica) {
+  @if (nova() || atual()) {
     <section class="secao" aria-labelledby="titulo-tons">
       <h2 id="titulo-tons">Tons dos vocalistas</h2>
-      @if (musica.tonsVocalistas.length === 0) {
+      @if (tons().length === 0) {
         <p class="dica">Nenhum vocalista tem tom nesta música. Sem ele, vale o tom original.</p>
       } @else {
         <mat-action-list>
-          @for (tom of musica.tonsVocalistas; track tom.ministeriadoId) {
+          @for (tom of tons(); track tom.ministeriadoId) {
             <button
               mat-list-item
               type="button"
               [disabled]="ministerios.somenteLeitura()"
-              (click)="abrirTom(musica, tom)"
+              (click)="abrirTom(tom)"
             >
               <span matListItemTitle>{{ tom.nome }}</span>
               <span matListItemMeta
@@ -145,14 +145,19 @@
           }
         </mat-action-list>
       }
+      @if (nova() && tons().length > 0) {
+        <p class="dica">Os tons são gravados junto com a música, no Salvar.</p>
+      }
       @if (!ministerios.somenteLeitura()) {
-        <button mat-stroked-button type="button" (click)="abrirTom(musica, null)">
+        <button mat-stroked-button type="button" (click)="abrirTom(null)">
           <mat-icon>add</mat-icon>
           Definir tom de um vocalista
         </button>
       }
     </section>
+  }
 
+  @if (atual(); as musica) {
     <section class="secao" aria-labelledby="titulo-historico">
       <h2 id="titulo-historico">Histórico</h2>
       @if (historico.isLoading() && execucoes().length === 0) {
