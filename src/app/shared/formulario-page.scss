@@ -41,6 +41,11 @@ mat-form-field {
     min-height: 48px;
     min-width: 8rem;
   }
+
+  // Na tela larga não há barra de navegação embaixo.
+  @media (min-width: 960px) {
+    bottom: 0;
+  }
 }
 
 .outras-acoes {

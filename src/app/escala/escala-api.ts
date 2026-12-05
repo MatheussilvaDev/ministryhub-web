@@ -48,6 +48,21 @@ export class EscalaApi {
     });
   }
 
+  /**
+   * As escalas de um período, cada uma inteira (com os avisos), para a tela de Início. A lista
+   * não traz avisos, então busca o detalhe de cada escala não cancelada; num período curto
+   * (uma semana) são poucas.
+   */
+  async agenda(de: string, ate: string): Promise<Escala[]> {
+    const pagina = await firstValueFrom(
+      this.http.get<PaginaDeEscalas>(URL, { params: { de, ate, page: 0, size: 50 } }),
+    );
+    const ativas = pagina.conteudo.filter((escala) => escala.status !== 'CANCELADA');
+    return Promise.all(
+      ativas.map((escala) => firstValueFrom(this.http.get<Escala>(`${URL}/${escala.id}`))),
+    );
+  }
+
   /** Uma escala; `undefined` no id não busca nada (escala nova). */
   detalhe(id: Signal<number | undefined>): HttpResourceRef<Escala | undefined> {
     return httpResource<Escala>(() => {

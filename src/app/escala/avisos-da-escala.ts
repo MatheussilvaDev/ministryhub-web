@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import type { AvisoDaEscala, TipoAviso } from '../api/tipos';
 
 /** Um ícone por tipo de aviso, para o coordenador bater o olho. */
-const ICONE: Readonly<Record<TipoAviso, string>> = {
+export const ICONE_DO_AVISO: Readonly<Record<TipoAviso, string>> = {
   CONFLITO_HORARIO: 'event_busy',
   CONFLITO_HORARIO_OUTRO_MINISTERIO: 'event_busy',
   FUNCAO_SO_PREPARACAO: 'school',
@@ -77,5 +77,5 @@ const ICONE: Readonly<Record<TipoAviso, string>> = {
 })
 export class AvisosDaEscala {
   readonly avisos = input.required<AvisoDaEscala[]>();
-  protected readonly icone = ICONE;
+  protected readonly icone = ICONE_DO_AVISO;
 }

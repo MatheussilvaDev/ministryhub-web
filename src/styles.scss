@@ -31,6 +31,14 @@ body {
   height: 100%;
 }
 
+// O Safari do iPhone aproxima a tela ao tocar num campo com letra menor que 16 px. Todo campo
+// fica com 16 px ou mais; o gesto de pinça continua livre, para quem precisa enxergar melhor.
+input,
+textarea,
+select {
+  font-size: max(16px, 1em);
+}
+
 .erro-formulario {
   margin: 0;
   color: var(--mat-sys-error);

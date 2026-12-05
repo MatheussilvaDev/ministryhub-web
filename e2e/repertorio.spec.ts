@@ -80,7 +80,7 @@ test('busca, filtra por momento e mostra o 409 de musica repetida', async ({ pag
   await page.goto(`/m/${id}/repertorio`);
   await expect(page.getByText('2 músicas')).toBeVisible();
   await page.getByLabel('Buscar por título ou artista').fill('pao');
-  await expect(page.locator('mat-nav-list a')).toHaveCount(1);
+  await expect(page.locator('main mat-nav-list a')).toHaveCount(1);
   await expect(page.getByRole('link', { name: /Pão da Vida/ })).toBeVisible();
   await page.getByLabel('Buscar por título ou artista').fill('');
 

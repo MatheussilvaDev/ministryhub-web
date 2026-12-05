@@ -1,43 +1,100 @@
-<mat-toolbar class="topo">
-  <button
-    mat-button
-    type="button"
-    class="seletor"
-    aria-label="Trocar de ministério"
-    (click)="trocarDeMinisterio()"
+<mat-sidenav-container class="moldura">
+  <mat-sidenav
+    #gaveta
+    class="menu"
+    fixedInViewport
+    [mode]="telaLarga() ? 'side' : 'over'"
+    [opened]="telaLarga()"
+    [disableClose]="telaLarga()"
+    aria-label="Menu"
   >
-    <span class="nome">{{ ministerios.atual()?.nome }}</span>
-    <mat-icon iconPositionEnd>expand_more</mat-icon>
-  </button>
-</mat-toolbar>
+    <p class="menu-nome">{{ ministerios.atual()?.nome }}</p>
+    <mat-nav-list aria-label="Menu principal">
+      @for (item of principais; track item.rota) {
+        <a
+          mat-list-item
+          [routerLink]="item.rota"
+          routerLinkActive="ativo"
+          ariaCurrentWhenActive="page"
+          (click)="fecharMenuNoCelular(gaveta)"
+        >
+          <mat-icon matListItemIcon aria-hidden="true">{{ item.icone }}</mat-icon>
+          <span matListItemTitle>{{ item.rotulo }}</span>
+        </a>
+      }
+      <mat-divider />
+      @for (item of cadastros; track item.rota) {
+        <a
+          mat-list-item
+          [routerLink]="item.rota"
+          routerLinkActive="ativo"
+          ariaCurrentWhenActive="page"
+          (click)="fecharMenuNoCelular(gaveta)"
+        >
+          <mat-icon matListItemIcon aria-hidden="true">{{ item.icone }}</mat-icon>
+          <span matListItemTitle>{{ item.rotulo }}</span>
+        </a>
+      }
+    </mat-nav-list>
+    <mat-divider />
+    <mat-action-list>
+      <button mat-list-item type="button" (click)="trocarDeMinisterio(gaveta)">
+        <mat-icon matListItemIcon aria-hidden="true">swap_horiz</mat-icon>
+        <span matListItemTitle>Trocar ministério</span>
+      </button>
+    </mat-action-list>
+  </mat-sidenav>
 
-@if (ministerios.somenteLeitura()) {
-  <div class="faixa-inativo" role="status">
-    <mat-icon aria-hidden="true">lock</mat-icon>
-    <span>Ministério inativo: só leitura.</span>
-    <a mat-button routerLink="ministerio">Reativar</a>
-  </div>
-}
+  <mat-sidenav-content class="pagina">
+    <mat-toolbar class="topo">
+      @if (!telaLarga()) {
+        <button mat-icon-button type="button" aria-label="Abrir o menu" (click)="gaveta.open()">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <button
+        mat-button
+        type="button"
+        class="seletor"
+        aria-label="Trocar de ministério"
+        (click)="trocarDeMinisterio()"
+      >
+        <span class="nome">{{ ministerios.atual()?.nome }}</span>
+        <mat-icon iconPositionEnd>expand_more</mat-icon>
+      </button>
+    </mat-toolbar>
 
-<nav class="navegacao" aria-label="Navegação principal">
-  @for (item of itens; track item.rota) {
-    <a
-      class="item"
-      [routerLink]="item.rota"
-      routerLinkActive="ativo"
-      ariaCurrentWhenActive="page"
-      [class.destacado]="item.rota === 'mais' && emSubtelaDeMais()"
-    >
-      <mat-icon aria-hidden="true">{{ item.icone }}</mat-icon>
-      <span>{{ item.rotulo }}</span>
-    </a>
-  }
-</nav>
+    @if (ministerios.somenteLeitura()) {
+      <div class="faixa-inativo" role="status">
+        <mat-icon aria-hidden="true">lock</mat-icon>
+        <span>Ministério inativo: só leitura.</span>
+        <a mat-button routerLink="ministerio">Reativar</a>
+      </div>
+    }
 
-<main class="conteudo">
-  <!-- Recria a tela ao trocar de ministério: o Angular reaproveitaria o componente, com os
-       dados do ministério anterior. -->
-  @for (id of [ministerios.atual()?.id]; track id) {
-    <router-outlet />
-  }
-</main>
+    <main class="conteudo">
+      <!-- Recria a tela ao trocar de ministério: o Angular reaproveitaria o componente, com os
+           dados do ministério anterior. -->
+      @for (id of [ministerios.atual()?.id]; track id) {
+        <router-outlet />
+      }
+    </main>
+
+    @if (!telaLarga()) {
+      <nav class="navegacao" aria-label="Navegação principal">
+        @for (item of principais; track item.rota) {
+          <a
+            class="item"
+            [routerLink]="item.rota"
+            routerLinkActive="ativo"
+            ariaCurrentWhenActive="page"
+            [class.destacado]="item.rota === 'ministerio' && emCadastro()"
+          >
+            <mat-icon aria-hidden="true">{{ item.icone }}</mat-icon>
+            <span>{{ item.rotulo }}</span>
+          </a>
+        }
+      </nav>
+    }
+  </mat-sidenav-content>
+</mat-sidenav-container>

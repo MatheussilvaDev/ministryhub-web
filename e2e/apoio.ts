@@ -12,7 +12,10 @@ export function nomeUnico(prefixo: string): string {
   return `${prefixo} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
-/** Mobile-first: nenhuma tela pode rolar para o lado. */
+/**
+ * Mobile-first: nenhuma tela pode rolar para o lado. Confere também que nenhum campo tem letra
+ * menor que 16 px, porque o iPhone aproxima a tela sozinho ao tocar num campo assim.
+ */
 export async function semRolagemHorizontal(pagina: Page): Promise<void> {
   const larguras = await pagina.evaluate(() => ({
     conteudo: document.documentElement.scrollWidth,
@@ -21,6 +24,12 @@ export async function semRolagemHorizontal(pagina: Page): Promise<void> {
   expect(larguras.conteudo, `rolagem horizontal em ${pagina.url()}`).toBeLessThanOrEqual(
     larguras.tela,
   );
+  const camposPequenos = await pagina.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('input, textarea, select')]
+      .filter((campo) => parseFloat(getComputedStyle(campo).fontSize) < 16)
+      .map((campo) => campo.getAttribute('aria-label') ?? campo.id),
+  );
+  expect(camposPequenos, `campos com letra menor que 16 px em ${pagina.url()}`).toEqual([]);
 }
 
 /** E-mail único por teste: a pessoa é global, e um e-mail repetido seria reaproveitado. */

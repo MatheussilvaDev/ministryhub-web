@@ -53,6 +53,20 @@ describe('EscalaApi', () => {
     await chamada;
   }
 
+  it('agenda busca a lista do periodo e o detalhe de cada escala nao cancelada', async () => {
+    const resposta = api.agenda('2026-12-13', '2026-12-20');
+    servidor.expectOne('/api/v1/escalas?de=2026-12-13&ate=2026-12-20&page=0&size=50').flush(
+      umaPagina([
+        { id: 1, titulo: 'A', inicio: '', fim: '', status: 'PUBLICADA' },
+        { id: 2, titulo: 'B', inicio: '', fim: '', status: 'CANCELADA' },
+      ]),
+    );
+    await Promise.resolve();
+    servidor.expectOne('/api/v1/escalas/1').flush(umaEscala({ id: 1 }));
+
+    expect((await resposta).map((escala) => escala.id)).toEqual([1]);
+  });
+
   it('manda cada escrita para a rota certa', async () => {
     const dados = {
       titulo: 'Missa',

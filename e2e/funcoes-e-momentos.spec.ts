@@ -2,14 +2,24 @@ import { expect, test } from '@playwright/test';
 
 import { criarMinisterio, nomeUnico, semRolagemHorizontal } from './apoio';
 
-test('lista as funcoes padrao, cria, edita e desativa uma funcao', async ({ page, request }) => {
+test('lista as funcoes padrao, cria, edita e desativa uma funcao', async ({
+  page,
+  request,
+  isMobile,
+}) => {
   const id = await criarMinisterio(request, nomeUnico('Funções'));
 
-  await page.goto(`/m/${id}/mais`);
-  await page.getByRole('link', { name: /Funções/ }).click();
+  await page.goto(`/m/${id}/ministerio`);
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /Funções/ })
+    .click();
   await expect(page).toHaveURL(`/m/${id}/funcoes`);
   await expect(page.getByRole('button', { name: /^Voz/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Mais' })).toHaveClass(/destacado/);
+  if (isMobile) {
+    const barra = page.getByRole('navigation', { name: 'Navegação principal' });
+    await expect(barra.getByRole('link', { name: 'Ministério' })).toHaveClass(/destacado/);
+  }
   await semRolagemHorizontal(page);
 
   await page.getByRole('button', { name: 'Nova função' }).click();

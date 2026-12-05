@@ -18,8 +18,13 @@ export function partesDe(iso: string): { data: string; hora: string } {
 
 /** O dia seguinte de uma data `aaaa-mm-dd`. */
 export function diaSeguinte(data: string): string {
+  return somarDias(data, 1);
+}
+
+/** Uma data `aaaa-mm-dd` mais (ou menos) alguns dias. */
+export function somarDias(data: string, dias: number): string {
   const [ano, mes, dia] = data.split('-').map(Number);
-  return new Date(Date.UTC(ano, mes - 1, dia + 1)).toISOString().slice(0, 10);
+  return new Date(Date.UTC(ano, mes - 1, dia + dias)).toISOString().slice(0, 10);
 }
 
 /**
