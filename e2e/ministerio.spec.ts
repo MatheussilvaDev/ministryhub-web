@@ -38,8 +38,8 @@ test('cria o ministerio, entra e ve a navegacao', async ({ page, isMobile }) => 
   for (const destino of ['Início', 'Escalas', 'Repertório', 'Ministério', 'Temas']) {
     await expect(menu.getByRole('link', { name: destino, exact: true })).toBeVisible();
   }
-  const caixaDoMenu = (await menu.boundingBox())!;
-  expect(caixaDoMenu.x).toBe(0);
+  // No celular a gaveta desliza da esquerda: espera a animação terminar.
+  await expect.poll(async () => (await menu.boundingBox())?.x).toBe(0);
 
   await menu.getByRole('link', { name: 'Ministeriados' }).click();
   await expect(page).toHaveURL(`/m/${codigo}/ministeriados`);
