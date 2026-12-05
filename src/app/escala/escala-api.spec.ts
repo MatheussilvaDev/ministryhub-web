@@ -104,7 +104,7 @@ describe('EscalaApi', () => {
       '/api/v1/escalas/20/integrantes/11/confirmacao',
       { status: 'RECUSADO', motivo: 'Viagem' },
     );
-    const musicas = [{ musicaId: 3, momentoId: null, tom: null, vocalistaId: null }];
+    const musicas = [{ musicaId: 3, temaId: null, tom: null, vocalistaId: null }];
     await confere(api.definirMusicas(20, musicas), 'PUT', '/api/v1/escalas/20/musicas', musicas);
   });
 });

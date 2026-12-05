@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 
-import type { MomentoLiturgico, MusicaDaEscala, PaginaDeMusicas } from '../api/tipos';
-import { MomentoApi } from '../momento/momento-api';
+import type { Tema, MusicaDaEscala, PaginaDeMusicas } from '../api/tipos';
+import { TemaApi } from '../tema/tema-api';
 import { MusicaApi } from '../repertorio/musica-api';
 import { umaEscala, umaMusica, umaPagina, umIntegrante, umRecurso } from '../testes';
 import { EscalaApi } from './escala-api';
@@ -15,7 +15,7 @@ describe('MusicaDaEscalaFolha', () => {
     ordem,
     musicaId,
     titulo: `Música ${musicaId}`,
-    momentoId: null,
+    temaId: null,
     tom: 'G',
     vocalistaId: null,
   });
@@ -44,7 +44,7 @@ describe('MusicaDaEscalaFolha', () => {
           provide: MusicaApi,
           useValue: { pagina: () => umRecurso<PaginaDeMusicas>(umaPagina([umaMusica({ id: 9 })])) },
         },
-        { provide: MomentoApi, useValue: { lista: () => umRecurso<MomentoLiturgico[]>([]) } },
+        { provide: TemaApi, useValue: { lista: () => umRecurso<Tema[]>([]) } },
       ],
     });
     const fixture = TestBed.createComponent(MusicaDaEscalaFolha);
@@ -75,9 +75,9 @@ describe('MusicaDaEscalaFolha', () => {
     await folhaDeMusica.salvar();
 
     expect(api.definirMusicas).toHaveBeenCalledWith(20, [
-      { musicaId: 3, momentoId: null, tom: 'G', vocalistaId: null },
-      { musicaId: 4, momentoId: null, tom: 'G', vocalistaId: null },
-      { musicaId: 9, momentoId: null, tom: 'Bb', vocalistaId: null },
+      { musicaId: 3, temaId: null, tom: 'G', vocalistaId: null },
+      { musicaId: 4, temaId: null, tom: 'G', vocalistaId: null },
+      { musicaId: 9, temaId: null, tom: 'Bb', vocalistaId: null },
     ]);
     expect(folha.dismiss).toHaveBeenCalledWith({ escala });
   });
@@ -88,13 +88,13 @@ describe('MusicaDaEscalaFolha', () => {
     folhaDeMusica.tom.set('');
     await folhaDeMusica.salvar();
     expect(api.definirMusicas).toHaveBeenLastCalledWith(20, [
-      { musicaId: 3, momentoId: null, tom: null, vocalistaId: null },
-      { musicaId: 4, momentoId: null, tom: 'G', vocalistaId: null },
+      { musicaId: 3, temaId: null, tom: null, vocalistaId: null },
+      { musicaId: 4, temaId: null, tom: 'G', vocalistaId: null },
     ]);
 
     await folhaDeMusica.tirar();
     expect(api.definirMusicas).toHaveBeenLastCalledWith(20, [
-      { musicaId: 4, momentoId: null, tom: 'G', vocalistaId: null },
+      { musicaId: 4, temaId: null, tom: 'G', vocalistaId: null },
     ]);
   });
 

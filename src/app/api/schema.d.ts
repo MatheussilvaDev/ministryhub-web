@@ -326,7 +326,7 @@ export interface paths {
     put?: never;
     /**
      * Cria um ministério
-     * @description Cria o ministério já ativo, com as 6 funções e os 13 momentos litúrgicos padrão. O id devolvido vai no cabeçalho X-Ministerio-Id das outras rotas.
+     * @description Cria o ministério já ativo, com as 6 funções e os 8 temas padrão. O id devolvido vai no cabeçalho X-Ministerio-Id das outras rotas.
      */
     post: operations['criar_2'];
     delete?: never;
@@ -376,72 +376,6 @@ export interface paths {
     patch: operations['alterarStatus_2'];
     trace?: never;
   };
-  '/api/v1/momentos': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Lista os momentos
-     * @description Ordenados pela ordem, sem paginação.
-     */
-    get: operations['listar_1'];
-    put?: never;
-    /**
-     * Cria um momento
-     * @description O nome é único no ministério, sem diferenciar maiúsculas.
-     */
-    post: operations['criar_1'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/momentos/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Busca um momento */
-    get: operations['buscar_1'];
-    /** Altera nome e ordem de um momento */
-    put: operations['alterar_1'];
-    post?: never;
-    /**
-     * Exclui um momento
-     * @description Momento usado em música ou escala não é excluído (409): desative-o.
-     */
-    delete: operations['excluir_1'];
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/v1/momentos/{id}/status': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    /**
-     * Ativa ou desativa um momento
-     * @description Momento desativado não entra em vínculos novos; os existentes continuam.
-     */
-    patch: operations['alterarStatus_1'];
-    trace?: never;
-  };
   '/api/v1/musicas': {
     parameters: {
       query?: never;
@@ -453,13 +387,13 @@ export interface paths {
      * Busca músicas
      * @description Ordenado por título.
      */
-    get: operations['listar'];
+    get: operations['listar_1'];
     put?: never;
     /**
      * Cadastra uma música
      * @description Título e artista não se repetem no ministério (sem diferenciar maiúsculas e acentos): 409.
      */
-    post: operations['criar'];
+    post: operations['criar_1'];
     delete?: never;
     options?: never;
     head?: never;
@@ -474,18 +408,18 @@ export interface paths {
       cookie?: never;
     };
     /** Busca uma música */
-    get: operations['buscar'];
+    get: operations['buscar_1'];
     /**
      * Altera uma música
-     * @description Substitui todos os campos, inclusive a lista de momentos.
+     * @description Substitui todos os campos, inclusive a lista de temas.
      */
-    put: operations['alterar'];
+    put: operations['alterar_1'];
     post?: never;
     /**
      * Exclui uma música
      * @description Música usada em alguma escala não é excluída (409): desative-a.
      */
-    delete: operations['excluir'];
+    delete: operations['excluir_1'];
     options?: never;
     head?: never;
     patch?: never;
@@ -528,7 +462,7 @@ export interface paths {
      * Ativa ou desativa uma música
      * @description Música desativada some da busca padrão e não entra em escalas novas.
      */
-    patch: operations['alterarStatus'];
+    patch: operations['alterarStatus_1'];
     trace?: never;
   };
   '/api/v1/musicas/{id}/tons/{ministeriadoId}': {
@@ -550,6 +484,72 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  '/api/v1/temas': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Lista os temas
+     * @description Ordenados pela ordem, sem paginação.
+     */
+    get: operations['listar'];
+    put?: never;
+    /**
+     * Cria um tema
+     * @description O nome é único no ministério, sem diferenciar maiúsculas.
+     */
+    post: operations['criar'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/temas/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Busca um tema */
+    get: operations['buscar'];
+    /** Altera nome e ordem de um tema */
+    put: operations['alterar'];
+    post?: never;
+    /**
+     * Exclui um tema
+     * @description Tema usado em música ou escala não é excluído (409): desative-o.
+     */
+    delete: operations['excluir'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/temas/{id}/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Ativa ou desativa um tema
+     * @description Tema desativado não entra em vínculos novos; os existentes continuam.
+     */
+    patch: operations['alterarStatus'];
     trace?: never;
   };
 }
@@ -588,13 +588,13 @@ export interface components {
        */
       status: 'ATIVO' | 'INATIVO';
     };
-    AlterarStatusMomentoLiturgicoRequest: {
-      /** @example false */
-      ativo: boolean;
-    };
     AlterarStatusMusicaRequest: {
       /** @example false */
       ativa: boolean;
+    };
+    AlterarStatusTemaRequest: {
+      /** @example false */
+      ativo: boolean;
     };
     /** @description Avisos não bloqueiam: o coordenador decide o que fazer. */
     AvisoDaEscala: {
@@ -660,9 +660,9 @@ export interface components {
       escalaId: number;
       /** Format: date-time */
       inicio: string;
-      momento?: string | null;
       /** Format: int32 */
       ordem: number;
+      tema?: string | null;
       titulo: string;
       tom?: string | null;
       vocalista?: string | null;
@@ -760,30 +760,17 @@ export interface components {
       /** @enum {string} */
       status: 'ATIVO' | 'INATIVO';
     };
-    MomentoDaMusica: {
-      /** Format: int64 */
-      id: number;
-      nome: string;
-    };
-    MomentoLiturgicoResponse: {
-      ativo: boolean;
-      /** Format: int64 */
-      id: number;
-      nome: string;
-      /** Format: int32 */
-      ordem: number;
-    };
     MusicaDaEscala: {
       artista?: string | null;
       linkCifra?: string | null;
       linkReferencia?: string | null;
-      momento?: string | null;
-      /** Format: int64 */
-      momentoId?: number | null;
       /** Format: int64 */
       musicaId: number;
       /** Format: int32 */
       ordem: number;
+      tema?: string | null;
+      /** Format: int64 */
+      temaId?: number | null;
       titulo: string;
       /** @description O tom em que a música será tocada, já resolvido. */
       tom?: string | null;
@@ -795,16 +782,16 @@ export interface components {
     MusicaDaEscalaRequest: {
       /**
        * Format: int64
-       * @description Momento litúrgico ativo; opcional.
-       * @example 9
-       */
-      momentoId?: number | null;
-      /**
-       * Format: int64
        * @description Música ativa do ministério.
        * @example 1
        */
       musicaId: number;
+      /**
+       * Format: int64
+       * @description Tema ativo; opcional.
+       * @example 9
+       */
+      temaId?: number | null;
       /**
        * @description Sem ele, vale o tom do vocalista e, sem ele, o original.
        * @example A
@@ -824,10 +811,10 @@ export interface components {
       id: number;
       linkCifra?: string | null;
       linkReferencia?: string | null;
-      momentos: components['schemas']['MomentoDaMusica'][];
       observacoes?: string | null;
       /** @description false se a música está em alguma escala: nesse caso, desative-a. */
       podeExcluir: boolean;
+      temas: components['schemas']['TemaDaMusica'][];
       titulo: string;
       tomOriginal?: string | null;
       tonsVocalistas: components['schemas']['TomDoVocalista'][];
@@ -976,19 +963,6 @@ export interface components {
        */
       nome: string;
     };
-    SalvarMomentoLiturgicoRequest: {
-      /**
-       * @description Único no ministério, sem diferenciar maiúsculas.
-       * @example Hino Mariano
-       */
-      nome: string;
-      /**
-       * Format: int32
-       * @description Posição na celebração; a listagem ordena por ela.
-       * @example 14
-       */
-      ordem: number;
-    };
     /** @description Não há campo de letra, de propósito: a música guarda só links (ADR 0009). */
     SalvarMusicaRequest: {
       /**
@@ -1006,10 +980,10 @@ export interface components {
        * @example https://www.youtube.com/
        */
       linkReferencia?: string | null;
-      /** @description Momentos litúrgicos em que a música cabe. No PUT, substitui a lista inteira. */
-      momentoIds?: number[] | null;
       /** @example Introdução só no teclado. */
       observacoes?: string | null;
+      /** @description Temas em que a música cabe. No PUT, substitui a lista inteira. */
+      temaIds?: number[] | null;
       /** @example Noite de Paz */
       titulo: string;
       /**
@@ -1017,6 +991,32 @@ export interface components {
        * @example G
        */
       tomOriginal?: string | null;
+    };
+    SalvarTemaRequest: {
+      /**
+       * @description Único no ministério, sem diferenciar maiúsculas.
+       * @example Hino Mariano
+       */
+      nome: string;
+      /**
+       * Format: int32
+       * @description Posição na lista; a listagem ordena por ela.
+       * @example 9
+       */
+      ordem: number;
+    };
+    TemaDaMusica: {
+      /** Format: int64 */
+      id: number;
+      nome: string;
+    };
+    TemaResponse: {
+      ativo: boolean;
+      /** Format: int64 */
+      id: number;
+      nome: string;
+      /** Format: int32 */
+      ordem: number;
     };
     TomDoVocalista: {
       /** Format: int64 */
@@ -1973,203 +1973,10 @@ export interface operations {
   listar_1: {
     parameters: {
       query?: {
-        /** @description Só ativos (true) ou só desativados (false). Sem ele, todos. */
-        ativo?: boolean | null;
-      };
-      header: {
-        /**
-         * @description Id do ministério da requisição, devolvido por `POST /ministerios`. Até o login, é assim que a API sabe de qual ministério são os dados.
-         * @example 1
-         */
-        'X-Ministerio-Id': components['parameters']['XMinisterioId'];
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['MomentoLiturgicoResponse'][];
-        };
-      };
-      400: components['responses']['RequisicaoInvalida'];
-      404: components['responses']['NaoEncontrado'];
-    };
-  };
-  criar_1: {
-    parameters: {
-      query?: never;
-      header: {
-        /**
-         * @description Id do ministério da requisição, devolvido por `POST /ministerios`. Até o login, é assim que a API sabe de qual ministério são os dados.
-         * @example 1
-         */
-        'X-Ministerio-Id': components['parameters']['XMinisterioId'];
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SalvarMomentoLiturgicoRequest'];
-      };
-    };
-    responses: {
-      /** @description Momento criado; o Location aponta para ele. */
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['MomentoLiturgicoResponse'];
-        };
-      };
-      400: components['responses']['RequisicaoInvalida'];
-      404: components['responses']['NaoEncontrado'];
-      409: components['responses']['Conflito'];
-    };
-  };
-  buscar_1: {
-    parameters: {
-      query?: never;
-      header: {
-        /**
-         * @description Id do ministério da requisição, devolvido por `POST /ministerios`. Até o login, é assim que a API sabe de qual ministério são os dados.
-         * @example 1
-         */
-        'X-Ministerio-Id': components['parameters']['XMinisterioId'];
-      };
-      path: {
-        id: number;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['MomentoLiturgicoResponse'];
-        };
-      };
-      400: components['responses']['RequisicaoInvalida'];
-      404: components['responses']['NaoEncontrado'];
-    };
-  };
-  alterar_1: {
-    parameters: {
-      query?: never;
-      header: {
-        /**
-         * @description Id do ministério da requisição, devolvido por `POST /ministerios`. Até o login, é assim que a API sabe de qual ministério são os dados.
-         * @example 1
-         */
-        'X-Ministerio-Id': components['parameters']['XMinisterioId'];
-      };
-      path: {
-        id: number;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['SalvarMomentoLiturgicoRequest'];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['MomentoLiturgicoResponse'];
-        };
-      };
-      400: components['responses']['RequisicaoInvalida'];
-      404: components['responses']['NaoEncontrado'];
-      409: components['responses']['Conflito'];
-    };
-  };
-  excluir_1: {
-    parameters: {
-      query?: never;
-      header: {
-        /**
-         * @description Id do ministério da requisição, devolvido por `POST /ministerios`. Até o login, é assim que a API sabe de qual ministério são os dados.
-         * @example 1
-         */
-        'X-Ministerio-Id': components['parameters']['XMinisterioId'];
-      };
-      path: {
-        id: number;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description No Content */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
-      };
-      400: components['responses']['RequisicaoInvalida'];
-      404: components['responses']['NaoEncontrado'];
-      409: components['responses']['Conflito'];
-    };
-  };
-  alterarStatus_1: {
-    parameters: {
-      query?: never;
-      header: {
-        /**
-         * @description Id do ministério da requisição, devolvido por `POST /ministerios`. Até o login, é assim que a API sabe de qual ministério são os dados.
-         * @example 1
-         */
-        'X-Ministerio-Id': components['parameters']['XMinisterioId'];
-      };
-      path: {
-        id: number;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['AlterarStatusMomentoLiturgicoRequest'];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['MomentoLiturgicoResponse'];
-        };
-      };
-      400: components['responses']['RequisicaoInvalida'];
-      404: components['responses']['NaoEncontrado'];
-      409: components['responses']['Conflito'];
-    };
-  };
-  listar: {
-    parameters: {
-      query?: {
         /** @description Trecho do título ou do artista, sem diferenciar maiúsculas e acentos. */
         busca?: string | null;
-        /** @description Só músicas deste momento litúrgico. */
-        momentoId?: number | null;
+        /** @description Só músicas deste tema. */
+        temaId?: number | null;
         /** @description true (padrão) para as ativas, false para as desativadas. */
         ativa?: boolean;
         /** @description Página, começando em 0. */
@@ -2202,7 +2009,7 @@ export interface operations {
       404: components['responses']['NaoEncontrado'];
     };
   };
-  criar: {
+  criar_1: {
     parameters: {
       query?: never;
       header: {
@@ -2235,7 +2042,7 @@ export interface operations {
       409: components['responses']['Conflito'];
     };
   };
-  buscar: {
+  buscar_1: {
     parameters: {
       query?: never;
       header: {
@@ -2265,7 +2072,7 @@ export interface operations {
       404: components['responses']['NaoEncontrado'];
     };
   };
-  alterar: {
+  alterar_1: {
     parameters: {
       query?: never;
       header: {
@@ -2300,7 +2107,7 @@ export interface operations {
       409: components['responses']['Conflito'];
     };
   };
-  excluir: {
+  excluir_1: {
     parameters: {
       query?: never;
       header: {
@@ -2364,7 +2171,7 @@ export interface operations {
       404: components['responses']['NaoEncontrado'];
     };
   };
-  alterarStatus: {
+  alterarStatus_1: {
     parameters: {
       query?: never;
       header: {
@@ -2459,6 +2266,199 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      400: components['responses']['RequisicaoInvalida'];
+      404: components['responses']['NaoEncontrado'];
+      409: components['responses']['Conflito'];
+    };
+  };
+  listar: {
+    parameters: {
+      query?: {
+        /** @description Só ativos (true) ou só desativados (false). Sem ele, todos. */
+        ativo?: boolean | null;
+      };
+      header: {
+        /**
+         * @description Id do ministério da requisição, devolvido por `POST /ministerios`. Até o login, é assim que a API sabe de qual ministério são os dados.
+         * @example 1
+         */
+        'X-Ministerio-Id': components['parameters']['XMinisterioId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TemaResponse'][];
+        };
+      };
+      400: components['responses']['RequisicaoInvalida'];
+      404: components['responses']['NaoEncontrado'];
+    };
+  };
+  criar: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Id do ministério da requisição, devolvido por `POST /ministerios`. Até o login, é assim que a API sabe de qual ministério são os dados.
+         * @example 1
+         */
+        'X-Ministerio-Id': components['parameters']['XMinisterioId'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SalvarTemaRequest'];
+      };
+    };
+    responses: {
+      /** @description Tema criado; o Location aponta para ele. */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TemaResponse'];
+        };
+      };
+      400: components['responses']['RequisicaoInvalida'];
+      404: components['responses']['NaoEncontrado'];
+      409: components['responses']['Conflito'];
+    };
+  };
+  buscar: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Id do ministério da requisição, devolvido por `POST /ministerios`. Até o login, é assim que a API sabe de qual ministério são os dados.
+         * @example 1
+         */
+        'X-Ministerio-Id': components['parameters']['XMinisterioId'];
+      };
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TemaResponse'];
+        };
+      };
+      400: components['responses']['RequisicaoInvalida'];
+      404: components['responses']['NaoEncontrado'];
+    };
+  };
+  alterar: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Id do ministério da requisição, devolvido por `POST /ministerios`. Até o login, é assim que a API sabe de qual ministério são os dados.
+         * @example 1
+         */
+        'X-Ministerio-Id': components['parameters']['XMinisterioId'];
+      };
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SalvarTemaRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TemaResponse'];
+        };
+      };
+      400: components['responses']['RequisicaoInvalida'];
+      404: components['responses']['NaoEncontrado'];
+      409: components['responses']['Conflito'];
+    };
+  };
+  excluir: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Id do ministério da requisição, devolvido por `POST /ministerios`. Até o login, é assim que a API sabe de qual ministério são os dados.
+         * @example 1
+         */
+        'X-Ministerio-Id': components['parameters']['XMinisterioId'];
+      };
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['RequisicaoInvalida'];
+      404: components['responses']['NaoEncontrado'];
+      409: components['responses']['Conflito'];
+    };
+  };
+  alterarStatus: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Id do ministério da requisição, devolvido por `POST /ministerios`. Até o login, é assim que a API sabe de qual ministério são os dados.
+         * @example 1
+         */
+        'X-Ministerio-Id': components['parameters']['XMinisterioId'];
+      };
+      path: {
+        id: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AlterarStatusTemaRequest'];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TemaResponse'];
+        };
       };
       400: components['responses']['RequisicaoInvalida'];
       404: components['responses']['NaoEncontrado'];

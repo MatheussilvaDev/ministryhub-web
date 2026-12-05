@@ -123,7 +123,7 @@ export async function escalar(
 export async function criarMusica(
   request: APIRequestContext,
   ministerioId: number,
-  dados: { titulo: string; artista?: string; momentoIds?: number[] },
+  dados: { titulo: string; artista?: string; temaIds?: number[] },
 ): Promise<number> {
   const resposta = await request.post('/api/v1/musicas', {
     headers: { 'X-Ministerio-Id': String(ministerioId) },
@@ -147,15 +147,15 @@ export async function usarEmEscala(
   expect(resposta.ok()).toBe(true);
 }
 
-/** Id de um momento litúrgico padrão ("Comunhão", "Entrada"...). */
-export async function idDoMomento(
+/** Id de um tema padrão ("Conversão", "Adoração"...). */
+export async function idDoTema(
   request: APIRequestContext,
   ministerioId: number,
   nome: string,
 ): Promise<number> {
-  const resposta = await request.get('/api/v1/momentos', {
+  const resposta = await request.get('/api/v1/temas', {
     headers: { 'X-Ministerio-Id': String(ministerioId) },
   });
-  const momentos = (await resposta.json()) as { id: number; nome: string }[];
-  return momentos.find((momento) => momento.nome === nome)!.id;
+  const temas = (await resposta.json()) as { id: number; nome: string }[];
+  return temas.find((tema) => tema.nome === nome)!.id;
 }

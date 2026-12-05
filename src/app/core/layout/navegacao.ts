@@ -20,5 +20,5 @@ export const DESTINOS_PRINCIPAIS: readonly ItemDeNavegacao[] = [
 export const CADASTROS_DO_MINISTERIO: readonly ItemDeNavegacao[] = [
   { rota: 'ministeriados', rotulo: 'Ministeriados', icone: 'groups' },
   { rota: 'funcoes', rotulo: 'Funções', icone: 'piano' },
-  { rota: 'momentos', rotulo: 'Temas', icone: 'sell' },
+  { rota: 'temas', rotulo: 'Temas', icone: 'sell' },
 ];

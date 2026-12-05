@@ -54,7 +54,7 @@ export function umaMusica(dados: Partial<Musica> = {}): Musica {
     observacoes: null,
     ativa: true,
     podeExcluir: true,
-    momentos: [],
+    temas: [],
     tonsVocalistas: [],
     ...dados,
   };

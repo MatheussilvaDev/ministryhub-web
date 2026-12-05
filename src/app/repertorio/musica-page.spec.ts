@@ -4,9 +4,9 @@ import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 
-import type { MomentoLiturgico, Musica, PaginaDeExecucoes } from '../api/tipos';
+import type { Tema, Musica, PaginaDeExecucoes } from '../api/tipos';
 import { MinisterioAtual } from '../core/ministerio-atual';
-import { MomentoApi } from '../momento/momento-api';
+import { TemaApi } from '../tema/tema-api';
 import { Avisos } from '../shared/avisos';
 import { Confirmacao } from '../shared/confirmacao';
 import { ErroApi } from '../shared/erro-api';
@@ -27,9 +27,9 @@ describe('MusicaPage', () => {
     definirTom: vi.fn(),
     removerTom: vi.fn(),
   };
-  const momentos = umRecurso<MomentoLiturgico[]>([
-    { id: 1, nome: 'Entrada', ordem: 1, ativo: true },
-    { id: 4, nome: 'Comunhão', ordem: 9, ativo: true },
+  const temas = umRecurso<Tema[]>([
+    { id: 1, nome: 'Adoração', ordem: 1, ativo: true },
+    { id: 4, nome: 'Conversão', ordem: 9, ativo: true },
     { id: 7, nome: 'Hino antigo', ordem: 12, ativo: false },
   ]);
   const avisos = { sucesso: vi.fn(), erro: vi.fn() };
@@ -47,7 +47,7 @@ describe('MusicaPage', () => {
         provideRouter([]),
         { provide: DATE_PIPE_DEFAULT_OPTIONS, useValue: { timezone: '-0300' } },
         { provide: MusicaApi, useValue: api },
-        { provide: MomentoApi, useValue: { lista: () => momentos } },
+        { provide: TemaApi, useValue: { lista: () => temas } },
         { provide: Avisos, useValue: avisos },
         { provide: Confirmacao, useValue: confirmacao },
         { provide: MatBottomSheet, useValue: folha },
@@ -82,7 +82,7 @@ describe('MusicaPage', () => {
     await fixture.whenStable();
   }
 
-  it('cadastra com tom normalizado, momentos e textos vazios como null', async () => {
+  it('cadastra com tom normalizado, temas e textos vazios como null', async () => {
     api.criar.mockResolvedValue(umaMusica());
     const { tela, fixture } = await abrirTela();
 
@@ -91,7 +91,7 @@ describe('MusicaPage', () => {
     digitar(tela, 'Tom original', ' f#M ');
     digitar(tela, 'Link da cifra', 'https://cifras.example/noite');
     [...tela.querySelectorAll<HTMLElement>('mat-chip-option')]
-      .find((chip) => chip.textContent?.includes('Comunhão'))!
+      .find((chip) => chip.textContent?.includes('Conversão'))!
       .querySelector<HTMLButtonElement>('button')!
       .click();
     await salvar(tela, fixture);
@@ -102,7 +102,7 @@ describe('MusicaPage', () => {
       tomOriginal: 'F#m',
       linkCifra: 'https://cifras.example/noite',
       linkReferencia: null,
-      momentoIds: [4],
+      temaIds: [4],
       observacoes: null,
     });
     expect(avisos.sucesso).toHaveBeenCalledWith('Música cadastrada.');
@@ -191,11 +191,11 @@ describe('MusicaPage', () => {
     );
   });
 
-  it('na edicao mostra os links, mantem o momento desativado e o historico', async () => {
+  it('na edicao mostra os links, mantem o tema desativado e o historico', async () => {
     detalhe.value.set(
       umaMusica({
         linkCifra: 'https://cifras.example/noite',
-        momentos: [{ id: 7, nome: 'Hino antigo' }],
+        temas: [{ id: 7, nome: 'Hino antigo' }],
       }),
     );
     historico.value.set(
@@ -205,7 +205,7 @@ describe('MusicaPage', () => {
           titulo: 'Missa de Natal',
           inicio: '2026-12-24T22:00:00-03:00',
           ordem: 1,
-          momento: 'Comunhão',
+          tema: 'Conversão',
           tom: 'A',
           vocalista: 'Ana',
         },
@@ -218,11 +218,11 @@ describe('MusicaPage', () => {
     expect(cifra.getAttribute('href')).toBe('https://cifras.example/noite');
     expect(cifra.getAttribute('target')).toBe('_blank');
     expect(tela.textContent).toContain('Missa de Natal');
-    expect(tela.textContent).toContain('Comunhão · Tom A · Ana');
+    expect(tela.textContent).toContain('Conversão · Tom A · Ana');
     expect(tela.textContent).toContain('24/12/2026 às 22:00');
 
     await salvar(tela, fixture);
-    expect(api.alterar).toHaveBeenCalledWith(3, expect.objectContaining({ momentoIds: [7] }));
+    expect(api.alterar).toHaveBeenCalledWith(3, expect.objectContaining({ temaIds: [7] }));
   });
 
   it('tom salvo na folha atualiza a lista sem apagar o que foi digitado', async () => {

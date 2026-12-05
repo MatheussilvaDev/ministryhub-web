@@ -80,11 +80,12 @@ export const routes: Routes = [
         loadComponent: () => import('./funcao/funcoes-page').then((m) => m.FuncoesPage),
       },
       {
-        path: 'momentos',
-        title: 'Momentos litúrgicos',
-        loadComponent: () => import('./momento/momentos-page').then((m) => m.MomentosPage),
+        path: 'temas',
+        title: 'Temas',
+        loadComponent: () => import('./tema/temas-page').then((m) => m.TemasPage),
       },
-      // A antiga tela "Mais" virou a tela Ministério.
+      // Endereços antigos: "Mais" virou a tela Ministério e os momentos viraram temas.
+      { path: 'momentos', pathMatch: 'full', redirectTo: 'temas' },
       { path: 'mais', pathMatch: 'full', redirectTo: 'ministerio' },
       {
         path: 'ministerio',

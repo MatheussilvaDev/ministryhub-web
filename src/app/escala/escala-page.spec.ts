@@ -31,7 +31,7 @@ describe('EscalaPage', () => {
     ordem,
     musicaId: ordem,
     titulo,
-    momentoId: null,
+    temaId: null,
     tom: 'G',
     vocalistaId: null,
   });
@@ -170,8 +170,8 @@ describe('EscalaPage', () => {
     await fixture.whenStable();
     expect(titulos()).toEqual(['B', 'A']);
     expect(api.definirMusicas).toHaveBeenCalledWith(20, [
-      { musicaId: 2, momentoId: null, tom: 'G', vocalistaId: null },
-      { musicaId: 1, momentoId: null, tom: 'G', vocalistaId: null },
+      { musicaId: 2, temaId: null, tom: 'G', vocalistaId: null },
+      { musicaId: 1, temaId: null, tom: 'G', vocalistaId: null },
     ]);
 
     responder(new ErroApi(409, 'Escala já realizada não pode ser alterada.'));

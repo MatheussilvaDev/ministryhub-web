@@ -4,9 +4,9 @@ import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
-import type { MomentoLiturgico, PaginaDeMusicas } from '../api/tipos';
+import type { Tema, PaginaDeMusicas } from '../api/tipos';
 import { MinisterioAtual } from '../core/ministerio-atual';
-import { MomentoApi } from '../momento/momento-api';
+import { TemaApi } from '../tema/tema-api';
 import { umaMusica, umaPagina, umMinisterio, umRecurso } from '../testes';
 import { type FiltrosDeMusicas, MusicaApi } from './musica-api';
 import { MusicasPage } from './musicas-page';
@@ -25,9 +25,7 @@ describe('MusicasPage', () => {
       return recurso;
     }),
   };
-  const momentos = umRecurso<MomentoLiturgico[]>([
-    { id: 4, nome: 'Comunhão', ordem: 9, ativo: true },
-  ]);
+  const temas = umRecurso<Tema[]>([{ id: 4, nome: 'Conversão', ordem: 9, ativo: true }]);
   const folha = { open: vi.fn() };
 
   beforeEach(() => {
@@ -38,7 +36,7 @@ describe('MusicasPage', () => {
       providers: [
         provideRouter([]),
         { provide: MusicaApi, useValue: api },
-        { provide: MomentoApi, useValue: { lista: () => momentos } },
+        { provide: TemaApi, useValue: { lista: () => temas } },
         { provide: MatBottomSheet, useValue: folha },
       ],
     });
@@ -84,19 +82,19 @@ describe('MusicasPage', () => {
     expect(titulos).toEqual(['A', 'B']);
   });
 
-  it('aplica o momento e as desativadas da folha e mostra as etiquetas', async () => {
+  it('aplica o tema e as desativadas da folha e mostra as etiquetas', async () => {
     recurso.value.set(umaPagina([]));
-    folha.open.mockReturnValue({ afterDismissed: () => of({ momentoId: 4, ativa: false }) });
+    folha.open.mockReturnValue({ afterDismissed: () => of({ temaId: 4, ativa: false }) });
     const { tela, fixture } = await abrirTela();
 
     botao(tela, 'Filtros')!.click();
     await fixture.whenStable();
 
     expect(consulta()).toEqual({
-      filtros: { momentoId: 4, ativa: false, busca: undefined },
+      filtros: { temaId: 4, ativa: false, busca: undefined },
       pagina: 0,
     });
-    expect(tela.querySelector('[aria-label="Tirar o filtro Comunhão"]')).not.toBeNull();
+    expect(tela.querySelector('[aria-label="Tirar o filtro Conversão"]')).not.toBeNull();
     expect(tela.querySelector('[aria-label="Tirar o filtro Desativadas"]')).not.toBeNull();
   });
 

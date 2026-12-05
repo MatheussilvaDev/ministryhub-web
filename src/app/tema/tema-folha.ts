@@ -14,43 +14,43 @@ import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bott
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 
-import type { MomentoLiturgico } from '../api/tipos';
+import type { Tema } from '../api/tipos';
 import { errosDaApi } from '../shared/erros-de-formulario';
-import { MomentoApi } from './momento-api';
+import { TemaApi } from './tema-api';
 
-export interface DadosDaFolhaDeMomento {
-  /** `null` para criar um momento novo. */
-  momento: MomentoLiturgico | null;
-  /** Sugestão de ordem para um momento novo: depois do último. */
+export interface DadosDaFolhaDeTema {
+  /** `null` para criar um tema novo. */
+  tema: Tema | null;
+  /** Sugestão de ordem para um tema novo: depois do último. */
   proximaOrdem: number;
   somenteLeitura: boolean;
 }
 
 /** Mesma divisão da folha de função: salvar aqui, o resto com a lista. */
-export type ResultadoDaFolhaDeMomento = 'salvo' | 'alternarStatus' | 'excluir';
+export type ResultadoDaFolhaDeTema = 'salvo' | 'alternarStatus' | 'excluir';
 
-/** Formulário de momento litúrgico em folha inferior. */
+/** Formulário de tema em folha inferior. */
 @Component({
-  selector: 'app-momento-folha',
+  selector: 'app-tema-folha',
   imports: [FormField, MatButtonModule, MatFormFieldModule, MatInputModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './momento-folha.html',
+  templateUrl: './tema-folha.html',
   styleUrl: '../shared/folha.scss',
 })
-export class MomentoFolha {
-  protected readonly dados = inject<DadosDaFolhaDeMomento>(MAT_BOTTOM_SHEET_DATA);
+export class TemaFolha {
+  protected readonly dados = inject<DadosDaFolhaDeTema>(MAT_BOTTOM_SHEET_DATA);
   private readonly folha =
-    inject<MatBottomSheetRef<MomentoFolha, ResultadoDaFolhaDeMomento>>(MatBottomSheetRef);
-  private readonly api = inject(MomentoApi);
+    inject<MatBottomSheetRef<TemaFolha, ResultadoDaFolhaDeTema>>(MatBottomSheetRef);
+  private readonly api = inject(TemaApi);
 
   protected readonly formulario = form(
     signal<{ nome: string; ordem: number | null }>({
-      nome: this.dados.momento?.nome ?? '',
-      ordem: this.dados.momento?.ordem ?? this.dados.proximaOrdem,
+      nome: this.dados.tema?.nome ?? '',
+      ordem: this.dados.tema?.ordem ?? this.dados.proximaOrdem,
     }),
     (campo) => {
       disabled(campo, () => this.dados.somenteLeitura);
-      required(campo.nome, { message: 'Informe o nome do momento.' });
+      required(campo.nome, { message: 'Informe o nome do tema.' });
       minLength(campo.nome, 2, { message: 'Use pelo menos 2 caracteres.' });
       maxLength(campo.nome, 60, { message: 'Use no máximo 60 caracteres.' });
       required(campo.ordem, { message: 'Informe a ordem.' });
@@ -63,10 +63,10 @@ export class MomentoFolha {
     void submit(this.formulario, async (formulario) => {
       const nome = formulario.nome().value().trim();
       const ordem = Number(formulario.ordem().value());
-      const momento = this.dados.momento;
+      const tema = this.dados.tema;
       try {
-        if (momento) {
-          await this.api.alterar(momento.id, nome, ordem);
+        if (tema) {
+          await this.api.alterar(tema.id, nome, ordem);
         } else {
           await this.api.criar(nome, ordem);
         }
@@ -78,7 +78,7 @@ export class MomentoFolha {
     });
   }
 
-  protected fechar(resultado?: ResultadoDaFolhaDeMomento): void {
+  protected fechar(resultado?: ResultadoDaFolhaDeTema): void {
     this.folha.dismiss(resultado);
   }
 }

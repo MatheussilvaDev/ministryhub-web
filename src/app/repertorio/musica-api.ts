@@ -21,7 +21,7 @@ export const TAMANHO_DA_PAGINA = 20;
  */
 export interface FiltrosDeMusicas {
   busca?: string;
-  momentoId?: number;
+  temaId?: number;
   ativa?: boolean;
 }
 

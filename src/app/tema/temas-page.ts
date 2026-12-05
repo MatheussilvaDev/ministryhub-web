@@ -6,7 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { firstValueFrom } from 'rxjs';
 
-import type { MomentoLiturgico } from '../api/tipos';
+import type { Tema } from '../api/tipos';
 import { MinisterioAtual } from '../core/ministerio-atual';
 import { Avisos } from '../shared/avisos';
 import { ChipDeStatus } from '../shared/chip-de-status';
@@ -14,21 +14,17 @@ import { Confirmacao } from '../shared/confirmacao';
 import { ErroApi } from '../shared/erro-api';
 import { Esqueleto } from '../shared/esqueleto';
 import { EstadoVazio } from '../shared/estado-vazio';
-import { MomentoApi } from './momento-api';
-import {
-  type DadosDaFolhaDeMomento,
-  MomentoFolha,
-  type ResultadoDaFolhaDeMomento,
-} from './momento-folha';
+import { TemaApi } from './tema-api';
+import { type DadosDaFolhaDeTema, TemaFolha, type ResultadoDaFolhaDeTema } from './tema-folha';
 
 type Filtro = 'ativos' | 'todos';
 
 /**
- * Momentos litúrgicos do ministério (Entrada, Comunhão...), na ordem da celebração. O
+ * Temas do ministério (Adoração, Conversão...), na ordem da lista. O
  * repertório e as escalas usam esta lista.
  */
 @Component({
-  selector: 'app-momentos-page',
+  selector: 'app-temas-page',
   imports: [
     ChipDeStatus,
     Esqueleto,
@@ -39,77 +35,76 @@ type Filtro = 'ativos' | 'todos';
     MatListModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './momentos-page.html',
+  templateUrl: './temas-page.html',
   styleUrl: '../shared/lista-page.scss',
 })
-export class MomentosPage {
-  private readonly api = inject(MomentoApi);
+export class TemasPage {
+  private readonly api = inject(TemaApi);
   private readonly bottomSheet = inject(MatBottomSheet);
   private readonly avisos = inject(Avisos);
   private readonly confirmacao = inject(Confirmacao);
   protected readonly ministerios = inject(MinisterioAtual);
 
   protected readonly filtro = signal<Filtro>('ativos');
-  protected readonly momentos = this.api.lista(
+  protected readonly temas = this.api.lista(
     computed(() => (this.filtro() === 'ativos' ? true : undefined)),
   );
   protected readonly erroAoCarregar = computed(() => {
-    const erro = this.momentos.error();
+    const erro = this.temas.error();
     return erro instanceof ErroApi ? erro.mensagem : erro ? 'Não foi possível carregar.' : null;
   });
 
-  protected async abrir(momento: MomentoLiturgico | null): Promise<void> {
-    const folha = this.bottomSheet.open<
-      MomentoFolha,
-      DadosDaFolhaDeMomento,
-      ResultadoDaFolhaDeMomento
-    >(MomentoFolha, {
-      data: {
-        momento,
-        proximaOrdem: this.proximaOrdem(),
-        somenteLeitura: this.ministerios.somenteLeitura(),
+  protected async abrir(tema: Tema | null): Promise<void> {
+    const folha = this.bottomSheet.open<TemaFolha, DadosDaFolhaDeTema, ResultadoDaFolhaDeTema>(
+      TemaFolha,
+      {
+        data: {
+          tema,
+          proximaOrdem: this.proximaOrdem(),
+          somenteLeitura: this.ministerios.somenteLeitura(),
+        },
       },
-    });
+    );
     const resultado = await firstValueFrom(folha.afterDismissed());
     if (resultado === 'salvo') {
-      this.avisos.sucesso(momento ? 'Momento salvo.' : 'Momento criado.');
-      this.momentos.reload();
-    } else if (momento && resultado === 'alternarStatus') {
-      await this.alternarStatus(momento);
-    } else if (momento && resultado === 'excluir') {
-      await this.excluir(momento);
+      this.avisos.sucesso(tema ? 'Tema salvo.' : 'Tema criado.');
+      this.temas.reload();
+    } else if (tema && resultado === 'alternarStatus') {
+      await this.alternarStatus(tema);
+    } else if (tema && resultado === 'excluir') {
+      await this.excluir(tema);
     }
   }
 
   private proximaOrdem(): number {
-    const ordens = this.momentos.hasValue() ? this.momentos.value().map((m) => m.ordem) : [];
+    const ordens = this.temas.hasValue() ? this.temas.value().map((m) => m.ordem) : [];
     return ordens.length === 0 ? 1 : Math.max(...ordens) + 1;
   }
 
-  private async alternarStatus(momento: MomentoLiturgico): Promise<void> {
+  private async alternarStatus(tema: Tema): Promise<void> {
     try {
-      await this.api.alterarStatus(momento.id, !momento.ativo);
-      this.avisos.sucesso(momento.ativo ? 'Momento desativado.' : 'Momento ativado.');
-      this.momentos.reload();
+      await this.api.alterarStatus(tema.id, !tema.ativo);
+      this.avisos.sucesso(tema.ativo ? 'Tema desativado.' : 'Tema ativado.');
+      this.temas.reload();
     } catch (erro) {
       this.avisos.erro(erro);
     }
   }
 
-  private async excluir(momento: MomentoLiturgico): Promise<void> {
+  private async excluir(tema: Tema): Promise<void> {
     const confirmou = await this.confirmacao.perguntar({
-      titulo: `Excluir ${momento.nome}?`,
+      titulo: `Excluir ${tema.nome}?`,
       mensagem:
-        'O momento some do ministério. Se ele já está em músicas ou escalas, desative-o em vez disso.',
+        'O tema some do ministério. Se ele já está em músicas ou escalas, desative-o em vez disso.',
       acao: 'Excluir',
     });
     if (!confirmou) {
       return;
     }
     try {
-      await this.api.excluir(momento.id);
-      this.avisos.sucesso('Momento excluído.');
-      this.momentos.reload();
+      await this.api.excluir(tema.id);
+      this.avisos.sucesso('Tema excluído.');
+      this.temas.reload();
     } catch (erro) {
       this.avisos.erro(erro);
     }

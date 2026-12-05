@@ -9,7 +9,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { debounceTime } from 'rxjs';
 
 import type { Escala, Musica, MusicaDaEscala, MusicaDaEscalaSolicitada } from '../api/tipos';
-import { MomentoApi } from '../momento/momento-api';
+import { TemaApi } from '../tema/tema-api';
 import { MENSAGEM_DE_TOM_INVALIDO, normalizarTom, tomValido } from '../repertorio/tom';
 import { MusicaApi } from '../repertorio/musica-api';
 import { ErroApi } from '../shared/erro-api';
@@ -30,14 +30,14 @@ export interface ResultadoDaFolhaDeMusica {
 export function pedidoDe(musica: MusicaDaEscala): MusicaDaEscalaSolicitada {
   return {
     musicaId: musica.musicaId,
-    momentoId: musica.momentoId ?? null,
+    temaId: musica.temaId ?? null,
     tom: musica.tom ?? null,
     vocalistaId: musica.vocalistaId ?? null,
   };
 }
 
 /**
- * Uma música da escala, em folha inferior: escolher a música (busca no repertório), o momento,
+ * Uma música da escala, em folha inferior: escolher a música (busca no repertório), o tema,
  * o vocalista e o tom. Como o backend só recebe a lista inteira, salvar manda todas, com esta
  * no lugar dela (ou no fim).
  */
@@ -59,7 +59,7 @@ export class MusicaDaEscalaFolha {
   private readonly folha =
     inject<MatBottomSheetRef<MusicaDaEscalaFolha, ResultadoDaFolhaDeMusica>>(MatBottomSheetRef);
   private readonly api = inject(EscalaApi);
-  private readonly momentos = inject(MomentoApi).lista(signal(undefined));
+  private readonly temas = inject(TemaApi).lista(signal(undefined));
 
   protected readonly atual = this.dados.musica;
 
@@ -76,13 +76,13 @@ export class MusicaDaEscalaFolha {
   );
   protected readonly escolhida = signal<Musica | null>(null);
 
-  protected readonly momentoId = signal<number | null>(this.atual?.momentoId ?? null);
+  protected readonly temaId = signal<number | null>(this.atual?.temaId ?? null);
   protected readonly vocalistaId = signal<number | null>(this.atual?.vocalistaId ?? null);
   protected readonly tom = signal(this.atual?.tom ?? '');
 
-  /** Momentos ativos e o que a música já tinha na escala. */
-  protected readonly opcoesDeMomento = computed(() =>
-    this.momentos.value().filter((m) => m.ativo || m.id === this.atual?.momentoId),
+  /** Temas ativos e o que a música já tinha na escala. */
+  protected readonly opcoesDeTema = computed(() =>
+    this.temas.value().filter((m) => m.ativo || m.id === this.atual?.temaId),
   );
   /** Integrantes com alguma função de voz nesta escala. */
   protected readonly vocalistas = this.dados.escala.integrantes.filter((integrante) =>
@@ -109,7 +109,7 @@ export class MusicaDaEscalaFolha {
     }
     const pedido: MusicaDaEscalaSolicitada = {
       musicaId,
-      momentoId: this.momentoId(),
+      temaId: this.temaId(),
       vocalistaId: this.vocalistaId(),
       tom: this.tom().trim() ? normalizarTom(this.tom()) : null,
     };

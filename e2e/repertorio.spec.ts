@@ -6,13 +6,13 @@ import {
   criarMusica,
   emailUnico,
   idDaFuncao,
-  idDoMomento,
+  idDoTema,
   nomeUnico,
   semRolagemHorizontal,
   usarEmEscala,
 } from './apoio';
 
-test('cadastra uma musica com tom e momentos, edita e desativa', async ({ page, request }) => {
+test('cadastra uma musica com tom e temas, edita e desativa', async ({ page, request }) => {
   const id = await criarMinisterio(request, nomeUnico('Repertório'));
 
   await page.goto(`/m/${id}/repertorio`);
@@ -32,8 +32,8 @@ test('cadastra uma musica com tom e momentos, edita e desativa', async ({ page, 
 
   await page.getByLabel('Tom original').fill(' f#M ');
   await page.getByLabel('Link da cifra').fill('https://cifras.example/noite');
-  await page.getByRole('option', { name: 'Comunhão' }).click();
-  await page.getByRole('option', { name: 'Final' }).click();
+  await page.getByRole('option', { name: 'Conversão' }).click();
+  await page.getByRole('option', { name: 'Marianas' }).click();
   await page.getByRole('button', { name: 'Salvar' }).click();
 
   await expect(page).toHaveURL(`/m/${id}/repertorio`);
@@ -41,7 +41,7 @@ test('cadastra uma musica com tom e momentos, edita e desativa', async ({ page, 
   await expect(musica).toContainText('Franz Gruber · Tom F#m');
 
   await musica.click();
-  await expect(page.getByRole('option', { name: 'Comunhão' })).toHaveAttribute(
+  await expect(page.getByRole('option', { name: 'Conversão' })).toHaveAttribute(
     'aria-selected',
     'true',
   );
@@ -67,13 +67,13 @@ test('cadastra uma musica com tom e momentos, edita e desativa', async ({ page, 
   await expect(page.getByRole('link', { name: /Noite de Paz/ })).toContainText('Desativada');
 });
 
-test('busca, filtra por momento e mostra o 409 de musica repetida', async ({ page, request }) => {
+test('busca, filtra por tema e mostra o 409 de musica repetida', async ({ page, request }) => {
   const id = await criarMinisterio(request, nomeUnico('Busca'));
-  const comunhao = await idDoMomento(request, id, 'Comunhão');
+  const conversao = await idDoTema(request, id, 'Conversão');
   await criarMusica(request, id, {
     titulo: 'Pão da Vida',
     artista: 'Comunidade',
-    momentoIds: [comunhao],
+    temaIds: [conversao],
   });
   await criarMusica(request, id, { titulo: 'Santo', artista: 'Ir. Kelly' });
 
@@ -85,11 +85,11 @@ test('busca, filtra por momento e mostra o 409 de musica repetida', async ({ pag
   await page.getByLabel('Buscar por título ou artista').fill('');
 
   await page.getByRole('button', { name: 'Filtros' }).click();
-  await page.getByRole('combobox', { name: 'Momento' }).click();
-  await page.getByRole('option', { name: 'Comunhão' }).click();
+  await page.getByRole('combobox', { name: 'Tema' }).click();
+  await page.getByRole('option', { name: 'Conversão' }).click();
   await page.getByRole('button', { name: 'Aplicar' }).click();
   await expect(page.getByText('1 música', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Tirar o filtro Comunhão' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tirar o filtro Conversão' })).toBeVisible();
   await semRolagemHorizontal(page);
 
   await page.getByRole('button', { name: 'Nova música' }).click();

@@ -30,11 +30,11 @@
 }
 
 <mat-form-field>
-  <mat-label>Momento</mat-label>
-  <mat-select [value]="momentoId()" (selectionChange)="momentoId.set($event.value)">
-    <mat-option [value]="null">Sem momento</mat-option>
-    @for (momento of opcoesDeMomento(); track momento.id) {
-      <mat-option [value]="momento.id">{{ momento.nome }}</mat-option>
+  <mat-label>Tema</mat-label>
+  <mat-select [value]="temaId()" (selectionChange)="temaId.set($event.value)">
+    <mat-option [value]="null">Sem tema</mat-option>
+    @for (tema of opcoesDeTema(); track tema.id) {
+      <mat-option [value]="tema.id">{{ tema.nome }}</mat-option>
     }
   </mat-select>
 </mat-form-field>

@@ -19,7 +19,7 @@ import { debounceTime, firstValueFrom } from 'rxjs';
 
 import type { Musica, PaginaDeMusicas } from '../api/tipos';
 import { MinisterioAtual } from '../core/ministerio-atual';
-import { MomentoApi } from '../momento/momento-api';
+import { TemaApi } from '../tema/tema-api';
 import { ChipDeStatus } from '../shared/chip-de-status';
 import { ErroApi } from '../shared/erro-api';
 import { Esqueleto } from '../shared/esqueleto';
@@ -31,7 +31,7 @@ import { type FiltrosDeMusicas, MusicaApi } from './musica-api';
 const ESPERA_DA_BUSCA_MS = 300;
 
 /**
- * Repertório: busca por título ou artista, filtros em folha inferior (momento, ativas ou
+ * Repertório: busca por título ou artista, filtros em folha inferior (tema, ativas ou
  * desativadas) e "Carregar mais" no fim, como a lista de ministeriados.
  */
 @Component({
@@ -59,7 +59,7 @@ export class MusicasPage {
   private readonly rota = inject(ActivatedRoute);
   protected readonly ministerios = inject(MinisterioAtual);
 
-  private readonly momentos = inject(MomentoApi).lista(signal(undefined));
+  private readonly temas = inject(TemaApi).lista(signal(undefined));
 
   protected readonly busca = signal('');
   private readonly buscaAdiada = toSignal(
@@ -103,14 +103,14 @@ export class MusicasPage {
 
   /** Os filtros ativos como etiquetas que a pessoa pode tirar com um toque. */
   protected readonly etiquetas = computed(() => {
-    const { momentoId, ativa } = this.filtros();
+    const { temaId, ativa } = this.filtros();
     const etiquetas: { chave: keyof FiltrosDeMusicas; texto: string }[] = [];
     if (ativa === false) {
       etiquetas.push({ chave: 'ativa', texto: 'Desativadas' });
     }
-    if (momentoId !== undefined) {
-      const nome = this.momentos.value().find((momento) => momento.id === momentoId)?.nome;
-      etiquetas.push({ chave: 'momentoId', texto: nome ?? 'Momento' });
+    if (temaId !== undefined) {
+      const nome = this.temas.value().find((tema) => tema.id === temaId)?.nome;
+      etiquetas.push({ chave: 'temaId', texto: nome ?? 'Tema' });
     }
     return etiquetas;
   });
@@ -133,7 +133,7 @@ export class MusicasPage {
       DadosDosFiltrosDeMusicas,
       FiltrosDeMusicas
     >(FiltrosDeMusicasFolha, {
-      data: { filtros: this.filtros(), momentos: this.momentos.value() },
+      data: { filtros: this.filtros(), temas: this.temas.value() },
     });
     const escolhidos = await firstValueFrom(folha.afterDismissed());
     if (escolhidos) {

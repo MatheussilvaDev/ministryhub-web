@@ -9,7 +9,7 @@ describe('MusicasDaEscala', () => {
     ordem,
     musicaId: ordem * 10,
     titulo,
-    momento: 'Comunhão',
+    tema: 'Conversão',
     vocalista: 'Ana',
     tom: 'G',
   });
@@ -56,6 +56,6 @@ describe('MusicasDaEscala', () => {
     expect(tela.querySelector('[cdkDragHandle]')).toBeNull();
     expect(tela.querySelector('.ordem')?.textContent).toBe('1');
     expect(tela.querySelector<HTMLButtonElement>('.conteudo')!.disabled).toBe(true);
-    expect(tela.textContent).toContain('Comunhão · Ana');
+    expect(tela.textContent).toContain('Conversão · Ana');
   });
 });

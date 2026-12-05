@@ -16,9 +16,9 @@ export type TipoFuncao = Funcao['tipo'];
 export type SalvarFuncao = Schemas['SalvarFuncaoRequest'];
 export type AlterarStatusFuncao = Schemas['AlterarStatusFuncaoRequest'];
 
-export type MomentoLiturgico = Schemas['MomentoLiturgicoResponse'];
-export type SalvarMomentoLiturgico = Schemas['SalvarMomentoLiturgicoRequest'];
-export type AlterarStatusMomentoLiturgico = Schemas['AlterarStatusMomentoLiturgicoRequest'];
+export type Tema = Schemas['TemaResponse'];
+export type SalvarTema = Schemas['SalvarTemaRequest'];
+export type AlterarStatusTema = Schemas['AlterarStatusTemaRequest'];
 
 export type Ministeriado = Schemas['MinisteriadoResponse'];
 export type FuncaoDoMinisteriado = Schemas['FuncaoDoMinisteriadoResponse'];

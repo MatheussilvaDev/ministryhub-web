@@ -5,12 +5,12 @@ import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bott
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 
-import type { MomentoLiturgico } from '../api/tipos';
+import type { Tema } from '../api/tipos';
 import type { FiltrosDeMusicas } from './musica-api';
 
 export interface DadosDosFiltrosDeMusicas {
   filtros: FiltrosDeMusicas;
-  momentos: MomentoLiturgico[];
+  temas: Tema[];
 }
 
 /** Filtros da lista de músicas, em folha inferior. Devolve os filtros escolhidos (sem a busca). */
@@ -22,14 +22,14 @@ export interface DadosDosFiltrosDeMusicas {
     <h2>Filtros</h2>
 
     <mat-form-field>
-      <mat-label>Momento</mat-label>
+      <mat-label>Tema</mat-label>
       <mat-select
-        [value]="momentoId() ?? null"
-        (selectionChange)="momentoId.set($event.value ?? undefined)"
+        [value]="temaId() ?? null"
+        (selectionChange)="temaId.set($event.value ?? undefined)"
       >
         <mat-option [value]="null">Todos</mat-option>
-        @for (momento of dados.momentos; track momento.id) {
-          <mat-option [value]="momento.id">{{ momento.nome }}</mat-option>
+        @for (tema of dados.temas; track tema.id) {
+          <mat-option [value]="tema.id">{{ tema.nome }}</mat-option>
         }
       </mat-select>
     </mat-form-field>
@@ -70,18 +70,18 @@ export class FiltrosDeMusicasFolha {
   private readonly folha =
     inject<MatBottomSheetRef<FiltrosDeMusicasFolha, FiltrosDeMusicas>>(MatBottomSheetRef);
 
-  protected readonly momentoId = signal(this.dados.filtros.momentoId);
+  protected readonly temaId = signal(this.dados.filtros.temaId);
   /** O backend não lista "todas": é uma coisa ou outra, ativas por padrão. */
   protected readonly ativa = signal(this.dados.filtros.ativa ?? true);
 
   protected limpar(): void {
-    this.momentoId.set(undefined);
+    this.temaId.set(undefined);
     this.ativa.set(true);
   }
 
   protected aplicar(): void {
     this.folha.dismiss({
-      momentoId: this.momentoId(),
+      temaId: this.temaId(),
       ativa: this.ativa() ? undefined : false,
     });
   }

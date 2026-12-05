@@ -3,6 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 
 import type { Funcao, Ministeriado } from '../api/tipos';
 import { MinisterioAtual } from '../core/ministerio-atual';
+import { hojeNoMinisterio } from '../escala/datas';
 import { FuncaoApi } from '../funcao/funcao-api';
 import { Avisos } from '../shared/avisos';
 import { Confirmacao } from '../shared/confirmacao';
@@ -54,12 +55,16 @@ describe('MinisteriadoPage', () => {
     return { fixture, tela: fixture.nativeElement as HTMLElement };
   }
 
-  function digitar(tela: HTMLElement, rotulo: string, valor: string) {
-    const campo = [...tela.querySelectorAll('mat-form-field')]
+  function campo(tela: HTMLElement, rotulo: string) {
+    return [...tela.querySelectorAll('mat-form-field')]
       .find((c) => c.querySelector('mat-label')?.textContent?.includes(rotulo))!
       .querySelector<HTMLInputElement>('input, textarea')!;
-    campo.value = valor;
-    campo.dispatchEvent(new Event('input'));
+  }
+
+  function digitar(tela: HTMLElement, rotulo: string, valor: string) {
+    const alvo = campo(tela, rotulo);
+    alvo.value = valor;
+    alvo.dispatchEvent(new Event('input'));
   }
 
   function marcar(tela: HTMLElement, funcao: string) {
@@ -82,6 +87,8 @@ describe('MinisteriadoPage', () => {
     const { tela, fixture } = await abrirTela();
 
     expect(tela.textContent).not.toContain('Flauta');
+    // A data de entrada já abre com hoje (antes ficava vazia e o backend gravava hoje sem mostrar).
+    expect(campo(tela, 'Data de entrada').value).toBe(hojeNoMinisterio());
     digitar(tela, 'Nome', ' Bruno Lima ');
     digitar(tela, 'E-mail', 'bruno@exemplo.com');
     marcar(tela, 'Violão');
@@ -96,7 +103,7 @@ describe('MinisteriadoPage', () => {
     expect(api.criar).toHaveBeenCalledWith({
       nome: 'Bruno Lima',
       email: 'bruno@exemplo.com',
-      dataEntrada: null,
+      dataEntrada: hojeNoMinisterio(),
       observacoes: null,
       funcoes: [
         { funcaoId: 1, tipoMinisteriado: 'SERVO' },

@@ -22,7 +22,7 @@ Etapa 9 do MVP 1, em blocos (spec: [`docs/specs/etapa-9-frontend.md`](https://gi
 | 9d    | Repertório                                                  | Entregue (#4) |
 | 9e    | Escalas                                                     | Entregue (#5) |
 
-Depois do MVP 1, ajustes pedidos nos testes no celular (spec: [`docs/specs/ajustes-mvp1.md`](https://github.com/MatheussilvaDev/MinistryHub/blob/main/docs/specs/ajustes-mvp1.md) no backend): tons dos vocalistas já no cadastro da música (#6); tela de Início, barra inferior nova, menu lateral e campos sem zoom automático (#7); momentos viram temas e datas já preenchidas (a seguir).
+Depois do MVP 1, ajustes pedidos nos testes no celular (spec: [`docs/specs/ajustes-mvp1.md`](https://github.com/MatheussilvaDev/MinistryHub/blob/main/docs/specs/ajustes-mvp1.md) no backend): tons dos vocalistas já no cadastro da música (#6); tela de Início, barra inferior nova, menu lateral, campos sem zoom automático, momentos viram temas e datas já preenchidas com hoje (#7).
 
 > Ainda não há login (vem depois do MVP 1). Não exponha o sistema na internet sem uma proteção na frente.
 
@@ -82,7 +82,7 @@ src/app
 ├── shared       ErroApi, avisos, confirmação, estado vazio, chip de status
 ├── ministerio   tela inicial e dados do ministério
 ├── funcao       funções (Voz, Violão...)
-├── momento      momentos litúrgicos
+├── tema         temas das músicas (Adoração, Conversão...), antes "momentos litúrgicos"
 ├── ministeriado ministeriados (lista paginada com filtros, cadastro em tela inteira)
 ├── repertorio   músicas, tons dos vocalistas e histórico
 ├── escala       escalas: integrantes, confirmação, músicas (arrastar para ordenar) e avisos

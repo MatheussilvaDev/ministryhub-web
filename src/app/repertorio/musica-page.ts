@@ -36,7 +36,7 @@ import type {
   TomDoVocalista,
 } from '../api/tipos';
 import { MinisterioAtual } from '../core/ministerio-atual';
-import { MomentoApi } from '../momento/momento-api';
+import { TemaApi } from '../tema/tema-api';
 import { Avisos } from '../shared/avisos';
 import { ChipDeStatus } from '../shared/chip-de-status';
 import { Confirmacao } from '../shared/confirmacao';
@@ -54,7 +54,7 @@ interface Modelo {
   tomOriginal: string;
   linkCifra: string;
   linkReferencia: string;
-  momentoIds: number[];
+  temaIds: number[];
   observacoes: string;
 }
 
@@ -65,7 +65,7 @@ function modeloDe(musica: Musica | undefined): Modelo {
     tomOriginal: musica?.tomOriginal ?? '',
     linkCifra: musica?.linkCifra ?? '',
     linkReferencia: musica?.linkReferencia ?? '',
-    momentoIds: musica?.momentos.map((momento) => momento.id) ?? [],
+    temaIds: musica?.temas.map((tema) => tema.id) ?? [],
     observacoes: musica?.observacoes ?? '',
   };
 }
@@ -128,7 +128,7 @@ export class MusicaPage {
   protected readonly atual = linkedSignal(() =>
     this.musica.hasValue() ? this.musica.value() : undefined,
   );
-  private readonly momentos = inject(MomentoApi).lista(signal(undefined));
+  private readonly temas = inject(TemaApi).lista(signal(undefined));
   protected readonly alterandoStatus = signal(false);
   /** No cadastro, os tons escolhidos esperam aqui e são gravados logo depois de criar a música. */
   protected readonly tonsNovos = signal<TomDoVocalista[]>([]);
@@ -161,16 +161,16 @@ export class MusicaPage {
   });
 
   /**
-   * Os momentos que dá para marcar: os ativos e os que a música já tem, mesmo desativados
+   * Os temas que dá para marcar: os ativos e os que a música já tem, mesmo desativados
    * depois (o backend mantém um vínculo que já existia).
    */
-  protected readonly opcoesDeMomento = computed(() => {
-    const marcados = new Set(this.modelo().momentoIds);
-    return this.momentos.value().filter((momento) => momento.ativo || marcados.has(momento.id));
+  protected readonly opcoesDeTema = computed(() => {
+    const marcados = new Set(this.modelo().temaIds);
+    return this.temas.value().filter((tema) => tema.ativo || marcados.has(tema.id));
   });
 
-  protected marcarMomentos(ids: number[]): void {
-    this.formulario.momentoIds().value.set(ids);
+  protected marcarTemas(ids: number[]): void {
+    this.formulario.temaIds().value.set(ids);
   }
 
   protected salvar(evento: Event): void {
@@ -183,7 +183,7 @@ export class MusicaPage {
         tomOriginal: valor.tomOriginal.trim() ? normalizarTom(valor.tomOriginal) : null,
         linkCifra: ouNulo(valor.linkCifra),
         linkReferencia: ouNulo(valor.linkReferencia),
-        momentoIds: [...valor.momentoIds],
+        temaIds: [...valor.temaIds],
         observacoes: ouNulo(valor.observacoes),
       };
       const id = this.idNumerico();
@@ -336,9 +336,9 @@ export class MusicaPage {
     this.paginaDoHistorico.update((pagina) => pagina + 1);
   }
 
-  /** "Comunhão · Tom A · Ana", com o que houver. */
+  /** "Conversão · Tom A · Ana", com o que houver. */
   protected detalheDaExecucao(execucao: ExecucaoDaMusica): string {
-    return [execucao.momento, execucao.tom && `Tom ${execucao.tom}`, execucao.vocalista]
+    return [execucao.tema, execucao.tom && `Tom ${execucao.tom}`, execucao.vocalista]
       .filter(Boolean)
       .join(' · ');
   }
