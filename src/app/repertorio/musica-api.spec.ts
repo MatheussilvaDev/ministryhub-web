@@ -24,17 +24,17 @@ describe('MusicaApi', () => {
 
   it('busca a pagina com tamanho e so os filtros preenchidos', () => {
     const consulta = signal<{ filtros: FiltrosDeMusicas; pagina: number }>({
-      filtros: { busca: '', momentoId: undefined },
+      filtros: { busca: '', temaId: undefined },
       pagina: 0,
     });
     TestBed.runInInjectionContext(() => api.pagina(consulta));
     tick();
     servidor.expectOne('/api/v1/musicas?page=0&size=20').flush(umaPagina([umaMusica()]));
 
-    consulta.set({ filtros: { busca: 'paz', momentoId: 4, ativa: false }, pagina: 2 });
+    consulta.set({ filtros: { busca: 'paz', temaId: 4, ativa: false }, pagina: 2 });
     tick();
     servidor
-      .expectOne('/api/v1/musicas?page=2&size=20&busca=paz&momentoId=4&ativa=false')
+      .expectOne('/api/v1/musicas?page=2&size=20&busca=paz&temaId=4&ativa=false')
       .flush(umaPagina([]));
   });
 
@@ -55,7 +55,7 @@ describe('MusicaApi', () => {
     tomOriginal: 'G',
     linkCifra: null,
     linkReferencia: null,
-    momentoIds: [4],
+    temaIds: [4],
     observacoes: null,
   };
 

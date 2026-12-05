@@ -1,20 +1,55 @@
 // Mobile-first: os estilos base são os do celular; a media query só acrescenta o layout largo.
 $altura-navegacao: 4rem;
-$largura-menu: 15rem;
+$largura-menu: 16rem;
 
 :host {
   display: block;
   min-height: 100%;
 }
 
+// A página rola no documento, não dentro do container do menu: assim o topo e a barra de
+// salvar dos formulários continuam presos (`position: sticky`) como antes do menu lateral.
+.moldura.mat-drawer-container,
+.pagina.mat-drawer-content {
+  overflow: visible;
+  background: none;
+}
+
+.menu {
+  width: min($largura-menu, 85vw);
+  padding-top: env(safe-area-inset-top);
+  background: var(--mat-sys-surface-container-low);
+}
+
+.menu-nome {
+  margin: 0;
+  padding: 1rem 1rem 0.5rem 1.5rem;
+  overflow: hidden;
+  font: var(--mat-sys-title-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu a.ativo {
+  --mat-list-list-item-container-color: var(--mat-sys-secondary-container);
+  background: var(--mat-sys-secondary-container);
+}
+
+mat-divider {
+  margin: 0.5rem 0;
+}
+
 .topo {
   position: sticky;
   top: 0;
   z-index: 2;
+  gap: 0.25rem;
+  padding: 0 0.25rem;
   background: var(--mat-sys-surface-container);
 }
 
 .seletor {
+  min-width: 0;
   max-width: 100%;
   min-height: 48px;
   font: var(--mat-sys-title-medium);
@@ -40,7 +75,7 @@ $largura-menu: 15rem;
 }
 
 .conteudo {
-  padding: 1rem 1rem calc(#{$altura-navegacao} + 1rem);
+  padding: 1rem 1rem calc(#{$altura-navegacao} + 1rem + env(safe-area-inset-bottom));
 }
 
 .navegacao {
@@ -50,7 +85,7 @@ $largura-menu: 15rem;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  height: $altura-navegacao;
+  height: calc(#{$altura-navegacao} + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--mat-sys-surface-container);
   border-top: 1px solid var(--mat-sys-outline-variant);
@@ -68,7 +103,7 @@ $largura-menu: 15rem;
   font: var(--mat-sys-label-medium);
   text-decoration: none;
 
-  // `destacado`: "Mais" nas telas que se abrem a partir dele (ver Shell.emSubtelaDeMais).
+  // `destacado`: "Ministério" nos cadastros que se abrem a partir dele (Shell.emCadastro).
   &.ativo,
   &.destacado {
     color: var(--mat-sys-primary);
@@ -77,60 +112,9 @@ $largura-menu: 15rem;
 }
 
 @media (min-width: 960px) {
-  :host {
-    display: grid;
-    grid-template-areas:
-      'topo topo'
-      'faixa faixa'
-      'navegacao conteudo';
-    grid-template-columns: $largura-menu 1fr;
-    grid-template-rows: auto auto 1fr;
-  }
-
-  .topo {
-    grid-area: topo;
-  }
-
-  .faixa-inativo {
-    grid-area: faixa;
-  }
-
-  .conteudo {
-    grid-area: conteudo;
-  }
-
-  .navegacao {
-    grid-area: navegacao;
-    position: sticky;
-    top: 4rem;
-    align-self: start;
-    grid-auto-flow: row;
-    grid-auto-rows: 3.5rem;
-    height: auto;
-    padding: 0.5rem;
-    border-top: none;
-    background: none;
-  }
-
-  .item {
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 1rem;
-    padding: 0 1rem;
-    border-radius: 1.75rem;
-    font: var(--mat-sys-label-large);
-
-    &.ativo,
-    &.destacado {
-      background: var(--mat-sys-secondary-container);
-      color: var(--mat-sys-on-secondary-container);
-    }
-  }
-
   .conteudo {
     width: 100%;
     max-width: 60rem;
     padding: 1.5rem;
-    box-sizing: border-box;
   }
 }

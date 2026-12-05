@@ -143,8 +143,8 @@ export class MusicasDaEscala {
     this.reordenar.emit(nova);
   }
 
-  /** "Comunhão · Ana", com o que houver. */
+  /** "Conversão · Ana", com o que houver. */
   protected detalhe(musica: MusicaDaEscala): string {
-    return [musica.momento, musica.vocalista, musica.artista].filter(Boolean).join(' · ');
+    return [musica.tema, musica.vocalista, musica.artista].filter(Boolean).join(' · ');
   }
 }

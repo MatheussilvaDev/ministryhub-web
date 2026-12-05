@@ -1,32 +1,36 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
+import { MatListModule } from '@angular/material/list';
+import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 
 import { MinisterioAtual } from '../ministerio-atual';
+import { CADASTROS_DO_MINISTERIO, DESTINOS_PRINCIPAIS } from './navegacao';
 import { SeletorDeMinisterio } from './seletor-de-ministerio';
 
-const SUBTELAS_DE_MAIS = ['funcoes', 'momentos', 'ministerio'];
-
-interface ItemDeNavegacao {
-  rota: string;
-  rotulo: string;
-  icone: string;
-}
+/** A partir desta largura o menu lateral fica sempre aberto e a barra inferior some. */
+export const TELA_LARGA = '(min-width: 960px)';
 
 /**
  * Moldura das telas de um ministério. Mobile-first: no celular, barra de navegação inferior
- * fixa; a partir de 960 px, a mesma navegação vira um menu lateral (só CSS, ver `shell.scss`).
+ * fixa e um menu lateral que abre pelo botão do canto superior esquerdo; a partir de 960 px,
+ * o menu lateral fica sempre aberto, no lugar da barra.
  */
 @Component({
   selector: 'app-shell',
   imports: [
     MatButtonModule,
+    MatDividerModule,
     MatIconModule,
+    MatListModule,
+    MatSidenavModule,
     MatToolbarModule,
     RouterLink,
     RouterLinkActive,
@@ -41,6 +45,16 @@ export class Shell {
   private readonly bottomSheet = inject(MatBottomSheet);
   private readonly router = inject(Router);
 
+  protected readonly principais = DESTINOS_PRINCIPAIS;
+  protected readonly cadastros = CADASTROS_DO_MINISTERIO;
+
+  protected readonly telaLarga = toSignal(
+    inject(BreakpointObserver)
+      .observe(TELA_LARGA)
+      .pipe(map((estado) => estado.matches)),
+    { initialValue: false },
+  );
+
   private readonly url = toSignal(
     this.router.events.pipe(
       filter((evento) => evento instanceof NavigationEnd),
@@ -49,20 +63,25 @@ export class Shell {
     { initialValue: this.router.url },
   );
 
-  /** As telas que se abrem a partir de "Mais" mantêm "Mais" destacado na navegação. */
-  protected readonly emSubtelaDeMais = computed(() =>
-    SUBTELAS_DE_MAIS.some((subtela) => this.url().split('?')[0].endsWith(`/${subtela}`)),
-  );
+  /** Os cadastros abrem pela tela Ministério, que fica destacada na barra inferior. */
+  protected readonly emCadastro = computed(() => {
+    const caminho = this.url().split('?')[0];
+    return this.cadastros.some(
+      (item) => caminho.endsWith(`/${item.rota}`) || caminho.includes(`/${item.rota}/`),
+    );
+  });
 
-  /** Os destinos mais usados pelo coordenador; o resto fica em "Mais". */
-  protected readonly itens: ItemDeNavegacao[] = [
-    { rota: 'escalas', rotulo: 'Escalas', icone: 'event' },
-    { rota: 'ministeriados', rotulo: 'Ministeriados', icone: 'groups' },
-    { rota: 'repertorio', rotulo: 'Repertório', icone: 'library_music' },
-    { rota: 'mais', rotulo: 'Mais', icone: 'menu' },
-  ];
+  /** No celular, o menu se fecha ao escolher um destino; na tela larga, fica aberto. */
+  protected fecharMenuNoCelular(gaveta: MatSidenav): void {
+    if (!this.telaLarga()) {
+      void gaveta.close();
+    }
+  }
 
-  protected trocarDeMinisterio(): void {
+  protected trocarDeMinisterio(gaveta?: MatSidenav): void {
+    if (gaveta) {
+      this.fecharMenuNoCelular(gaveta);
+    }
     this.bottomSheet.open(SeletorDeMinisterio);
   }
 }

@@ -1,4 +1,4 @@
-import { diaSeguinte, hojeNoMinisterio, inicioEFim, partesDe, paraIso } from './datas';
+import { diaSeguinte, hojeNoMinisterio, inicioEFim, partesDe, paraIso, somarDias } from './datas';
 
 describe('datas da escala', () => {
   it('monta o ISO no offset do ministerio e separa de volta', () => {
@@ -17,5 +17,10 @@ describe('datas da escala', () => {
 
   it('hoje e o dia em Sao Paulo, mesmo depois da meia-noite em UTC', () => {
     expect(hojeNoMinisterio(new Date('2026-12-14T01:30:00Z'))).toBe('2026-12-13');
+  });
+
+  it('soma dias atravessando o mes e o ano', () => {
+    expect(somarDias('2026-12-28', 7)).toBe('2027-01-04');
+    expect(somarDias('2026-03-01', -1)).toBe('2026-02-28');
   });
 });

@@ -26,13 +26,14 @@ Angular 22, TypeScript 6, Angular Material 3 + CDK, Signal Forms, Vitest (`ng te
 - **Erros**: toda falha HTTP chega como `ErroApi` (`erroInterceptor`). Em formulário, devolva `errosDaApi(formulario, erro)` na `action` do `submit()`: 400 vai para os campos, o resto para o topo do formulário. Fora de formulário, `Avisos.erro(erro)`.
 - **Ministério**: rotas por ministério ficam sob `/m/:ministerioId` (o `ministerioGuard` carrega o ministério); o `ministerioInterceptor` põe o `X-Ministerio-Id`. Nunca monte o cabeçalho à mão. Ministério inativo: `MinisterioAtual.somenteLeitura()` desabilita os botões de escrita.
 - **Datas** em pt-BR, no fuso do ministério (`-03:00`, configurado no `DatePipe`).
-- **Ações que não se desfazem ou que travam o uso** (excluir, cancelar, inativar o ministério) pedem confirmação com `Confirmacao.perguntar(...)`. Ativar e desativar um cadastro (função, momento) não pedem: desfazem com um toque.
+- **Ações que não se desfazem ou que travam o uso** (excluir, cancelar, inativar o ministério) pedem confirmação com `Confirmacao.perguntar(...)`. Ativar e desativar um cadastro (função, tema) não pedem: desfazem com um toque.
 - **Cadastro simples = lista + folha.** A lista abre o formulário numa folha inferior (`<Entidade>Folha`). Salvar acontece na folha, com os erros no formulário; a folha devolve `'alternarStatus'` ou `'excluir'` e a lista faz o resto (confirmação, chamada, aviso, `reload()`). Ver `funcao/`.
 - **Cadastro grande = tela inteira.** Quando o formulário não cabe numa folha (ministeriado), a lista navega para `<entidade>/novo` e `<entidade>/:id`; o id chega como `input()` (`withComponentInputBinding`), a barra de salvar fica presa no rodapé e, depois de salvar ou excluir, a tela volta para a lista. Ações que valem na hora (ativar, tons do vocalista) atualizam uma cópia (`atual`) com a resposta do backend, sem `reload()`, para não apagar o que já foi digitado no formulário. Estilos comuns em `shared/formulario-page.scss`. Ver `ministeriado/` e `repertorio/`.
 - **Página com várias partes (escala)**: cada parte muda numa folha própria (`IntegranteFolha`, `MusicaDaEscalaFolha`), que chama a API e devolve a escala inteira; a página troca o valor do `httpResource` (`escala.value.set(...)`), sem `reload()`. Datas da escala em `escala/datas.ts` (data e hora separadas, offset `-03:00`).
 - **Listas paginadas** usam "Carregar mais" (nada de números de página): um `linkedSignal` volta a página para 0 quando a busca ou os filtros mudam e outro soma as páginas carregadas. Filtros abrem numa folha e aparecem como etiquetas que se tiram com um toque.
+- **Navegação**: barra inferior no celular (Início, Escalas, Repertório, Ministério) e menu lateral (`MatSidenav`), que no celular abre pelo botão do topo e a partir de 960 px fica sempre aberto, sem a barra. Os destinos ficam em `core/layout/navegacao.ts`; os cadastros (ministeriados, funções, temas) abrem pela tela Ministério e deixam "Ministério" destacado na barra.
 - **Trocar de ministério recria a tela** (`@for` com `track` no id em volta do `<router-outlet>` do `Shell`), então os componentes não precisam reagir à troca.
-- Toda tela é carregada sob demanda (`loadComponent`). Orçamento do bundle inicial: 500 kB (aviso), 1 MB (erro).
+- Toda tela é carregada sob demanda (`loadComponent`). Orçamento do bundle inicial: 550 kB (aviso), 1 MB (erro). O `main` leva o código dos módulos do Angular e do Material que o app inteiro usa (inclusive as partes que só as telas sob demanda chamam), então cresce um pouco com cada componente novo do Material.
 - Nomes do domínio em português sem acento (`Ministeriado`, `Funcao`); termos técnicos em inglês (`Api`, `Page`, `routes`). Página: `<nome>-page.ts`, classe `<Nome>Page`.
 
 ## Como rodar e testar
@@ -46,7 +47,7 @@ npm run e2e            # Playwright, backend no ar
 
 - Teste unitário de componente: `TestBed.createComponent`, API trocada por `vi.fn()` (`{ provide: FuncaoApi, useValue: { listar } }`), dados de exemplo em `src/app/testes.ts`.
 - Teste de serviço de API: `provideHttpClientTesting()` + `HttpTestingController`, conferindo método, URL e corpo.
-- E2e: cada teste cria os próprios dados pela API (`e2e/apoio.ts`, nomes com `nomeUnico`), porque o banco é compartilhado entre os perfis. Chame `semRolagemHorizontal(page)` em toda tela nova. Use `getByLabel(..., { exact: true })`: "Nome" também casa com "Buscar pelo nome" da tela anterior enquanto a navegação termina.
+- E2e: cada teste cria os próprios dados pela API (`e2e/apoio.ts`, nomes com `nomeUnico`), porque o banco é compartilhado entre os perfis. Chame `semRolagemHorizontal(page)` em toda tela nova (confere também que nenhum campo tem letra menor que 16 px, o que faria o iPhone aproximar a tela). Listas da página: `page.locator('main mat-nav-list a')`, porque o menu lateral também é uma `mat-nav-list`. Use `getByLabel(..., { exact: true })`: "Nome" também casa com "Buscar pelo nome" da tela anterior enquanto a navegação termina.
 - Nomes de teste descrevem o comportamento em português.
 
 ## Fluxo de trabalho

@@ -4,11 +4,11 @@ Frontend do [MinistryHub](https://github.com/MatheussilvaDev/MinistryHub), siste
 
 [![CI](https://github.com/MatheussilvaDev/ministryhub-web/actions/workflows/ci.yml/badge.svg)](https://github.com/MatheussilvaDev/ministryhub-web/actions/workflows/ci.yml)
 
-| Início                                                                              | Ministério criado                                                                                      | Dados do ministério                                                                                     |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| <img src="docs/telas/inicio-celular.png" width="240" alt="Tela inicial no celular"> | <img src="docs/telas/ministerio-criado-celular.png" width="240" alt="Ministério criado, com o código"> | <img src="docs/telas/dados-do-ministerio-celular.png" width="240" alt="Dados do ministério no celular"> |
+| Início do ministério                                                                                                  | Menu lateral                                                                             | Ministério                                                                                       |
+| --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| <img src="docs/telas/inicio-do-ministerio-celular.png" width="240" alt="Início: escalas de hoje e dos próximos dias"> | <img src="docs/telas/menu-celular.png" width="240" alt="Menu lateral aberto no celular"> | <img src="docs/telas/ministerio-celular.png" width="240" alt="Tela Ministério com os cadastros"> |
 
-<img src="docs/telas/mais-computador.png" width="720" alt="No computador, a navegação vira menu lateral">
+<img src="docs/telas/inicio-do-ministerio-computador.png" width="720" alt="No computador, o menu lateral fica sempre aberto">
 
 ## Estado
 
@@ -20,7 +20,9 @@ Etapa 9 do MVP 1, em blocos (spec: [`docs/specs/etapa-9-frontend.md`](https://gi
 | 9b    | Funções e momentos litúrgicos                               | Entregue (#2) |
 | 9c    | Ministeriados                                               | Entregue (#3) |
 | 9d    | Repertório                                                  | Entregue (#4) |
-| 9e    | Escalas                                                     | Em revisão    |
+| 9e    | Escalas                                                     | Entregue (#5) |
+
+Depois do MVP 1, ajustes pedidos nos testes no celular (spec: [`docs/specs/ajustes-mvp1.md`](https://github.com/MatheussilvaDev/MinistryHub/blob/main/docs/specs/ajustes-mvp1.md) no backend): tons dos vocalistas já no cadastro da música (#6); tela de Início, barra inferior nova, menu lateral, campos sem zoom automático, momentos viram temas e datas já preenchidas com hoje (#7).
 
 > Ainda não há login (vem depois do MVP 1). Não exponha o sistema na internet sem uma proteção na frente.
 
@@ -76,15 +78,15 @@ O código usa os apelidos de `src/app/api/tipos.ts`, nunca interfaces escritas �
 ```
 src/app
 ├── api          schema.d.ts (gerado) e apelidos dos tipos
-├── core         MinisterioAtual, interceptors, guard, layout (shell, seletor de ministério)
+├── core         MinisterioAtual, interceptors, guard, layout (shell com barra e menu lateral, seletor)
 ├── shared       ErroApi, avisos, confirmação, estado vazio, chip de status
 ├── ministerio   tela inicial e dados do ministério
 ├── funcao       funções (Voz, Violão...)
-├── momento      momentos litúrgicos
+├── tema         temas das músicas (Adoração, Conversão...), antes "momentos litúrgicos"
 ├── ministeriado ministeriados (lista paginada com filtros, cadastro em tela inteira)
 ├── repertorio   músicas, tons dos vocalistas e histórico
 ├── escala       escalas: integrantes, confirmação, músicas (arrastar para ordenar) e avisos
-└── mais         destinos que não cabem na barra inferior
+└── inicio       tela de início do ministério: escalas de hoje, dos próximos dias e avisos
 ```
 
 Decisões e convenções em [`CLAUDE.md`](CLAUDE.md).

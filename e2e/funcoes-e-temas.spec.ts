@@ -2,14 +2,24 @@ import { expect, test } from '@playwright/test';
 
 import { criarMinisterio, nomeUnico, semRolagemHorizontal } from './apoio';
 
-test('lista as funcoes padrao, cria, edita e desativa uma funcao', async ({ page, request }) => {
+test('lista as funcoes padrao, cria, edita e desativa uma funcao', async ({
+  page,
+  request,
+  isMobile,
+}) => {
   const id = await criarMinisterio(request, nomeUnico('Funções'));
 
-  await page.goto(`/m/${id}/mais`);
-  await page.getByRole('link', { name: /Funções/ }).click();
+  await page.goto(`/m/${id}/ministerio`);
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /Funções/ })
+    .click();
   await expect(page).toHaveURL(`/m/${id}/funcoes`);
   await expect(page.getByRole('button', { name: /^Voz/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Mais' })).toHaveClass(/destacado/);
+  if (isMobile) {
+    const barra = page.getByRole('navigation', { name: 'Navegação principal' });
+    await expect(barra.getByRole('link', { name: 'Ministério' })).toHaveClass(/destacado/);
+  }
   await semRolagemHorizontal(page);
 
   await page.getByRole('button', { name: 'Nova função' }).click();
@@ -67,15 +77,15 @@ test('funcao em uso nao e excluida: a mensagem do backend aparece', async ({ pag
   await expect(page.getByRole('button', { name: /^Voz/ })).toBeVisible();
 });
 
-test('cria um momento com a ordem sugerida e exclui um sem uso', async ({ page, request }) => {
-  const id = await criarMinisterio(request, nomeUnico('Momentos'));
+test('cria um tema com a ordem sugerida e exclui um sem uso', async ({ page, request }) => {
+  const id = await criarMinisterio(request, nomeUnico('Temas'));
 
-  await page.goto(`/m/${id}/momentos`);
-  await expect(page.getByRole('button', { name: /Comunhão/ })).toBeVisible();
+  await page.goto(`/m/${id}/temas`);
+  await expect(page.getByRole('button', { name: /Conversão/ })).toBeVisible();
   await semRolagemHorizontal(page);
 
-  await page.getByRole('button', { name: 'Novo momento' }).click();
-  await expect(page.getByLabel('Ordem na celebração')).not.toHaveValue('');
+  await page.getByRole('button', { name: 'Novo tema' }).click();
+  await expect(page.getByLabel('Ordem na lista')).not.toHaveValue('');
   await page.getByLabel('Nome').fill('Hino Mariano');
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByRole('button', { name: /Hino Mariano/ })).toBeVisible();

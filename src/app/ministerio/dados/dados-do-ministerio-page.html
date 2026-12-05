@@ -1,4 +1,4 @@
-<h1>Dados do ministério</h1>
+<h1>Ministério</h1>
 
 <dl class="dados">
   <div>
@@ -28,6 +28,18 @@
   }
   <button mat-flat-button type="submit" [disabled]="renomeacao().submitting()">Salvar nome</button>
 </form>
+
+<section class="cadastros" aria-labelledby="titulo-cadastros">
+  <h2 id="titulo-cadastros">Cadastros</h2>
+  <mat-nav-list>
+    @for (item of cadastros; track item.rota) {
+      <a mat-list-item [routerLink]="['..', item.rota]">
+        <mat-icon matListItemIcon aria-hidden="true">{{ item.icone }}</mat-icon>
+        <span matListItemTitle>{{ item.rotulo }}</span>
+      </a>
+    }
+  </mat-nav-list>
+</section>
 
 <section class="situacao" aria-labelledby="titulo-situacao">
   <h2 id="titulo-situacao">Situação</h2>

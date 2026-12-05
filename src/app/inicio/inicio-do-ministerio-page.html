@@ -1,0 +1,55 @@
+<header class="saudacao">
+  <h1>Olá!</h1>
+  <p>
+    {{ ministerios.atual()?.nome }} · {{ hoje + 'T12:00:00-03:00' | date: "EEEE, d 'de' MMMM" }}
+  </p>
+</header>
+
+@if (carregando()) {
+  <app-esqueleto [quantidade]="3" />
+} @else if (erro(); as mensagem) {
+  <app-estado-vazio icone="cloud_off" titulo="Não deu para carregar" [texto]="mensagem">
+    <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
+  </app-estado-vazio>
+} @else {
+  @if (avisos().length > 0) {
+    <section class="secao" aria-labelledby="titulo-avisos">
+      <h2 id="titulo-avisos">Avisos</h2>
+      <mat-nav-list class="avisos">
+        @for (item of avisos(); track $index) {
+          <a
+            mat-list-item
+            [routerLink]="['../escalas', item.escala.id]"
+            [class]="item.aviso.tipo.toLowerCase()"
+          >
+            <mat-icon matListItemIcon aria-hidden="true">{{ icone[item.aviso.tipo] }}</mat-icon>
+            <span matListItemTitle class="mensagem">{{ item.aviso.mensagem }}</span>
+            <span matListItemLine
+              >{{ item.escala.titulo }} ·
+              {{ item.escala.inicio | date: "EEE, dd/MM 'às' HH:mm" }}</span
+            >
+          </a>
+        }
+      </mat-nav-list>
+    </section>
+  }
+
+  <section class="secao" aria-labelledby="titulo-hoje">
+    <h2 id="titulo-hoje">Hoje</h2>
+    @if (deHoje().length === 0) {
+      <p class="dica">Nenhuma escala hoje.</p>
+    } @else {
+      <app-lista-de-escalas [escalas]="deHoje()" formato="HH:mm" />
+    }
+  </section>
+
+  <section class="secao" aria-labelledby="titulo-proximas">
+    <h2 id="titulo-proximas">Próximos dias</h2>
+    @if (proximas().length === 0) {
+      <p class="dica">Nenhuma escala nos próximos dias.</p>
+    } @else {
+      <app-lista-de-escalas [escalas]="proximas()" />
+    }
+    <a mat-stroked-button routerLink="../escalas">Ver todas as escalas</a>
+  </section>
+}

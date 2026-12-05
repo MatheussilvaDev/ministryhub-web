@@ -1,4 +1,4 @@
-<h2>{{ dados.momento ? 'Editar momento' : 'Novo momento' }}</h2>
+<h2>{{ dados.tema ? 'Editar tema' : 'Novo tema' }}</h2>
 
 @if (dados.somenteLeitura) {
   <p class="aviso-leitura">Ministério inativo: só leitura.</p>
@@ -14,7 +14,7 @@
   </mat-form-field>
 
   <mat-form-field>
-    <mat-label>Ordem na celebração</mat-label>
+    <mat-label>Ordem na lista</mat-label>
     <input matInput type="number" inputmode="numeric" [formField]="formulario.ordem" />
     <mat-hint>A lista e o repertório seguem esta ordem.</mat-hint>
     @for (erro of formulario.ordem().errors(); track erro.kind) {
@@ -34,10 +34,10 @@
   </div>
 </form>
 
-@if (dados.momento && !dados.somenteLeitura) {
+@if (dados.tema && !dados.somenteLeitura) {
   <div class="acoes-secundarias">
     <button mat-button type="button" (click)="fechar('alternarStatus')">
-      {{ dados.momento.ativo ? 'Desativar' : 'Ativar' }}
+      {{ dados.tema.ativo ? 'Desativar' : 'Ativar' }}
     </button>
     <button mat-button type="button" class="excluir" (click)="fechar('excluir')">Excluir</button>
   </div>

@@ -41,6 +41,7 @@ import { ChipDeStatus } from '../shared/chip-de-status';
 import { Confirmacao } from '../shared/confirmacao';
 import { errosDaApi } from '../shared/erros-de-formulario';
 import { Esqueleto } from '../shared/esqueleto';
+import { hojeNoMinisterio } from '../escala/datas';
 import { EstadoVazio } from '../shared/estado-vazio';
 import { MinisteriadoApi, ROTULO_DO_TIPO_MINISTERIADO } from './ministeriado-api';
 
@@ -57,7 +58,8 @@ function modeloDe(ministeriado: Ministeriado | undefined): Modelo {
   return {
     nome: ministeriado?.nome ?? '',
     email: ministeriado?.email ?? '',
-    dataEntrada: ministeriado?.dataEntrada ?? '',
+    // Cadastro novo já abre com hoje, para a data que vai ser gravada ficar à vista.
+    dataEntrada: ministeriado?.dataEntrada ?? hojeNoMinisterio(),
     observacoes: ministeriado?.observacoes ?? '',
     funcoes:
       ministeriado?.funcoes.map(({ funcaoId, tipoMinisteriado }) => ({

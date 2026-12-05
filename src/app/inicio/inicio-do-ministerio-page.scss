@@ -1,0 +1,66 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.saudacao {
+  h1 {
+    margin: 0;
+    font: var(--mat-sys-headline-medium);
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+    color: var(--mat-sys-on-surface-variant);
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+}
+
+.secao {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+
+  h2 {
+    margin: 0;
+    font: var(--mat-sys-title-medium);
+  }
+
+  > a[mat-stroked-button] {
+    align-self: flex-start;
+    min-height: 48px;
+  }
+}
+
+.dica {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+// Avisos com a mesma cor da página da escala: conflito em vermelho, o resto em laranja.
+.avisos a {
+  margin-bottom: 0.5rem;
+  border-radius: 0.75rem;
+  background: var(--mat-sys-tertiary-container);
+  --mat-list-list-item-label-text-color: var(--mat-sys-on-tertiary-container);
+  --mat-list-list-item-supporting-text-color: var(--mat-sys-on-tertiary-container);
+  --mat-list-list-item-leading-icon-color: var(--mat-sys-on-tertiary-container);
+
+  &.conflito_horario,
+  &.conflito_horario_outro_ministerio {
+    background: var(--mat-sys-error-container);
+    --mat-list-list-item-label-text-color: var(--mat-sys-on-error-container);
+    --mat-list-list-item-supporting-text-color: var(--mat-sys-on-error-container);
+    --mat-list-list-item-leading-icon-color: var(--mat-sys-on-error-container);
+  }
+}
+
+// A mensagem do aviso pode ser longa: quebra em várias linhas em vez de cortar.
+.mensagem {
+  white-space: normal;
+}

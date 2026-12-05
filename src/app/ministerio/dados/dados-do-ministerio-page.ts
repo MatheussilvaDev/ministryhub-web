@@ -10,8 +10,12 @@ import {
 import { FormField, form, maxLength, minLength, required, submit } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatListModule } from '@angular/material/list';
+import { RouterLink } from '@angular/router';
 
+import { CADASTROS_DO_MINISTERIO } from '../../core/layout/navegacao';
 import { MinisterioAtual } from '../../core/ministerio-atual';
 import { Avisos } from '../../shared/avisos';
 import { ChipDeStatus } from '../../shared/chip-de-status';
@@ -20,12 +24,23 @@ import { errosDaApi } from '../../shared/erros-de-formulario';
 import { MinisterioApi } from '../ministerio-api';
 
 /**
- * Dados do ministério atual: renomear, inativar e reativar. Ministério inativo pode ser
+ * A tela Ministério: os dados do ministério atual (renomear, inativar e reativar) e os atalhos
+ * para os cadastros dele (ministeriados, funções, temas). Ministério inativo pode ser
  * renomeado e reativado; o "só leitura" vale para os dados dele (funções, escalas...).
  */
 @Component({
   selector: 'app-dados-do-ministerio-page',
-  imports: [ChipDeStatus, DatePipe, FormField, MatButtonModule, MatFormFieldModule, MatInputModule],
+  imports: [
+    ChipDeStatus,
+    DatePipe,
+    FormField,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatListModule,
+    RouterLink,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './dados-do-ministerio-page.html',
   styleUrl: './dados-do-ministerio-page.scss',
@@ -39,6 +54,7 @@ export class DadosDoMinisterioPage {
   /** O guard da rota garante que há um ministério escolhido. */
   protected readonly ministerio = computed(() => this.ministerios.atual()!);
   protected readonly alterandoStatus = signal(false);
+  protected readonly cadastros = CADASTROS_DO_MINISTERIO;
 
   protected readonly renomeacao = form(
     linkedSignal(() => ({ nome: this.ministerio().nome })),

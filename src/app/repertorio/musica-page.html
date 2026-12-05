@@ -84,17 +84,17 @@
       }
     </mat-form-field>
 
-    <fieldset class="momentos" [disabled]="ministerios.somenteLeitura()">
-      <legend>Momentos da celebração</legend>
+    <fieldset class="temas" [disabled]="ministerios.somenteLeitura()">
+      <legend>Temas</legend>
       <mat-chip-listbox
         multiple
-        aria-label="Momentos da celebração"
-        [value]="formulario.momentoIds().value()"
+        aria-label="Temas"
+        [value]="formulario.temaIds().value()"
         [disabled]="ministerios.somenteLeitura()"
-        (change)="marcarMomentos($event.value)"
+        (change)="marcarTemas($event.value)"
       >
-        @for (momento of opcoesDeMomento(); track momento.id) {
-          <mat-chip-option [value]="momento.id">{{ momento.nome }}</mat-chip-option>
+        @for (tema of opcoesDeTema(); track tema.id) {
+          <mat-chip-option [value]="tema.id">{{ tema.nome }}</mat-chip-option>
         }
       </mat-chip-listbox>
     </fieldset>

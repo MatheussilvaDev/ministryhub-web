@@ -12,20 +12,39 @@ test('cria o ministerio, entra e ve a navegacao', async ({ page, isMobile }) => 
   const codigo = await page.getByTestId('codigo-criado').textContent();
   await page.getByRole('button', { name: 'Entrar' }).click();
 
-  await expect(page).toHaveURL(`/m/${codigo}/escalas`);
+  await expect(page).toHaveURL(`/m/${codigo}/inicio`);
+  await expect(page.getByRole('heading', { name: 'Olá!' })).toBeVisible();
+  await expect(page.getByText('Nenhuma escala hoje.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Trocar de ministério' })).toContainText(nome);
-  const navegacao = page.getByRole('navigation', { name: 'Navegação principal' });
-  for (const destino of ['Escalas', 'Ministeriados', 'Repertório', 'Mais']) {
-    await expect(navegacao.getByRole('link', { name: destino })).toBeVisible();
-  }
-  // No celular a navegação fica embaixo; no computador, ao lado do conteúdo.
-  const caixa = (await navegacao.boundingBox())!;
+  await semRolagemHorizontal(page);
+
+  const menu = page.getByRole('navigation', { name: 'Menu principal' });
   const tela = page.viewportSize()!;
   if (isMobile) {
+    // No celular: barra embaixo com os quatro destinos e o menu lateral pelo botão do topo.
+    const barra = page.getByRole('navigation', { name: 'Navegação principal' });
+    for (const destino of ['Início', 'Escalas', 'Repertório', 'Ministério']) {
+      await expect(barra.getByRole('link', { name: destino })).toBeVisible();
+    }
+    const caixa = (await barra.boundingBox())!;
     expect(caixa.y + caixa.height).toBeCloseTo(tela.height, -1);
+    await expect(menu).toBeHidden();
+    await page.getByRole('button', { name: 'Abrir o menu' }).click();
   } else {
-    expect(caixa.x).toBe(0);
-    expect(caixa.width).toBeLessThan(tela.width / 3);
+    // No computador: menu lateral sempre aberto e nenhuma barra embaixo.
+    await expect(page.getByRole('navigation', { name: 'Navegação principal' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Abrir o menu' })).toHaveCount(0);
+  }
+  for (const destino of ['Início', 'Escalas', 'Repertório', 'Ministério', 'Temas']) {
+    await expect(menu.getByRole('link', { name: destino, exact: true })).toBeVisible();
+  }
+  // No celular a gaveta desliza da esquerda: espera a animação terminar.
+  await expect.poll(async () => (await menu.boundingBox())?.x).toBe(0);
+
+  await menu.getByRole('link', { name: 'Ministeriados' }).click();
+  await expect(page).toHaveURL(`/m/${codigo}/ministeriados`);
+  if (isMobile) {
+    await expect(menu).toBeHidden();
   }
   await semRolagemHorizontal(page);
 });
@@ -44,7 +63,7 @@ test('abre pelo codigo e troca de ministerio pelo seletor', async ({ page, reque
   for (const id of [idA, idB]) {
     await page.getByLabel('Código').fill(String(id));
     await page.getByRole('button', { name: 'Abrir' }).click();
-    await expect(page).toHaveURL(`/m/${id}/escalas`);
+    await expect(page).toHaveURL(`/m/${id}/inicio`);
     await page.goto('/');
   }
   await expect(page.getByRole('link', { name: new RegExp(nomeB) })).toBeVisible();
@@ -53,7 +72,7 @@ test('abre pelo codigo e troca de ministerio pelo seletor', async ({ page, reque
   await page.getByRole('button', { name: 'Trocar de ministério' }).click();
   await page.getByRole('button', { name: new RegExp(`^${nomeA}`) }).click();
 
-  await expect(page).toHaveURL(`/m/${idA}/escalas`);
+  await expect(page).toHaveURL(`/m/${idA}/inicio`);
   await expect(page.getByRole('button', { name: 'Trocar de ministério' })).toContainText(nomeA);
 });
 
@@ -61,8 +80,9 @@ test('renomeia, inativa e reativa o ministerio', async ({ page, request }) => {
   const id = await criarMinisterio(request, nomeUnico('Coral'));
   const novoNome = nomeUnico('Coral renomeado');
 
-  await page.goto(`/m/${id}/mais`);
-  await page.getByRole('link', { name: /Dados do ministério/ }).click();
+  await page.goto(`/m/${id}/inicio`);
+  await page.getByRole('link', { name: 'Ministério', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Ministério', exact: true })).toBeVisible();
   await semRolagemHorizontal(page);
 
   await page.getByLabel('Nome do ministério').fill(novoNome);

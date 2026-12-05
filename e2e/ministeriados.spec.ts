@@ -114,13 +114,13 @@ test('busca, filtra por funcao e carrega mais', async ({ page, request }) => {
 
   await page.goto(`/m/${id}/ministeriados`);
   await expect(page.getByText('22 ministeriados')).toBeVisible();
-  await expect(page.locator('mat-nav-list a')).toHaveCount(20);
+  await expect(page.locator('main mat-nav-list a')).toHaveCount(20);
   await page.getByRole('button', { name: 'Carregar mais' }).click();
-  await expect(page.locator('mat-nav-list a')).toHaveCount(22);
+  await expect(page.locator('main mat-nav-list a')).toHaveCount(22);
   await expect(page.getByRole('button', { name: 'Carregar mais' })).toBeHidden();
 
   await page.getByLabel('Buscar pelo nome').fill('zelia');
-  await expect(page.locator('mat-nav-list a')).toHaveCount(1);
+  await expect(page.locator('main mat-nav-list a')).toHaveCount(1);
   await expect(page.getByRole('link', { name: /Zélia Violeira/ })).toBeVisible();
   await page.getByLabel('Buscar pelo nome').fill('');
 

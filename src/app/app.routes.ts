@@ -14,7 +14,13 @@ export const routes: Routes = [
     loadComponent: () => import('./core/layout/shell').then((m) => m.Shell),
     canActivate: [ministerioGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'escalas' },
+      { path: '', pathMatch: 'full', redirectTo: 'inicio' },
+      {
+        path: 'inicio',
+        title: 'Início',
+        loadComponent: () =>
+          import('./inicio/inicio-do-ministerio-page').then((m) => m.InicioDoMinisterioPage),
+      },
       {
         path: 'escalas',
         title: 'Escalas',
@@ -74,18 +80,16 @@ export const routes: Routes = [
         loadComponent: () => import('./funcao/funcoes-page').then((m) => m.FuncoesPage),
       },
       {
-        path: 'momentos',
-        title: 'Momentos litúrgicos',
-        loadComponent: () => import('./momento/momentos-page').then((m) => m.MomentosPage),
+        path: 'temas',
+        title: 'Temas',
+        loadComponent: () => import('./tema/temas-page').then((m) => m.TemasPage),
       },
-      {
-        path: 'mais',
-        title: 'Mais',
-        loadComponent: () => import('./mais/mais-page').then((m) => m.MaisPage),
-      },
+      // Endereços antigos: "Mais" virou a tela Ministério e os momentos viraram temas.
+      { path: 'momentos', pathMatch: 'full', redirectTo: 'temas' },
+      { path: 'mais', pathMatch: 'full', redirectTo: 'ministerio' },
       {
         path: 'ministerio',
-        title: 'Dados do ministério',
+        title: 'Ministério',
         loadComponent: () =>
           import('./ministerio/dados/dados-do-ministerio-page').then(
             (m) => m.DadosDoMinisterioPage,
