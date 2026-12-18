@@ -149,6 +149,8 @@ test('reordena as musicas arrastando e salva a ordem', async ({ page, request })
 
   const alca = page.getByRole('button', { name: 'Arrastar Noite de Paz' });
   const destino = page.getByRole('button', { name: 'Arrastar Santo' });
+  // No celular, a lista pode estar atrás da barra de navegação flutuante: traz para o meio da tela.
+  await destino.evaluate((alcaDoSanto) => alcaDoSanto.scrollIntoView({ block: 'center' }));
   const de = (await alca.boundingBox())!;
   const para = (await destino.boundingBox())!;
   await page.mouse.move(de.x + de.width / 2, de.y + de.height / 2);

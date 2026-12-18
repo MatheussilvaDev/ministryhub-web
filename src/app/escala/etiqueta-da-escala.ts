@@ -12,9 +12,11 @@ import { ROTULO_DO_STATUS } from './escala-api';
   styles: `
     :host {
       display: inline-block;
-      padding: 0.125rem 0.625rem;
+      padding: 0.25rem 0.75rem;
       border-radius: 1rem;
-      font: var(--mat-sys-label-medium);
+      font:
+        600 0.8125rem / 1.4 Inter,
+        sans-serif;
       white-space: nowrap;
     }
     :host(.rascunho) {
@@ -22,8 +24,8 @@ import { ROTULO_DO_STATUS } from './escala-api';
       color: var(--mat-sys-on-surface-variant);
     }
     :host(.publicada) {
-      background: var(--mat-sys-primary-container);
-      color: var(--mat-sys-on-primary-container);
+      background: #e4f4e8;
+      color: #1b5e2b;
     }
     :host(.cancelada) {
       background: var(--mat-sys-error-container);

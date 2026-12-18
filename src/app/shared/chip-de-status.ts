@@ -9,11 +9,13 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   styles: `
     :host {
       display: inline-block;
-      padding: 0.125rem 0.625rem;
+      padding: 0.25rem 0.75rem;
       border-radius: 1rem;
-      font: var(--mat-sys-label-medium);
-      background: var(--mat-sys-primary-container);
-      color: var(--mat-sys-on-primary-container);
+      font:
+        600 0.8125rem / 1.4 Inter,
+        sans-serif;
+      background: #e4f4e8;
+      color: #1b5e2b;
     }
     :host(.inativo) {
       background: var(--mat-sys-surface-container-highest);

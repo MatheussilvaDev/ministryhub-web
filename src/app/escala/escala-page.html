@@ -42,7 +42,7 @@
 
   <app-avisos-da-escala [avisos]="atual.avisos" />
 
-  <section class="secao" aria-labelledby="titulo-integrantes">
+  <section class="secao cartao" aria-labelledby="titulo-integrantes">
     <h2 id="titulo-integrantes">Integrantes ({{ atual.integrantes.length }})</h2>
     @if (atual.integrantes.length === 0) {
       <p class="dica">Ninguém escalado ainda. Para publicar, escale pelo menos uma pessoa.</p>
@@ -82,7 +82,7 @@
     }
   </section>
 
-  <section class="secao" aria-labelledby="titulo-musicas">
+  <section class="secao cartao" aria-labelledby="titulo-musicas">
     <h2 id="titulo-musicas">Músicas ({{ atual.musicas.length }})</h2>
     @if (atual.musicas.length === 0) {
       <p class="dica">Nenhuma música ainda.</p>

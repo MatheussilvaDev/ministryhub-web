@@ -14,7 +14,8 @@
   h1 {
     flex: 1;
     margin: 0;
-    font: var(--mat-sys-headline-small);
+    font: var(--mh-titulo-pagina);
+    letter-spacing: -0.03em;
   }
 }
 
@@ -31,7 +32,7 @@ mat-form-field {
 // Salvar sempre à vista no fim da tela, acima da barra de navegação do celular.
 .barra-salvar {
   position: sticky;
-  bottom: calc(4rem + env(safe-area-inset-bottom));
+  bottom: calc(5rem + env(safe-area-inset-bottom));
   display: flex;
   justify-content: flex-end;
   padding: 0.5rem 0;

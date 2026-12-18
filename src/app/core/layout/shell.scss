@@ -1,6 +1,8 @@
 // Mobile-first: os estilos base são os do celular; a media query só acrescenta o layout largo.
-$altura-navegacao: 4rem;
-$largura-menu: 16rem;
+// Visual: fundo branco, itens de menu em pílula, o ativo preenchido de preto.
+$altura-navegacao: 4.25rem;
+$folga-navegacao: 0.75rem;
+$largura-menu: 17.5rem;
 
 :host {
   display: block;
@@ -17,42 +19,107 @@ $largura-menu: 16rem;
 
 .menu {
   width: min($largura-menu, 85vw);
-  padding-top: env(safe-area-inset-top);
-  background: var(--mat-sys-surface-container-low);
+  padding: calc(1.5rem + env(safe-area-inset-top)) 0.75rem 1.5rem;
+  background: var(--mat-sys-surface);
+  border-right: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 0;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0 0.75rem 1.25rem;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.75rem;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+
+  mat-icon {
+    font-size: 1.25rem;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+}
+
+.marca-nome {
+  color: var(--mat-sys-on-surface);
+  font:
+    800 1.1875rem / 1 Manrope,
+    Inter,
+    sans-serif;
+  letter-spacing: -0.02em;
 }
 
 .menu-nome {
   margin: 0;
-  padding: 1rem 1rem 0.5rem 1.5rem;
+  padding: 0 0.75rem 0.75rem;
   overflow: hidden;
   font: var(--mat-sys-title-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.menu a.ativo {
-  --mat-list-list-item-container-color: var(--mat-sys-secondary-container);
-  background: var(--mat-sys-secondary-container);
-}
-
-mat-divider {
-  margin: 0.5rem 0;
-}
-
-.topo {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  gap: 0.25rem;
-  padding: 0 0.25rem;
-  background: var(--mat-sys-surface-container);
-}
-
+// Botão do ministério atual: pílula com a inicial num círculo, como um avatar.
 .seletor {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   min-width: 0;
   max-width: 100%;
   min-height: 48px;
-  font: var(--mat-sys-title-medium);
+  padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 999px;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-title-small);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 2px;
+  }
+}
+
+.seletor-menu {
+  width: 100%;
+  min-height: 56px;
+  margin-bottom: 1.25rem;
+  text-align: left;
+
+  .textos {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .rotulo {
+    font: var(--mat-sys-label-medium);
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.inicial {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  background: var(--mat-sys-surface-container-high);
+  font:
+    700 0.9375rem / 1 Inter,
+    sans-serif;
 }
 
 .nome {
@@ -61,11 +128,55 @@ mat-divider {
   white-space: nowrap;
 }
 
+// Itens do menu em pílula; o ativo fica preto com texto branco.
+.menu .mat-mdc-list-base {
+  padding: 0;
+}
+
+.menu [mat-list-item] {
+  --mat-list-list-item-container-shape: 999px;
+  margin-bottom: 0.125rem;
+  border-radius: 999px;
+}
+
+.menu a.ativo {
+  --mat-list-list-item-container-color: var(--mat-sys-primary);
+  --mat-list-list-item-label-text-color: var(--mat-sys-on-primary);
+  --mat-list-list-item-hover-label-text-color: var(--mat-sys-on-primary);
+  --mat-list-list-item-focus-label-text-color: var(--mat-sys-on-primary);
+  --mat-list-list-item-leading-icon-color: var(--mat-sys-on-primary);
+  --mat-list-list-item-hover-leading-icon-color: var(--mat-sys-on-primary);
+  background: var(--mat-sys-primary);
+}
+
+.grupo {
+  margin: 1.25rem 0 0.375rem;
+  padding: 0 1rem;
+  font:
+    600 0.75rem / 1.4 Inter,
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  gap: 0.25rem;
+  padding: 0 0.5rem;
+  background: var(--mat-sys-surface);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
 .faixa-inativo {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.25rem 1rem;
+  margin: 0.75rem 1rem 0;
+  padding: 0.25rem 0.5rem 0.25rem 1rem;
+  border-radius: 999px;
   background: var(--mat-sys-tertiary-container);
   color: var(--mat-sys-on-tertiary-container);
 
@@ -75,20 +186,25 @@ mat-divider {
 }
 
 .conteudo {
-  padding: 1rem 1rem calc(#{$altura-navegacao} + 1rem + env(safe-area-inset-bottom));
+  padding: 1.25rem 1rem
+    calc(#{$altura-navegacao} + #{$folga-navegacao} + 1rem + env(safe-area-inset-bottom));
 }
 
+// Barra inferior flutuante, em pílula; o destino ativo fica preto.
 .navegacao {
   position: fixed;
-  inset: auto 0 0 0;
+  inset: auto $folga-navegacao calc(#{$folga-navegacao} + env(safe-area-inset-bottom));
   z-index: 2;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  height: calc(#{$altura-navegacao} + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-  background: var(--mat-sys-surface-container);
-  border-top: 1px solid var(--mat-sys-outline-variant);
+  gap: 0.25rem;
+  height: $altura-navegacao;
+  padding: 0.375rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 999px;
+  background: var(--mat-sys-surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
 }
 
 .item {
@@ -99,6 +215,7 @@ mat-divider {
   gap: 0.125rem;
   min-width: 48px;
   min-height: 48px;
+  border-radius: 999px;
   color: var(--mat-sys-on-surface-variant);
   font: var(--mat-sys-label-medium);
   text-decoration: none;
@@ -106,15 +223,28 @@ mat-divider {
   // `destacado`: "Ministério" nos cadastros que se abrem a partir dele (Shell.emCadastro).
   &.ativo,
   &.destacado {
-    color: var(--mat-sys-primary);
+    background: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
     font-weight: 600;
+  }
+}
+
+@media (min-width: 600px) {
+  .conteudo {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
   }
 }
 
 @media (min-width: 960px) {
   .conteudo {
     width: 100%;
-    max-width: 60rem;
-    padding: 1.5rem;
+    max-width: 68rem;
+    margin: 0 auto;
+    padding: 2.5rem 3rem 4rem;
+  }
+
+  .faixa-inativo {
+    margin: 1.5rem 3rem 0;
   }
 }

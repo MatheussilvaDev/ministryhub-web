@@ -3,7 +3,6 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
@@ -21,13 +20,13 @@ export const TELA_LARGA = '(min-width: 960px)';
 /**
  * Moldura das telas de um ministério. Mobile-first: no celular, barra de navegação inferior
  * fixa e um menu lateral que abre pelo botão do canto superior esquerdo; a partir de 960 px,
- * o menu lateral fica sempre aberto, no lugar da barra.
+ * o menu lateral fica sempre aberto, no lugar da barra e do topo (a troca de ministério vai
+ * para o menu).
  */
 @Component({
   selector: 'app-shell',
   imports: [
     MatButtonModule,
-    MatDividerModule,
     MatIconModule,
     MatListModule,
     MatSidenavModule,
@@ -70,6 +69,11 @@ export class Shell {
       (item) => caminho.endsWith(`/${item.rota}`) || caminho.includes(`/${item.rota}/`),
     );
   });
+
+  /** A letra do ministério no círculo do seletor, como um avatar. */
+  protected readonly inicial = computed(() =>
+    (this.ministerios.atual()?.nome ?? '').trim().charAt(0).toUpperCase(),
+  );
 
   /** No celular, o menu se fecha ao escolher um destino; na tela larga, fica aberto. */
   protected fecharMenuNoCelular(gaveta: MatSidenav): void {

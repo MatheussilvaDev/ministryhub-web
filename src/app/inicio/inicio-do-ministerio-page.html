@@ -13,7 +13,7 @@
   </app-estado-vazio>
 } @else {
   @if (avisos().length > 0) {
-    <section class="secao" aria-labelledby="titulo-avisos">
+    <section class="secao cartao" aria-labelledby="titulo-avisos">
       <h2 id="titulo-avisos">Avisos</h2>
       <mat-nav-list class="avisos">
         @for (item of avisos(); track $index) {
@@ -34,7 +34,7 @@
     </section>
   }
 
-  <section class="secao" aria-labelledby="titulo-hoje">
+  <section class="secao cartao" aria-labelledby="titulo-hoje">
     <h2 id="titulo-hoje">Hoje</h2>
     @if (deHoje().length === 0) {
       <p class="dica">Nenhuma escala hoje.</p>
@@ -43,7 +43,7 @@
     }
   </section>
 
-  <section class="secao" aria-labelledby="titulo-proximas">
+  <section class="secao cartao" aria-labelledby="titulo-proximas">
     <h2 id="titulo-proximas">Próximos dias</h2>
     @if (proximas().length === 0) {
       <p class="dica">Nenhuma escala nos próximos dias.</p>

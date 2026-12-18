@@ -1,18 +1,117 @@
 // Tema Material 3. As cores e fontes das telas vêm das variáveis --mat-sys-*.
+//
+// Visual: minimalista, fundo branco, preto como cor principal, cinza-claro nos cartões e cantos
+// bem arredondados (botões e itens de menu em pílula). Títulos em Manrope, o resto em Inter.
 @use '@angular/material' as mat;
 
 html {
   height: 100%;
+  // Sempre claro: o visual é de fundo branco, mesmo com o celular no tema escuro.
+  color-scheme: light;
   @include mat.theme(
     (
       color: (
-        primary: mat.$violet-palette,
+        primary: mat.$azure-palette,
         tertiary: mat.$orange-palette,
+        theme-type: light,
       ),
-      typography: Roboto,
+      typography: (
+        plain-family: (
+          Inter,
+          system-ui,
+          sans-serif,
+        ),
+        brand-family: (
+          Manrope,
+          Inter,
+          system-ui,
+          sans-serif,
+        ),
+        bold-weight: 700,
+        medium-weight: 600,
+        regular-weight: 400,
+      ),
       density: 0,
     )
   );
+
+  // A paleta neutra do visual: preto no lugar da cor primária e uma escala de cinzas.
+  @include mat.theme-overrides(
+    (
+      primary: #111111,
+      on-primary: #ffffff,
+      primary-container: #e9e9ec,
+      on-primary-container: #111111,
+      secondary: #3c3c43,
+      on-secondary: #ffffff,
+      secondary-container: #ededf0,
+      on-secondary-container: #111111,
+      background: #ffffff,
+      on-background: #111111,
+      surface: #ffffff,
+      surface-bright: #ffffff,
+      surface-container-lowest: #ffffff,
+      surface-container-low: #fafafb,
+      surface-container: #f5f5f7,
+      surface-container-high: #efeff2,
+      surface-container-highest: #e8e8ec,
+      surface-variant: #f0f0f3,
+      on-surface: #111111,
+      on-surface-variant: #5f6368,
+      outline: #8e8e93,
+      outline-variant: #e3e3e8,
+      inverse-surface: #111111,
+      inverse-on-surface: #ffffff,
+    )
+  );
+
+  // Cantos arredondados: ação principal em pílula, campos e cartões com raio grande.
+  @include mat.fab-overrides(
+    (
+      container-color: #111111,
+      foreground-color: #ffffff,
+      container-shape: 999px,
+      extended-container-shape: 999px,
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: 16px,
+      filled-container-shape: 16px,
+    )
+  );
+  @include mat.chips-overrides(
+    (
+      container-shape-radius: 999px,
+    )
+  );
+  @include mat.button-toggle-overrides(
+    (
+      shape: 999px,
+    )
+  );
+  @include mat.card-overrides(
+    (
+      outlined-container-shape: 28px,
+      outlined-outline-color: #e8e8ec,
+      elevated-container-shape: 28px,
+      filled-container-shape: 28px,
+    )
+  );
+  @include mat.list-overrides(
+    (
+      active-indicator-shape: 999px,
+    )
+  );
+
+  // Fonte dos títulos das telas (h1): Manrope bem pesada, maior a partir do tablet.
+  --mh-titulo-pagina: 800 2rem / 1.15 Manrope, Inter, system-ui, sans-serif;
+  --mh-raio-cartao: 28px;
+  --mh-raio-item: 20px;
+
+  @media (min-width: 600px) {
+    --mh-titulo-pagina: 800 2.5rem / 1.1 Manrope, Inter, system-ui, sans-serif;
+  }
 }
 
 *,
@@ -22,13 +121,12 @@ html {
 }
 
 body {
-  // Segue o tema claro ou escuro do celular.
-  color-scheme: light dark;
   background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-large);
   margin: 0;
   height: 100%;
+  -webkit-font-smoothing: antialiased;
 }
 
 // O Safari do iPhone aproxima a tela ao tocar num campo com letra menor que 16 px. Todo campo
@@ -44,12 +142,49 @@ select {
   color: var(--mat-sys-error);
 }
 
+// Listas das telas em cartões: cada item é um cartão cinza-claro de cantos arredondados, com
+// um respiro entre eles. Dentro de uma seção que já é cartão (`.cartao`), os itens ficam brancos.
+// `:where` deixa a regra fraca, para as telas ainda mudarem a cor de um item (avisos).
+:where(app-shell main) .mat-mdc-list-base {
+  --mat-list-list-item-container-color: var(--mat-sys-surface-container);
+  --mat-list-list-item-container-shape: var(--mh-raio-item);
+  --mat-list-list-item-label-text-weight: 600;
+}
+
+// Mais forte que o `display: block` da lista do Material, para o respiro entre os cartões valer.
+app-shell main .mat-mdc-list-base {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0;
+}
+
+:where(app-shell main) .mat-mdc-list-base .mat-mdc-list-item {
+  border-radius: var(--mh-raio-item);
+}
+
+// Seção em cartão: fundo cinza-claro, cantos grandes; os itens de lista dentro ficam brancos.
+.cartao {
+  --mat-list-list-item-container-color: var(--mat-sys-surface);
+  padding: 1.25rem;
+  border-radius: var(--mh-raio-cartao);
+  background: var(--mat-sys-surface-container);
+
+  @media (min-width: 600px) {
+    padding: 1.5rem;
+  }
+
+  .mat-mdc-list-base {
+    --mat-list-list-item-container-color: var(--mat-sys-surface);
+  }
+}
+
 // Ação principal da tela, no canto inferior direito, ao alcance do polegar. No celular, fica
 // acima da barra de navegação.
 .botao-flutuante {
   position: fixed !important;
   right: 1rem;
-  bottom: calc(4rem + 1rem + env(safe-area-inset-bottom));
+  bottom: calc(5rem + 1rem + env(safe-area-inset-bottom));
   z-index: 1;
 }
 
@@ -63,6 +198,6 @@ select {
 // No celular, o aviso (snackbar) aparece acima da barra de navegação inferior.
 @media (max-width: 959.98px) {
   .mat-mdc-snack-bar-container {
-    margin-bottom: 4.5rem !important;
+    margin-bottom: 5.5rem !important;
   }
 }
