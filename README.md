@@ -45,6 +45,17 @@ Tudo em containers (banco, backend construído do repositório dele e frontend):
 docker compose up --build    # http://localhost:8000
 ```
 
+#### Dados de exemplo
+
+Para testar com os dados do protótipo já cadastrados (ministério "Maranathá (exemplo)", ministeriados, repertório e escalas a partir do próximo domingo), suba com o perfil `exemplo` do backend:
+
+```bash
+SPRING_PROFILES_ACTIVE=exemplo docker compose up --build
+docker compose logs backend | grep -A3 "Dados de exemplo"   # mostra o código do ministério
+```
+
+Abra http://localhost:8000 e informe o código em "Abrir pelo código". A carga só acontece uma vez (se o ministério de exemplo já existe, nada é criado) e não mexe nos ministérios que já estão no banco. Para recomeçar do zero, `docker compose down -v` apaga o banco inteiro.
+
 ### Como o ministério é escolhido sem login
 
 A tela inicial cria um ministério ou abre um pelo **código** (o id). O navegador guarda os ministérios já abertos (só id e nome, no `localStorage`), e o seletor no topo troca entre eles. As telas de um ministério ficam em `/m/:id/...`, então um link abre o ministério certo. Um interceptor envia o cabeçalho `X-Ministerio-Id` em toda chamada por ministério.
