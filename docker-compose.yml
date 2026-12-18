@@ -24,6 +24,8 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/ministryhub
       DB_USER: ministryhub
       DB_PASSWORD: ministryhub
+      # "exemplo" carrega os dados do protótipo (veja o README, Dados de exemplo).
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
     depends_on:
       postgres:
         condition: service_healthy
