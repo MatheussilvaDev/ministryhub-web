@@ -8,7 +8,30 @@
     [disableClose]="telaLarga()"
     aria-label="Menu"
   >
-    <p class="menu-nome">{{ ministerios.atual()?.nome }}</p>
+    <div class="marca">
+      <span class="logo" aria-hidden="true"><mat-icon>music_note</mat-icon></span>
+      <span class="marca-nome">MinistryHub</span>
+    </div>
+
+    @if (telaLarga()) {
+      <!-- Na tela larga não há barra no topo: a troca de ministério fica aqui, no menu. -->
+      <button
+        type="button"
+        class="seletor seletor-menu"
+        aria-label="Trocar de ministério"
+        (click)="trocarDeMinisterio()"
+      >
+        <span class="inicial" aria-hidden="true">{{ inicial() }}</span>
+        <span class="textos">
+          <span class="rotulo">Ministério</span>
+          <span class="nome">{{ ministerios.atual()?.nome }}</span>
+        </span>
+        <mat-icon aria-hidden="true">expand_more</mat-icon>
+      </button>
+    } @else {
+      <p class="menu-nome">{{ ministerios.atual()?.nome }}</p>
+    }
+
     <mat-nav-list aria-label="Menu principal">
       @for (item of principais; track item.rota) {
         <a
@@ -22,7 +45,7 @@
           <span matListItemTitle>{{ item.rotulo }}</span>
         </a>
       }
-      <mat-divider />
+      <h2 class="grupo">Cadastros</h2>
       @for (item of cadastros; track item.rota) {
         <a
           mat-list-item
@@ -36,33 +59,34 @@
         </a>
       }
     </mat-nav-list>
-    <mat-divider />
-    <mat-action-list>
-      <button mat-list-item type="button" (click)="trocarDeMinisterio(gaveta)">
-        <mat-icon matListItemIcon aria-hidden="true">swap_horiz</mat-icon>
-        <span matListItemTitle>Trocar ministério</span>
-      </button>
-    </mat-action-list>
+    @if (!telaLarga()) {
+      <mat-action-list>
+        <button mat-list-item type="button" (click)="trocarDeMinisterio(gaveta)">
+          <mat-icon matListItemIcon aria-hidden="true">swap_horiz</mat-icon>
+          <span matListItemTitle>Trocar ministério</span>
+        </button>
+      </mat-action-list>
+    }
   </mat-sidenav>
 
   <mat-sidenav-content class="pagina">
-    <mat-toolbar class="topo">
-      @if (!telaLarga()) {
+    @if (!telaLarga()) {
+      <mat-toolbar class="topo">
         <button mat-icon-button type="button" aria-label="Abrir o menu" (click)="gaveta.open()">
           <mat-icon>menu</mat-icon>
         </button>
-      }
-      <button
-        mat-button
-        type="button"
-        class="seletor"
-        aria-label="Trocar de ministério"
-        (click)="trocarDeMinisterio()"
-      >
-        <span class="nome">{{ ministerios.atual()?.nome }}</span>
-        <mat-icon iconPositionEnd>expand_more</mat-icon>
-      </button>
-    </mat-toolbar>
+        <button
+          type="button"
+          class="seletor"
+          aria-label="Trocar de ministério"
+          (click)="trocarDeMinisterio()"
+        >
+          <span class="inicial" aria-hidden="true">{{ inicial() }}</span>
+          <span class="nome">{{ ministerios.atual()?.nome }}</span>
+          <mat-icon aria-hidden="true">expand_more</mat-icon>
+        </button>
+      </mat-toolbar>
+    }
 
     @if (ministerios.somenteLeitura()) {
       <div class="faixa-inativo" role="status">

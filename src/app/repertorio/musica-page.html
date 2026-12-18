@@ -124,7 +124,7 @@
   </form>
 
   @if (nova() || atual()) {
-    <section class="secao" aria-labelledby="titulo-tons">
+    <section class="secao cartao" aria-labelledby="titulo-tons">
       <h2 id="titulo-tons">Tons dos vocalistas</h2>
       @if (tons().length === 0) {
         <p class="dica">Nenhum vocalista tem tom nesta música. Sem ele, vale o tom original.</p>
@@ -158,7 +158,7 @@
   }
 
   @if (atual(); as musica) {
-    <section class="secao" aria-labelledby="titulo-historico">
+    <section class="secao cartao" aria-labelledby="titulo-historico">
       <h2 id="titulo-historico">Histórico</h2>
       @if (historico.isLoading() && execucoes().length === 0) {
         <app-esqueleto [quantidade]="2" />

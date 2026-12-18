@@ -65,6 +65,9 @@ import type { MusicaDaEscala } from '../api/tipos';
   `,
   styles: `
     ol {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
       margin: 0;
       padding: 0;
       list-style: none;
@@ -74,7 +77,8 @@ import type { MusicaDaEscala } from '../api/tipos';
       align-items: center;
       gap: 0.25rem;
       min-height: 56px;
-      border-bottom: 1px solid var(--mat-sys-outline-variant);
+      padding-right: 0.5rem;
+      border-radius: var(--mh-raio-item);
       background: var(--mat-sys-surface);
     }
     .alca {
@@ -106,6 +110,7 @@ import type { MusicaDaEscala } from '../api/tipos';
     }
     .titulo {
       font: var(--mat-sys-body-large);
+      font-weight: 600;
     }
     .detalhe {
       overflow: hidden;
