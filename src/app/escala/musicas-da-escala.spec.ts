@@ -49,7 +49,7 @@ describe('MusicasDaEscala', () => {
     expect(emitir).not.toHaveBeenCalled();
   });
 
-  it('so leitura mostra a ordem no lugar da alca e nao abre a musica', async () => {
+  it('so leitura mostra a ordem sem a alca e nao abre a musica', async () => {
     const fixture = await mostrar(false);
     const tela = fixture.nativeElement as HTMLElement;
 

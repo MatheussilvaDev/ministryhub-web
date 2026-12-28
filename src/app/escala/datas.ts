@@ -44,3 +44,30 @@ export function inicioEFim(
 export function hojeNoMinisterio(agora = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: FUSO_DO_MINISTERIO }).format(agora);
 }
+
+/** A hora de um ISO no offset do ministério, como se fala: `19h`, `19h30`. */
+export function horaFalada(iso: string): string {
+  const [hora, minutos] = partesDe(iso).hora.split(':');
+  return minutos === '00' ? `${Number(hora)}h` : `${Number(hora)}h${minutos}`;
+}
+
+/** `19h às 21h`. */
+export function intervaloFalado(inicio: string, fim: string): string {
+  return `${horaFalada(inicio)} às ${horaFalada(fim)}`;
+}
+
+/** Quantos dias de `hoje` até `data` (`aaaa-mm-dd`); negativo se já passou. */
+export function diasEntre(hoje: string, data: string): number {
+  const emDias = (dia: string) =>
+    Date.UTC(+dia.slice(0, 4), +dia.slice(5, 7) - 1, +dia.slice(8, 10));
+  return Math.round((emDias(data) - emDias(hoje)) / 86_400_000);
+}
+
+/** `Hoje`, `Amanhã` ou `Daqui a 5 dias`. */
+export function daquiA(hoje: string, data: string): string {
+  const dias = diasEntre(hoje, data);
+  if (dias <= 0) {
+    return 'Hoje';
+  }
+  return dias === 1 ? 'Amanhã' : `Daqui a ${dias} dias`;
+}

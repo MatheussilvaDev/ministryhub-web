@@ -1,0 +1,172 @@
+// Repertório: busca em pílula, temas em pílulas que rolam de lado e músicas em cartões.
+.filtros {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.busca-pilula {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0 1.375rem;
+  border-radius: 999px;
+  background: var(--mat-sys-surface-container);
+  color: var(--mat-sys-on-surface-variant);
+
+  &:focus-within {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 2px;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--mat-sys-on-surface);
+    font: inherit;
+    font-size: 1rem;
+
+    &::placeholder {
+      color: var(--mat-sys-on-surface-variant);
+    }
+  }
+}
+
+// As pílulas rolam de lado dentro da própria faixa; a página não ganha rolagem horizontal.
+.pilulas {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 -1rem;
+  padding: 0 1rem 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pilula {
+  flex: none;
+  min-height: 44px;
+  padding: 0 1.125rem;
+  border: 1px solid #d9d9de;
+  border-radius: 999px;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font:
+    600 0.875rem / 1 Inter,
+    sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    border-color: var(--mat-sys-primary);
+    background: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 2px;
+  }
+}
+
+.separador {
+  flex: none;
+  width: 1px;
+  height: 1.5rem;
+  background: var(--mat-sys-outline-variant);
+}
+
+.musicas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: flex;
+    flex-direction: column;
+    gap: 1.125rem;
+    height: 100%;
+    min-height: 9.5rem;
+    padding: 1.375rem;
+    border-radius: var(--mh-raio-cartao);
+    background: var(--mat-sys-surface-container);
+    color: var(--mat-sys-on-surface);
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--mat-sys-primary);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.topo-do-cartao {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.textos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.titulo {
+  font:
+    700 1.0625rem / 1.3 Inter,
+    sans-serif;
+}
+
+.artista {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-medium);
+}
+
+.tom {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0 0.5rem;
+  border-radius: 0.875rem;
+  background: var(--mat-sys-surface);
+  font:
+    700 0.9375rem / 1 Inter,
+    sans-serif;
+}
+
+.temas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: auto;
+}
+
+.tema {
+  display: inline-flex;
+  align-items: center;
+  height: 1.625rem;
+  padding: 0 0.625rem;
+  border-radius: 999px;
+  background: var(--mat-sys-surface);
+  color: #3c3c43;
+  font:
+    600 0.75rem / 1 Inter,
+    sans-serif;
+
+  &.desativada {
+    background: var(--mat-sys-surface-container-highest);
+  }
+}

@@ -82,11 +82,15 @@ $largura-menu: 17.5rem;
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-title-small);
   cursor: pointer;
+}
 
-  &:focus-visible {
-    outline: 2px solid var(--mat-sys-primary);
-    outline-offset: 2px;
-  }
+// No topo do celular, só o círculo com a inicial, como uma foto de perfil.
+.seletor-topo {
+  justify-content: center;
+  width: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .seletor-menu {
@@ -164,6 +168,7 @@ $largura-menu: 17.5rem;
   position: sticky;
   top: 0;
   z-index: 2;
+  justify-content: space-between;
   gap: 0.25rem;
   padding: 0 0.5rem;
   background: var(--mat-sys-surface);

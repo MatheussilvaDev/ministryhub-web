@@ -75,15 +75,16 @@
         <button mat-icon-button type="button" aria-label="Abrir o menu" (click)="gaveta.open()">
           <mat-icon>menu</mat-icon>
         </button>
+        <span class="marca-nome">MinistryHub</span>
+        <!-- O ministério atual vira um círculo com a inicial; o nome fica para o leitor de tela. -->
         <button
           type="button"
-          class="seletor"
+          class="seletor seletor-topo"
           aria-label="Trocar de ministério"
           (click)="trocarDeMinisterio()"
         >
           <span class="inicial" aria-hidden="true">{{ inicial() }}</span>
-          <span class="nome">{{ ministerios.atual()?.nome }}</span>
-          <mat-icon aria-hidden="true">expand_more</mat-icon>
+          <span class="so-leitor">{{ ministerios.atual()?.nome }}</span>
         </button>
       </mat-toolbar>
     }

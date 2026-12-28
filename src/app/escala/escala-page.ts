@@ -7,14 +7,16 @@ import { MatListModule } from '@angular/material/list';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
-import type { Escala, Integrante, MusicaDaEscala } from '../api/tipos';
+import type { Escala, Integrante, MusicaDaEscala, StatusConfirmacao } from '../api/tipos';
 import { MinisterioAtual } from '../core/ministerio-atual';
 import { MinisteriadoApi, ROTULO_DO_TIPO_MINISTERIADO } from '../ministeriado/ministeriado-api';
 import { Avisos } from '../shared/avisos';
 import { Confirmacao } from '../shared/confirmacao';
 import { Esqueleto } from '../shared/esqueleto';
 import { EstadoVazio } from '../shared/estado-vazio';
+import { iniciais } from '../shared/iniciais';
 import { AvisosDaEscala } from './avisos-da-escala';
+import { intervaloFalado } from './datas';
 import { EscalaApi, ROTULO_DA_CONFIRMACAO } from './escala-api';
 import { EtiquetaDaEscala } from './etiqueta-da-escala';
 import {
@@ -31,8 +33,9 @@ import {
 import { MusicasDaEscala } from './musicas-da-escala';
 
 /**
- * A escala: avisos no topo, integrantes (com funções e confirmação), músicas na ordem e o
- * ciclo de vida (publicar, cancelar, excluir). Cada mudança vale na hora e o backend devolve a
+ * A escala: dados e ações (editar, publicar) no topo, avisos, integrantes (com funções e
+ * confirmação) e músicas na ordem, em cartões lado a lado na tela larga, e no fim cancelar ou
+ * excluir. Cada mudança vale na hora e o backend devolve a
  * escala inteira, com os avisos recalculados, que substitui a da tela.
  */
 @Component({
@@ -66,6 +69,12 @@ export class EscalaPage {
   readonly id = input.required<string>();
   protected readonly escala = this.api.detalhe(computed(() => Number(this.id())));
   protected readonly rotuloDaConfirmacao = ROTULO_DA_CONFIRMACAO;
+  protected readonly corDaConfirmacao: Readonly<Record<StatusConfirmacao, string>> = {
+    PENDENTE: 'etiqueta',
+    CONFIRMADO: 'etiqueta verde',
+    RECUSADO: 'etiqueta laranja',
+  };
+  protected readonly iniciais = iniciais;
   protected readonly ocupada = signal(false);
 
   /** Integrantes e músicas mudam só em escala viva: nem cancelada, nem realizada. */
@@ -85,6 +94,21 @@ export class EscalaPage {
       escala !== undefined && escala.status !== 'CANCELADA' && !this.ministerios.somenteLeitura()
     );
   });
+
+  /** `19h às 21h`. */
+  protected horario(escala: Escala): string {
+    return intervaloFalado(escala.inicio, escala.fim);
+  }
+
+  /** "5 de 7 confirmaram", contando só quem está ativo. */
+  protected resumoDosIntegrantes(escala: Escala): string {
+    const ativos = escala.integrantes.filter((integrante) => integrante.ativo);
+    if (ativos.length === 0) {
+      return 'Ninguém escalado';
+    }
+    const confirmados = ativos.filter((i) => i.confirmacao === 'CONFIRMADO').length;
+    return `${confirmados} de ${ativos.length} ${confirmados === 1 ? 'confirmou' : 'confirmaram'}`;
+  }
 
   protected funcoesDe(integrante: Integrante): string {
     return integrante.funcoes

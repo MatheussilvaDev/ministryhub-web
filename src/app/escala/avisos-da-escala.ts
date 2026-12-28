@@ -14,7 +14,7 @@ export const ICONE_DO_AVISO: Readonly<Record<TipoAviso, string>> = {
 };
 
 /**
- * Os avisos da escala, um por linha, no topo da página. Não impedem nada: o coordenador decide.
+ * Os avisos da escala, um por faixa laranja (`.faixa-aviso`), no topo da página. Não impedem nada: o coordenador decide.
  * Só o conflito no mesmo ministério aponta para a outra escala; o de outro ministério mostra
  * apenas a mensagem, sem nada além do que a API manda.
  */
@@ -26,7 +26,7 @@ export const ICONE_DO_AVISO: Readonly<Record<TipoAviso, string>> = {
     @if (avisos().length > 0) {
       <ul aria-label="Avisos da escala">
         @for (aviso of avisos(); track $index) {
-          <li [class]="aviso.tipo.toLowerCase()">
+          <li class="faixa-aviso" [class]="aviso.tipo.toLowerCase()">
             <mat-icon aria-hidden="true">{{ icone[aviso.tipo] }}</mat-icon>
             <span>
               {{ aviso.mensagem }}
@@ -47,21 +47,6 @@ export const ICONE_DO_AVISO: Readonly<Record<TipoAviso, string>> = {
       margin: 0;
       padding: 0;
       list-style: none;
-    }
-    li {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-      padding: 0.75rem;
-      border-radius: 0.75rem;
-      background: var(--mat-sys-tertiary-container);
-      color: var(--mat-sys-on-tertiary-container);
-      font: var(--mat-sys-body-medium);
-    }
-    li.conflito_horario,
-    li.conflito_horario_outro_ministerio {
-      background: var(--mat-sys-error-container);
-      color: var(--mat-sys-on-error-container);
     }
     mat-icon {
       flex: none;

@@ -38,7 +38,8 @@ test('cadastra uma musica com tom e temas, edita e desativa', async ({ page, req
 
   await expect(page).toHaveURL(`/m/${id}/repertorio`);
   const musica = page.getByRole('link', { name: /Noite de Paz/ });
-  await expect(musica).toContainText('Franz Gruber · Tom F#m');
+  await expect(musica).toContainText('Franz Gruber');
+  await expect(musica).toContainText('Tom F#m');
 
   await musica.click();
   await expect(page.getByRole('option', { name: 'Conversão' })).toHaveAttribute(
@@ -61,9 +62,7 @@ test('cadastra uma musica com tom e temas, edita e desativa', async ({ page, req
   await page.getByRole('link', { name: 'Voltar para a lista' }).click();
   await expect(page.getByRole('link', { name: /Noite de Paz/ })).toBeHidden();
 
-  await page.getByRole('button', { name: 'Filtros' }).click();
-  await page.getByRole('radio', { name: 'Desativadas' }).click();
-  await page.getByRole('button', { name: 'Aplicar' }).click();
+  await page.getByRole('button', { name: 'Desativadas' }).click();
   await expect(page.getByRole('link', { name: /Noite de Paz/ })).toContainText('Desativada');
 });
 
@@ -80,16 +79,16 @@ test('busca, filtra por tema e mostra o 409 de musica repetida', async ({ page, 
   await page.goto(`/m/${id}/repertorio`);
   await expect(page.getByText('2 músicas')).toBeVisible();
   await page.getByLabel('Buscar por título ou artista').fill('pao');
-  await expect(page.locator('main mat-nav-list a')).toHaveCount(1);
+  await expect(page.locator('main .musicas a')).toHaveCount(1);
   await expect(page.getByRole('link', { name: /Pão da Vida/ })).toBeVisible();
   await page.getByLabel('Buscar por título ou artista').fill('');
 
-  await page.getByRole('button', { name: 'Filtros' }).click();
-  await page.getByRole('combobox', { name: 'Tema' }).click();
-  await page.getByRole('option', { name: 'Conversão' }).click();
-  await page.getByRole('button', { name: 'Aplicar' }).click();
+  await page.getByRole('button', { name: 'Conversão', exact: true }).click();
   await expect(page.getByText('1 música', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Tirar o filtro Conversão' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Conversão', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await semRolagemHorizontal(page);
 
   await page.getByRole('button', { name: 'Nova música' }).click();

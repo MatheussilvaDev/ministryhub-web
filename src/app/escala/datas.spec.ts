@@ -1,4 +1,14 @@
-import { diaSeguinte, hojeNoMinisterio, inicioEFim, partesDe, paraIso, somarDias } from './datas';
+import {
+  daquiA,
+  diaSeguinte,
+  diasEntre,
+  hojeNoMinisterio,
+  inicioEFim,
+  intervaloFalado,
+  partesDe,
+  paraIso,
+  somarDias,
+} from './datas';
 
 describe('datas da escala', () => {
   it('monta o ISO no offset do ministerio e separa de volta', () => {
@@ -22,5 +32,21 @@ describe('datas da escala', () => {
   it('soma dias atravessando o mes e o ano', () => {
     expect(somarDias('2026-12-28', 7)).toBe('2027-01-04');
     expect(somarDias('2026-03-01', -1)).toBe('2026-02-28');
+  });
+
+  it('fala as horas como no dia a dia', () => {
+    expect(intervaloFalado('2026-12-13T19:00:00-03:00', '2026-12-13T21:30:00-03:00')).toBe(
+      '19h às 21h30',
+    );
+    expect(intervaloFalado('2026-12-13T08:00:00-03:00', '2026-12-13T09:00:00-03:00')).toBe(
+      '8h às 9h',
+    );
+  });
+
+  it('conta os dias ate a escala, inclusive na virada do ano', () => {
+    expect(diasEntre('2026-12-28', '2027-01-03')).toBe(6);
+    expect(daquiA('2026-12-28', '2026-12-28')).toBe('Hoje');
+    expect(daquiA('2026-12-28', '2026-12-29')).toBe('Amanhã');
+    expect(daquiA('2026-12-28', '2027-01-03')).toBe('Daqui a 6 dias');
   });
 });

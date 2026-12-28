@@ -1,8 +1,6 @@
 import { type Signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
 
 import type { Tema, PaginaDeMusicas } from '../api/tipos';
 import { MinisterioAtual } from '../core/ministerio-atual';
@@ -26,7 +24,6 @@ describe('MusicasPage', () => {
     }),
   };
   const temas = umRecurso<Tema[]>([{ id: 4, nome: 'Conversão', ordem: 9, ativo: true }]);
-  const folha = { open: vi.fn() };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -37,7 +34,6 @@ describe('MusicasPage', () => {
         provideRouter([]),
         { provide: MusicaApi, useValue: api },
         { provide: TemaApi, useValue: { lista: () => temas } },
-        { provide: MatBottomSheet, useValue: folha },
       ],
     });
     TestBed.inject(MinisterioAtual).selecionar(umMinisterio());
@@ -52,19 +48,23 @@ describe('MusicasPage', () => {
   const botao = (tela: HTMLElement, texto: string) =>
     [...tela.querySelectorAll('button')].find((b) => b.textContent?.includes(texto));
 
-  it('mostra artista e tom de cada musica e marca as desativadas', async () => {
+  it('mostra cada musica num cartao com artista, tom e temas e marca as desativadas', async () => {
     recurso.value.set(
       umaPagina([
-        umaMusica(),
+        umaMusica({ temas: [{ id: 4, nome: 'Conversão' }] }),
         umaMusica({ id: 4, titulo: 'Santo', artista: null, tomOriginal: null, ativa: false }),
       ]),
     );
     const { tela } = await abrirTela();
 
     expect(consulta()).toEqual({ filtros: { busca: undefined }, pagina: 0 });
-    expect(tela.textContent).toContain('Franz Gruber · Tom G');
-    expect(tela.textContent).toContain('Desativada');
-    expect(tela.textContent).toContain('2 músicas');
+    const cartoes = [...tela.querySelectorAll('.musicas a')];
+    expect(cartoes).toHaveLength(2);
+    expect(cartoes[0].querySelector('.artista')?.textContent).toBe('Franz Gruber');
+    expect(cartoes[0].querySelector('.tom')?.textContent).toBe('Tom G');
+    expect(cartoes[0].querySelector('.tema')?.textContent).toBe('Conversão');
+    expect(cartoes[1].textContent).toContain('Desativada');
+    expect(tela.querySelector('.sobretitulo')?.textContent).toContain('2 músicas');
   });
 
   it('soma a proxima pagina ao carregar mais', async () => {
@@ -78,24 +78,34 @@ describe('MusicasPage', () => {
     );
     await fixture.whenStable();
 
-    const titulos = [...tela.querySelectorAll('[matListItemTitle]')].map((e) => e.textContent);
+    const titulos = [...tela.querySelectorAll('.musicas .titulo')].map((e) => e.textContent);
     expect(titulos).toEqual(['A', 'B']);
   });
 
-  it('aplica o tema e as desativadas da folha e mostra as etiquetas', async () => {
+  it('filtra por tema e pelas desativadas tocando nas pilulas', async () => {
     recurso.value.set(umaPagina([]));
-    folha.open.mockReturnValue({ afterDismissed: () => of({ temaId: 4, ativa: false }) });
     const { tela, fixture } = await abrirTela();
+    const pilula = (texto: string) =>
+      [...tela.querySelectorAll<HTMLButtonElement>('.pilula')].find(
+        (b) => b.textContent?.trim() === texto,
+      )!;
 
-    botao(tela, 'Filtros')!.click();
+    expect(pilula('Todos os temas').getAttribute('aria-pressed')).toBe('true');
+    pilula('Conversão').click();
+    pilula('Desativadas').click();
     await fixture.whenStable();
 
     expect(consulta()).toEqual({
       filtros: { temaId: 4, ativa: false, busca: undefined },
       pagina: 0,
     });
-    expect(tela.querySelector('[aria-label="Tirar o filtro Conversão"]')).not.toBeNull();
-    expect(tela.querySelector('[aria-label="Tirar o filtro Desativadas"]')).not.toBeNull();
+    expect(pilula('Conversão').getAttribute('aria-pressed')).toBe('true');
+    expect(pilula('Todos os temas').getAttribute('aria-pressed')).toBe('false');
+
+    pilula('Todos os temas').click();
+    pilula('Desativadas').click();
+    await fixture.whenStable();
+    expect(consulta().filtros).toEqual({ temaId: undefined, ativa: undefined, busca: undefined });
   });
 
   it('ministerio inativo desabilita o botao de nova musica', async () => {
