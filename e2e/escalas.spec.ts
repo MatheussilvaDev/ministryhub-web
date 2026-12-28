@@ -87,7 +87,7 @@ test('cria, escala, confirma, poe musicas e publica', async ({ page, request }) 
   await page.getByRole('radio', { name: 'Recusado' }).click();
   await page.getByLabel('Motivo (opcional)').fill('Viagem');
   await page.getByRole('button', { name: 'Registrar recusa' }).click();
-  await expect(integrante(page, 'Bruno Violão')).toContainText('Motivo: Viagem');
+  await expect(integrante(page, 'Bruno Violão')).toContainText('“Viagem”');
   await expect(page.getByText(/Bruno Violão recusou/)).toBeVisible();
 
   // Músicas: busca no repertório, vocalista e tom.
@@ -205,15 +205,15 @@ test('edita os dados e filtra por ministeriado', async ({ page, request }) => {
   await page.getByLabel('Fim', { exact: true }).fill('21:30');
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(page).toHaveURL(`/m/${id}/escalas/${comAna}`);
-  await expect(page.getByText(/às 21:30/)).toBeVisible();
+  await expect(page.getByText(/às 21h30/)).toBeVisible();
 
   await page.goto(`/m/${id}/escalas`);
-  await expect(page.locator('main mat-nav-list a')).toHaveCount(2);
+  await expect(page.locator('main .escalas a')).toHaveCount(2);
   await page.getByRole('button', { name: 'Filtros' }).click();
   await page.getByRole('combobox', { name: 'Ministeriado' }).click();
   await page.getByRole('option', { name: 'Ana Voz' }).click();
   await page.getByRole('button', { name: 'Aplicar' }).click();
-  await expect(page.locator('main mat-nav-list a')).toHaveCount(1);
+  await expect(page.locator('main .escalas a')).toHaveCount(1);
   await expect(page.getByRole('link', { name: /Com Ana/ })).toBeVisible();
   await semRolagemHorizontal(page);
 });

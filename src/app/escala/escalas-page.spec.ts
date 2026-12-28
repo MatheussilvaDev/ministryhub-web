@@ -56,14 +56,17 @@ describe('EscalasPage', () => {
     return { fixture, tela: fixture.nativeElement as HTMLElement };
   }
 
-  it('comeca sem filtros (de hoje em diante) e mostra data, horario, local e status', async () => {
+  it('comeca sem filtros (de hoje em diante) e mostra dia, horario, local e status', async () => {
     recurso.value.set(umaPagina([umaEscala({ status: 'PUBLICADA' })]));
     const { tela } = await abrirTela();
 
     expect(consulta()).toEqual({ filtros: {}, pagina: 0 });
-    expect(tela.textContent).toContain('13/12 às 19:00–21:00');
-    expect(tela.textContent).toContain('Igreja Matriz');
-    expect(tela.textContent).toContain('Publicada');
+    const linha = tela.querySelector('app-linha-de-escala')!;
+    expect(linha.querySelector('.numero')?.textContent).toBe('13');
+    expect(linha.querySelector('.mes')?.textContent).toBe('dez');
+    expect(linha.textContent).toContain('dom · 19h · Igreja Matriz');
+    expect(linha.textContent).toContain('Publicada');
+    expect(linha.querySelector('a')?.getAttribute('href')).toContain('/escalas/20');
   });
 
   it('aplica os filtros da folha como etiquetas e volta para a primeira pagina', async () => {

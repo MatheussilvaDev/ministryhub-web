@@ -1,10 +1,22 @@
-<div class="titulo">
+<header class="cabecalho-tela">
   <h1>Escalas</h1>
-  <button mat-stroked-button type="button" (click)="abrirFiltros()">
-    <mat-icon>tune</mat-icon>
-    Filtros
-  </button>
-</div>
+  <div class="acoes-tela">
+    <button mat-stroked-button type="button" (click)="abrirFiltros()">
+      <mat-icon>tune</mat-icon>
+      Filtros
+    </button>
+    <button
+      mat-flat-button
+      type="button"
+      class="so-computador"
+      [disabled]="ministerios.somenteLeitura()"
+      (click)="nova()"
+    >
+      <mat-icon>add</mat-icon>
+      Nova escala
+    </button>
+  </div>
+</header>
 
 @if (etiquetas().length > 0) {
   <mat-chip-set aria-label="Filtros ativos">
@@ -36,20 +48,11 @@
     "
   />
 } @else {
-  <mat-nav-list class="lista">
+  <ul class="escalas" aria-label="Escalas">
     @for (escala of escalas(); track escala.id) {
-      <a mat-list-item [routerLink]="[escala.id]" [class.cancelada]="escala.status === 'CANCELADA'">
-        <span matListItemTitle>{{ escala.titulo }}</span>
-        <span matListItemLine>{{ quando(escala) }}</span>
-        @if (escala.local) {
-          <span matListItemLine>{{ escala.local }}</span>
-        }
-        <span matListItemMeta class="meta"
-          ><app-etiqueta-da-escala [status]="escala.status"
-        /></span>
-      </a>
+      <li><app-linha-de-escala [escala]="escala" /></li>
     }
-  </mat-nav-list>
+  </ul>
   @if (temMais()) {
     <button
       mat-stroked-button
@@ -67,7 +70,7 @@
   mat-fab
   extended
   type="button"
-  class="botao-flutuante"
+  class="botao-flutuante so-celular"
   [disabled]="ministerios.somenteLeitura()"
   (click)="nova()"
 >

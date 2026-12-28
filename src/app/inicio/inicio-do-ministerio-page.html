@@ -1,8 +1,28 @@
-<header class="saudacao">
-  <h1>Olá!</h1>
-  <p>
-    {{ ministerios.atual()?.nome }} · {{ hoje + 'T12:00:00-03:00' | date: "EEEE, d 'de' MMMM" }}
-  </p>
+<header class="cabecalho-tela">
+  <div>
+    <p class="sobretitulo">{{ hoje + 'T12:00:00-03:00' | date: "EEEE, d 'de' MMMM" }}</p>
+    <h1>Início</h1>
+  </div>
+  <div class="acoes-tela so-computador">
+    <button
+      mat-flat-button
+      type="button"
+      [disabled]="ministerios.somenteLeitura()"
+      (click)="novaEscala()"
+    >
+      <mat-icon>add</mat-icon>
+      Nova escala
+    </button>
+    <button
+      mat-stroked-button
+      type="button"
+      [disabled]="ministerios.somenteLeitura()"
+      (click)="novaMusica()"
+    >
+      <mat-icon>add</mat-icon>
+      Nova música
+    </button>
+  </div>
 </header>
 
 @if (carregando()) {
@@ -12,44 +32,147 @@
     <button mat-stroked-button type="button" (click)="carregar()">Tentar de novo</button>
   </app-estado-vazio>
 } @else {
-  @if (avisos().length > 0) {
-    <section class="secao cartao" aria-labelledby="titulo-avisos">
-      <h2 id="titulo-avisos">Avisos</h2>
-      <mat-nav-list class="avisos">
-        @for (item of avisos(); track $index) {
-          <a
-            mat-list-item
-            [routerLink]="['../escalas', item.escala.id]"
-            [class]="item.aviso.tipo.toLowerCase()"
-          >
-            <mat-icon matListItemIcon aria-hidden="true">{{ icone[item.aviso.tipo] }}</mat-icon>
-            <span matListItemTitle class="mensagem">{{ item.aviso.mensagem }}</span>
-            <span matListItemLine
-              >{{ item.escala.titulo }} ·
-              {{ item.escala.inicio | date: "EEE, dd/MM 'às' HH:mm" }}</span
-            >
-          </a>
+  @if (destaque(); as d) {
+    <section class="destaque" aria-labelledby="titulo-proxima">
+      <div class="destaque-dados">
+        <div class="etiquetas">
+          <span class="etiqueta escura">Próxima escala</span>
+          <span class="etiqueta clara">{{ d.quando }}</span>
+        </div>
+        <h2 id="titulo-proxima">{{ d.escala.titulo }}</h2>
+        <div class="meta">
+          <span>
+            <mat-icon aria-hidden="true">event</mat-icon>
+            {{ d.escala.inicio | date: "EEE, d 'de' MMM" }} · {{ d.horario }}
+          </span>
+          @if (d.escala.local) {
+            <span>
+              <mat-icon aria-hidden="true">place</mat-icon>
+              {{ d.escala.local }}
+            </span>
+          }
+          <span>
+            <mat-icon aria-hidden="true">music_note</mat-icon>
+            {{ d.musicas }} {{ d.musicas === 1 ? 'música' : 'músicas' }}
+          </span>
+        </div>
+        @if (d.total > 0) {
+          <div class="avatares" role="img" [attr.aria-label]="'Integrantes: ' + d.nomes">
+            @for (integrante of d.avatares; track integrante.id) {
+              <span class="avatar">{{ iniciais(integrante.nome) }}</span>
+            }
+            @if (d.mais > 0) {
+              <span class="avatar mais">+{{ d.mais }}</span>
+            }
+          </div>
         }
-      </mat-nav-list>
+      </div>
+      <div class="destaque-confirmacoes">
+        <div class="linha-confirmacoes">
+          <span>Confirmações</span>
+          <span>{{ d.confirmados }} de {{ d.total }}</span>
+        </div>
+        <div
+          class="barra"
+          role="progressbar"
+          aria-label="Confirmações"
+          [attr.aria-valuenow]="d.confirmados"
+          aria-valuemin="0"
+          [attr.aria-valuemax]="d.total"
+        >
+          <div class="preenchida" [style.width.%]="d.porcentagem"></div>
+        </div>
+        <a mat-flat-button class="abrir" [routerLink]="['../escalas', d.escala.id]">
+          Abrir escala
+        </a>
+      </div>
     </section>
+  } @else {
+    <app-estado-vazio
+      icone="event"
+      titulo="Nenhuma escala nos próximos dias"
+      texto="Crie a próxima escala para ver aqui quem vai e o que vai ser tocado."
+    >
+      <button
+        mat-flat-button
+        type="button"
+        [disabled]="ministerios.somenteLeitura()"
+        (click)="novaEscala()"
+      >
+        Nova escala
+      </button>
+    </app-estado-vazio>
   }
 
-  <section class="secao cartao" aria-labelledby="titulo-hoje">
-    <h2 id="titulo-hoje">Hoje</h2>
-    @if (deHoje().length === 0) {
-      <p class="dica">Nenhuma escala hoje.</p>
-    } @else {
-      <app-lista-de-escalas [escalas]="deHoje()" formato="HH:mm" />
-    }
-  </section>
+  @if (avisos().length > 0) {
+    <ul class="avisos" aria-label="Avisos">
+      @for (item of avisos(); track $index) {
+        <li>
+          <a class="faixa-aviso" [routerLink]="['../escalas', item.escala.id]">
+            <mat-icon aria-hidden="true">{{ icone[item.aviso.tipo] }}</mat-icon>
+            <span>
+              {{ item.aviso.mensagem }}
+              <small
+                >{{ item.escala.titulo }} ·
+                {{ item.escala.inicio | date: "EEE, d 'de' MMM" }}</small
+              >
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
 
-  <section class="secao cartao" aria-labelledby="titulo-proximas">
-    <h2 id="titulo-proximas">Próximos dias</h2>
-    @if (proximas().length === 0) {
-      <p class="dica">Nenhuma escala nos próximos dias.</p>
-    } @else {
-      <app-lista-de-escalas [escalas]="proximas()" />
+  <div class="grade">
+    <section class="cartao secao" aria-labelledby="titulo-proximas">
+      <div class="titulo-secao">
+        <h2 id="titulo-proximas">Próximas escalas</h2>
+        <a routerLink="../escalas" class="ver-todas">Ver todas</a>
+      </div>
+      @for (escala of proximas(); track escala.id) {
+        <app-linha-de-escala [escala]="escala" />
+      } @empty {
+        <p class="dica">Nenhuma outra escala nos próximos {{ diasAFrente }} dias.</p>
+      }
+    </section>
+
+    <section class="cartao secao" aria-labelledby="titulo-pendentes">
+      <div class="titulo-secao">
+        <h2 id="titulo-pendentes">Aguardando confirmação</h2>
+        @if (pendentes().length > 0) {
+          <span class="etiqueta escura">{{ pendentes().length }}</span>
+        }
+      </div>
+      @for (item of pendentes(); track item.integrante.id) {
+        <div class="pendente">
+          <span class="avatar" aria-hidden="true">{{ iniciais(item.integrante.nome) }}</span>
+          <span class="textos">
+            <span class="nome">{{ item.integrante.nome }}</span>
+            <span class="detalhe">{{ funcoesDe(item.integrante) }} · {{ item.escala.titulo }}</span>
+          </span>
+          <a
+            mat-stroked-button
+            [routerLink]="['../escalas', item.escala.id]"
+            [attr.aria-label]="'Registrar a resposta de ' + item.integrante.nome"
+          >
+            Registrar
+          </a>
+        </div>
+      } @empty {
+        <p class="dica">Todo mundo já respondeu.</p>
+      }
+    </section>
+  </div>
+
+  <nav class="atalhos" aria-label="Atalhos">
+    @for (atalho of atalhos(); track atalho.rota) {
+      <a [routerLink]="atalho.rota">
+        <mat-icon aria-hidden="true">{{ atalho.icone }}</mat-icon>
+        <span class="numeros">
+          <span class="total">{{ atalho.total ?? '–' }}</span>{{ ' '
+          }}<span class="rotulo">{{ atalho.rotulo }}</span>
+        </span>
+      </a>
     }
-    <a mat-stroked-button routerLink="../escalas">Ver todas as escalas</a>
-  </section>
+  </nav>
 }

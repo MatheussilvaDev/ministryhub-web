@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,8 +10,7 @@ import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatButtonModule } from '@angular/material/button';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
-import { MatListModule } from '@angular/material/list';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import type { EscalaResumo, PaginaDeEscalas } from '../api/tipos';
@@ -22,7 +20,7 @@ import { ErroApi } from '../shared/erro-api';
 import { Esqueleto } from '../shared/esqueleto';
 import { EstadoVazio } from '../shared/estado-vazio';
 import { EscalaApi, type FiltrosDeEscalas, ROTULO_DO_STATUS } from './escala-api';
-import { EtiquetaDaEscala } from './etiqueta-da-escala';
+import { LinhaDeEscala } from './linha-de-escala';
 import { type DadosDosFiltrosDeEscalas, FiltrosDeEscalasFolha } from './filtros-de-escalas-folha';
 
 /** "13/12" de "2026-12-13". */
@@ -36,24 +34,13 @@ function diaEMes(data: string): string {
  */
 @Component({
   selector: 'app-escalas-page',
-  imports: [
-    EstadoVazio,
-    Esqueleto,
-    EtiquetaDaEscala,
-    MatButtonModule,
-    MatChipsModule,
-    MatIconModule,
-    MatListModule,
-    RouterLink,
-  ],
-  providers: [DatePipe],
+  imports: [EstadoVazio, Esqueleto, LinhaDeEscala, MatButtonModule, MatChipsModule, MatIconModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './escalas-page.html',
   styleUrls: ['../shared/lista-page.scss', './escalas-page.scss'],
 })
 export class EscalasPage {
   private readonly api = inject(EscalaApi);
-  private readonly datas = inject(DatePipe);
   private readonly bottomSheet = inject(MatBottomSheet);
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);
@@ -107,12 +94,6 @@ export class EscalasPage {
     }
     return etiquetas;
   });
-
-  /** "seg., 07/12 às 19:00–21:00", no fuso do ministério. */
-  protected quando(escala: EscalaResumo): string {
-    const inicio = this.datas.transform(escala.inicio, "EEE, dd/MM 'às' HH:mm");
-    return `${inicio}–${this.datas.transform(escala.fim, 'HH:mm')}`;
-  }
 
   protected nova(): void {
     void this.router.navigate(['nova'], { relativeTo: this.rota });

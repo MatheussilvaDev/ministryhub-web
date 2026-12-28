@@ -1,36 +1,67 @@
-<h1>Repertório</h1>
+<header class="cabecalho-tela">
+  <div>
+    @if (total() !== undefined) {
+      <p class="sobretitulo">{{ total() }} {{ total() === 1 ? 'música' : 'músicas' }}</p>
+    }
+    <h1>Repertório</h1>
+  </div>
+  <div class="acoes-tela so-computador">
+    <button
+      mat-flat-button
+      type="button"
+      [disabled]="ministerios.somenteLeitura()"
+      (click)="nova()"
+    >
+      <mat-icon>add</mat-icon>
+      Nova música
+    </button>
+  </div>
+</header>
 
-<div class="busca">
-  <mat-form-field subscriptSizing="dynamic">
-    <mat-icon matPrefix aria-hidden="true">search</mat-icon>
-    <mat-label>Buscar por título ou artista</mat-label>
+<div class="filtros">
+  <label class="busca-pilula">
+    <mat-icon aria-hidden="true">search</mat-icon>
+    <span class="so-leitor">Buscar por título ou artista</span>
     <input
       #campoDeBusca
-      matInput
       type="search"
       autocomplete="off"
+      placeholder="Buscar por título ou artista"
       [value]="busca()"
       (input)="busca.set(campoDeBusca.value)"
     />
-  </mat-form-field>
-  <button mat-stroked-button type="button" (click)="abrirFiltros()">
-    <mat-icon>tune</mat-icon>
-    Filtros
-  </button>
-</div>
+  </label>
 
-@if (etiquetas().length > 0) {
-  <mat-chip-set aria-label="Filtros ativos">
-    @for (etiqueta of etiquetas(); track etiqueta.chave) {
-      <mat-chip (removed)="tirarFiltro(etiqueta.chave)">
-        {{ etiqueta.texto }}
-        <button matChipRemove [attr.aria-label]="'Tirar o filtro ' + etiqueta.texto">
-          <mat-icon>cancel</mat-icon>
-        </button>
-      </mat-chip>
+  <div class="pilulas" role="group" aria-label="Filtrar por tema">
+    <button
+      type="button"
+      class="pilula"
+      [attr.aria-pressed]="filtros().temaId === undefined"
+      (click)="escolherTema(undefined)"
+    >
+      Todos os temas
+    </button>
+    @for (tema of temasAtivos(); track tema.id) {
+      <button
+        type="button"
+        class="pilula"
+        [attr.aria-pressed]="filtros().temaId === tema.id"
+        (click)="escolherTema(tema.id)"
+      >
+        {{ tema.nome }}
+      </button>
     }
-  </mat-chip-set>
-}
+    <span class="separador" aria-hidden="true"></span>
+    <button
+      type="button"
+      class="pilula"
+      [attr.aria-pressed]="filtros().ativa === false"
+      (click)="alternarDesativadas()"
+    >
+      Desativadas
+    </button>
+  </div>
+</div>
 
 @if (resposta.isLoading() && musicas().length === 0) {
   <app-esqueleto />
@@ -42,25 +73,42 @@
   <app-estado-vazio
     icone="library_music"
     titulo="Nenhuma música por aqui"
-    texto="Cadastre as músicas que o ministério toca, com o tom e o link da cifra."
+    [texto]="
+      filtrando()
+        ? 'Nenhuma música com esta busca ou este filtro.'
+        : 'Cadastre as músicas que o ministério toca, com o tom e o link da cifra.'
+    "
   />
 } @else {
-  @if (total() !== undefined) {
-    <p class="total">{{ total() }} {{ total() === 1 ? 'música' : 'músicas' }}</p>
-  }
-  <mat-nav-list class="lista">
+  <ul class="musicas" aria-label="Músicas">
     @for (musica of musicas(); track musica.id) {
-      <a mat-list-item [routerLink]="[musica.id]">
-        <span matListItemTitle>{{ musica.titulo }}</span>
-        @if (subtitulo(musica); as texto) {
-          <span matListItemLine>{{ texto }}</span>
-        }
-        @if (!musica.ativa) {
-          <app-chip-de-status matListItemMeta [ativo]="false" rotuloInativo="Desativada" />
-        }
-      </a>
+      <li>
+        <a [routerLink]="[musica.id]">
+          <span class="topo-do-cartao">
+            <span class="textos">
+              <span class="titulo">{{ musica.titulo }}</span>
+              @if (musica.artista) {
+                <span class="artista">{{ musica.artista }}</span>
+              }
+            </span>
+            @if (musica.tomOriginal) {
+              <span class="tom"><span class="so-leitor">Tom </span>{{ musica.tomOriginal }}</span>
+            }
+          </span>
+          @if (musica.temas.length > 0 || !musica.ativa) {
+            <span class="temas">
+              @for (tema of musica.temas; track tema.id) {
+                <span class="tema">{{ tema.nome }}</span>
+              }
+              @if (!musica.ativa) {
+                <span class="tema desativada">Desativada</span>
+              }
+            </span>
+          }
+        </a>
+      </li>
     }
-  </mat-nav-list>
+  </ul>
   @if (temMais()) {
     <button
       mat-stroked-button
@@ -78,7 +126,7 @@
   mat-fab
   extended
   type="button"
-  class="botao-flutuante"
+  class="botao-flutuante so-celular"
   [disabled]="ministerios.somenteLeitura()"
   (click)="nova()"
 >

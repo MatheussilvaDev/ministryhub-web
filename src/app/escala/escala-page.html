@@ -1,138 +1,158 @@
-<header class="cabecalho">
-  <a mat-icon-button routerLink=".." aria-label="Voltar para as escalas">
-    <mat-icon>arrow_back</mat-icon>
-  </a>
-  <h1>{{ escala.hasValue() ? escala.value()!.titulo : 'Escala' }}</h1>
-</header>
+<nav class="caminho" aria-label="Caminho">
+  <a routerLink=".." aria-label="Voltar para as escalas">Escalas</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ escala.hasValue() ? escala.value()!.titulo : 'Escala' }}</span>
+</nav>
 
 @if (escala.isLoading() && !escala.hasValue()) {
   <app-esqueleto [quantidade]="4" />
 } @else if (escala.error()) {
+  <h1 class="sem-escala">Escala</h1>
   <app-estado-vazio icone="event_busy" titulo="Não deu para abrir esta escala">
     <a mat-stroked-button routerLink="..">Voltar para as escalas</a>
   </app-estado-vazio>
 } @else if (escala.value(); as atual) {
-  <section class="resumo" aria-label="Dados da escala">
-    <div class="linha">
-      <app-etiqueta-da-escala [status]="atual.status" />
-      @if (atual.realizada) {
-        <span class="realizada">Já aconteceu</span>
+  <header class="cabecalho-tela" aria-label="Dados da escala">
+    <div class="resumo">
+      <div class="linha">
+        <app-etiqueta-da-escala [status]="atual.status" />
+        @if (atual.realizada) {
+          <span class="realizada">Já aconteceu</span>
+        }
+      </div>
+      <h1>{{ atual.titulo }}</h1>
+      <div class="meta">
+        <span>
+          <mat-icon aria-hidden="true">event</mat-icon>
+          {{ atual.inicio | date: "EEEE, d 'de' MMMM" }} · {{ horario(atual) }}
+        </span>
+        @if (atual.local) {
+          <span>
+            <mat-icon aria-hidden="true">place</mat-icon>
+            {{ atual.local }}
+          </span>
+        }
+      </div>
+      @if (atual.observacoes) {
+        <p class="observacoes">{{ atual.observacoes }}</p>
       }
     </div>
-    <p class="quando">
-      <mat-icon aria-hidden="true">event</mat-icon>
-      {{ atual.inicio | date: "EEEE, dd/MM/yyyy 'das' HH:mm" }} às {{ atual.fim | date: 'HH:mm' }}
-    </p>
-    @if (atual.local) {
-      <p class="quando">
-        <mat-icon aria-hidden="true">place</mat-icon>
-        {{ atual.local }}
-      </p>
-    }
-    @if (atual.observacoes) {
-      <p class="observacoes">{{ atual.observacoes }}</p>
-    }
     @if (atual.status !== 'CANCELADA' && !ministerios.somenteLeitura()) {
-      <a mat-stroked-button routerLink="editar" class="editar">
-        <mat-icon>edit</mat-icon>
-        Editar dados
-      </a>
-    }
-  </section>
-
-  <app-avisos-da-escala [avisos]="atual.avisos" />
-
-  <section class="secao cartao" aria-labelledby="titulo-integrantes">
-    <h2 id="titulo-integrantes">Integrantes ({{ atual.integrantes.length }})</h2>
-    @if (atual.integrantes.length === 0) {
-      <p class="dica">Ninguém escalado ainda. Para publicar, escale pelo menos uma pessoa.</p>
-    } @else {
-      <mat-action-list>
-        @for (integrante of atual.integrantes; track integrante.id) {
-          <button
-            mat-list-item
-            type="button"
-            [disabled]="!confirmavel()"
-            (click)="abrirIntegrante(atual, integrante)"
-          >
-            <span matListItemTitle [class.inativo]="!integrante.ativo">{{
-              integrante.ativo ? integrante.nome : integrante.nome + ' (inativo)'
-            }}</span>
-            <span matListItemLine>{{ funcoesDe(integrante) }}</span>
-            @if (integrante.confirmacao === 'RECUSADO' && integrante.motivoRecusa) {
-              <span matListItemLine>Motivo: {{ integrante.motivoRecusa }}</span>
-            }
-            <span matListItemMeta>
-              <span class="confirmacao" [class]="integrante.confirmacao.toLowerCase()">
-                <span>{{ rotuloDaConfirmacao[integrante.confirmacao] }}</span>
-                @if (integrante.confirmacaoEm) {
-                  <small>{{ integrante.confirmacaoEm | date: 'dd/MM HH:mm' }}</small>
-                }
-              </span>
-            </span>
-          </button>
-        }
-      </mat-action-list>
-    }
-    @if (editavel()) {
-      <button mat-stroked-button type="button" (click)="abrirIntegrante(atual, null)">
-        <mat-icon>person_add</mat-icon>
-        Escalar alguém
-      </button>
-    }
-  </section>
-
-  <section class="secao cartao" aria-labelledby="titulo-musicas">
-    <h2 id="titulo-musicas">Músicas ({{ atual.musicas.length }})</h2>
-    @if (atual.musicas.length === 0) {
-      <p class="dica">Nenhuma música ainda.</p>
-    } @else {
-      <app-musicas-da-escala
-        [musicas]="atual.musicas"
-        [editavel]="editavel()"
-        (reordenar)="reordenar(atual, $event)"
-        (abrir)="abrirMusica(atual, $event)"
-      />
-      @if (editavel() && atual.musicas.length > 1) {
-        <p class="dica">Arraste pela alça para mudar a ordem.</p>
-      }
-    }
-    @if (editavel()) {
-      <button mat-stroked-button type="button" (click)="abrirMusica(atual, null)">
-        <mat-icon>queue_music</mat-icon>
-        Pôr uma música
-      </button>
-    }
-  </section>
-
-  @if (!ministerios.somenteLeitura() && atual.status !== 'CANCELADA') {
-    <section class="outras-acoes" aria-label="Outras ações">
-      @if (atual.status === 'RASCUNHO') {
-        @if (!atual.realizada) {
+      <div class="acoes-tela">
+        <a mat-stroked-button routerLink="editar">Editar dados</a>
+        @if (atual.status === 'RASCUNHO' && !atual.realizada) {
           <button mat-flat-button type="button" [disabled]="ocupada()" (click)="publicar(atual)">
             Publicar
           </button>
         }
-        <button
-          mat-button
-          type="button"
-          class="excluir"
-          [disabled]="ocupada()"
-          (click)="excluir(atual)"
-        >
-          Excluir rascunho
-        </button>
-      } @else if (!atual.realizada) {
-        <button
-          mat-stroked-button
-          type="button"
-          class="excluir"
-          [disabled]="ocupada()"
-          (click)="cancelar(atual)"
-        >
-          Cancelar escala
-        </button>
+      </div>
+    }
+  </header>
+
+  <app-avisos-da-escala [avisos]="atual.avisos" />
+
+  <div class="colunas">
+    <section class="secao cartao" aria-labelledby="titulo-integrantes">
+      <div class="titulo-secao">
+        <div>
+          <h2 id="titulo-integrantes">Integrantes</h2>
+          <p class="resumo-secao">{{ resumoDosIntegrantes(atual) }}</p>
+        </div>
+        @if (editavel()) {
+          <button mat-stroked-button type="button" (click)="abrirIntegrante(atual, null)">
+            <mat-icon>add</mat-icon>
+            Escalar alguém
+          </button>
+        }
+      </div>
+      @if (atual.integrantes.length === 0) {
+        <p class="dica">Ninguém escalado ainda. Para publicar, escale pelo menos uma pessoa.</p>
+      } @else {
+        <mat-action-list>
+          @for (integrante of atual.integrantes; track integrante.id) {
+            <button
+              mat-list-item
+              type="button"
+              [disabled]="!confirmavel()"
+              (click)="abrirIntegrante(atual, integrante)"
+            >
+              <span matListItemAvatar class="avatar" aria-hidden="true">{{
+                iniciais(integrante.nome)
+              }}</span>
+              <span matListItemTitle [class.inativo]="!integrante.ativo">{{
+                integrante.ativo ? integrante.nome : integrante.nome + ' (inativo)'
+              }}</span>
+              <span matListItemLine>{{ funcoesDe(integrante) }}</span>
+              @if (integrante.confirmacao === 'RECUSADO' && integrante.motivoRecusa) {
+                <span matListItemLine class="motivo">“{{ integrante.motivoRecusa }}”</span>
+              }
+              <span matListItemMeta class="meta-confirmacao">
+                <span class="etiqueta" [class]="corDaConfirmacao[integrante.confirmacao]">{{
+                  rotuloDaConfirmacao[integrante.confirmacao]
+                }}</span>
+              </span>
+            </button>
+          }
+        </mat-action-list>
       }
     </section>
+
+    <section class="secao cartao" aria-labelledby="titulo-musicas">
+      <div class="titulo-secao">
+        <div>
+          <h2 id="titulo-musicas">Músicas</h2>
+          <p class="resumo-secao">
+            {{ atual.musicas.length }} {{ atual.musicas.length === 1 ? 'música' : 'músicas' }}
+          </p>
+        </div>
+        @if (editavel()) {
+          <button mat-stroked-button type="button" (click)="abrirMusica(atual, null)">
+            <mat-icon>add</mat-icon>
+            Pôr uma música
+          </button>
+        }
+      </div>
+      @if (atual.musicas.length === 0) {
+        <p class="dica">Nenhuma música ainda.</p>
+      } @else {
+        <app-musicas-da-escala
+          [musicas]="atual.musicas"
+          [editavel]="editavel()"
+          (reordenar)="reordenar(atual, $event)"
+          (abrir)="abrirMusica(atual, $event)"
+        />
+        @if (editavel() && atual.musicas.length > 1) {
+          <p class="dica">Arraste pela alça para mudar a ordem.</p>
+        }
+      }
+    </section>
+  </div>
+
+  @if (!ministerios.somenteLeitura() && atual.status !== 'CANCELADA') {
+    @if (atual.status === 'RASCUNHO' || !atual.realizada) {
+      <section class="outras-acoes" aria-label="Outras ações">
+        @if (atual.status === 'RASCUNHO') {
+          <button
+            mat-button
+            type="button"
+            class="excluir"
+            [disabled]="ocupada()"
+            (click)="excluir(atual)"
+          >
+            Excluir rascunho
+          </button>
+        } @else {
+          <button
+            mat-stroked-button
+            type="button"
+            class="excluir"
+            [disabled]="ocupada()"
+            (click)="cancelar(atual)"
+          >
+            Cancelar escala
+          </button>
+        }
+      </section>
+    }
   }
 }

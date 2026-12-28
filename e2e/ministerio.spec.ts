@@ -13,8 +13,8 @@ test('cria o ministerio, entra e ve a navegacao', async ({ page, isMobile }) => 
   await page.getByRole('button', { name: 'Entrar' }).click();
 
   await expect(page).toHaveURL(`/m/${codigo}/inicio`);
-  await expect(page.getByRole('heading', { name: 'Olá!' })).toBeVisible();
-  await expect(page.getByText('Nenhuma escala hoje.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Início', level: 1 })).toBeVisible();
+  await expect(page.getByText('Nenhuma escala nos próximos dias')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Trocar de ministério' })).toContainText(nome);
   await semRolagemHorizontal(page);
 
