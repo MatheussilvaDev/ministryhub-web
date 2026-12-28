@@ -40,7 +40,7 @@ describe('Shell', () => {
   it('mostra o ministerio atual e a navegacao principal', async () => {
     const tela = await abrir('ATIVO');
 
-    expect(tela.querySelector('.seletor')?.textContent).toContain('Maranathá');
+    expect(tela.querySelector('.topo')?.textContent).toContain('Maranathá');
     const itens = [...tela.querySelectorAll('nav.navegacao a')].map((a) => a.textContent?.trim());
     expect(itens).toEqual([
       expect.stringContaining('Início'),
@@ -75,7 +75,7 @@ describe('Shell', () => {
     expect(ministerio().classList).not.toContain('destacado');
   });
 
-  it('no celular, o menu lateral tem os destinos, os cadastros e a troca de ministerio', async () => {
+  it('no celular, o menu lateral tem os destinos, os cadastros e o sair', async () => {
     const tela = await abrir('ATIVO');
 
     expect(tela.querySelector('button[aria-label="Abrir o menu"]')).not.toBeNull();
@@ -90,8 +90,17 @@ describe('Shell', () => {
       expect.stringContaining('Ministeriados'),
       expect.stringContaining('Funções'),
       expect.stringContaining('Temas'),
-      expect.stringContaining('Trocar ministério'),
+      expect.stringContaining('Sair'),
     ]);
+  });
+
+  it('sair volta para a tela inicial', async () => {
+    const tela = await abrir('ATIVO');
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+
+    tela.querySelector<HTMLButtonElement>('mat-action-list button')!.click();
+
+    expect(navegar).toHaveBeenCalledWith('/');
   });
 
   it('no computador, o menu fica aberto e encolhido, sem topo nem barra inferior', async () => {
@@ -103,6 +112,8 @@ describe('Shell', () => {
     const menu = tela.querySelector('mat-sidenav');
     expect(menu?.classList).toContain('mat-drawer-opened');
     expect(menu?.classList).toContain('recolhivel');
+    expect(menu?.querySelector('.ministerio-atual')?.textContent).toContain('Maranathá');
+    expect(menu?.querySelector('mat-action-list')?.textContent).toContain('Sair');
     expect(tela.querySelector('.topo')).toBeNull();
     expect(tela.querySelector('nav.navegacao')).toBeNull();
   });

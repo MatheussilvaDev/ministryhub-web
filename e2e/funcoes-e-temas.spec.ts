@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 
-import { criarMinisterio, nomeUnico, semRolagemHorizontal, test } from './apoio';
+import { criarMinisterio, nomeUnico, sair, semRolagemHorizontal, test } from './apoio';
 
 test('lista as funcoes padrao, cria, edita e desativa uma funcao', async ({
   page,
@@ -96,9 +96,10 @@ test('cria um tema com a ordem sugerida e exclui um sem uso', async ({ page, req
   await expect(page.getByRole('button', { name: /Hino Mariano/ })).toBeHidden();
 });
 
-test('trocar de ministerio na tela de funcoes mostra as funcoes do outro', async ({
+test('sair e abrir outro ministerio mostra as funcoes do outro', async ({
   page,
   request,
+  isMobile,
 }) => {
   const nomeA = nomeUnico('Ministério A');
   const idA = await criarMinisterio(request, nomeA);
@@ -115,10 +116,10 @@ test('trocar de ministerio na tela de funcoes mostra as funcoes do outro', async
   await expect(page.getByRole('button', { name: /^Voz/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Saxofone/ })).toBeHidden();
 
-  await page.getByRole('button', { name: 'Trocar de ministério' }).click();
-  await page.getByRole('button', { name: new RegExp(`^${nomeA}`) }).click();
-
-  await expect(page).toHaveURL(`/m/${idA}/funcoes`);
+  await sair(page, isMobile);
+  await page.getByRole('link', { name: new RegExp(nomeA) }).click();
+  await expect(page).toHaveURL(`/m/${idA}/inicio`);
+  await page.goto(`/m/${idA}/funcoes`);
   await expect(page.getByRole('button', { name: /^Saxofone/ })).toBeVisible();
 });
 

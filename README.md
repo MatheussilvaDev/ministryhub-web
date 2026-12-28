@@ -58,7 +58,7 @@ Abra http://localhost:8000 e informe o código em "Abrir pelo código". A carga 
 
 ### Como o ministério é escolhido sem login
 
-A tela inicial cria um ministério ou abre um pelo **código** (o id). O navegador guarda os ministérios já abertos (só id e nome, no `localStorage`), e o seletor no topo troca entre eles. As telas de um ministério ficam em `/m/:id/...`, então um link abre o ministério certo. Um interceptor envia o cabeçalho `X-Ministerio-Id` em toda chamada por ministério.
+A tela inicial cria um ministério ou abre um pelo **código** (o id). O navegador guarda os ministérios já abertos (só id e nome, no `localStorage`), e a tela inicial os lista. Dentro de um ministério não há troca: o botão **Sair**, no menu lateral, volta para a tela inicial. As telas de um ministério ficam em `/m/:id/...`, então um link abre o ministério certo. Um interceptor envia o cabeçalho `X-Ministerio-Id` em toda chamada por ministério.
 
 ### Sem CORS
 
@@ -89,7 +89,7 @@ O código usa os apelidos de `src/app/api/tipos.ts`, nunca interfaces escritas �
 ```
 src/app
 ├── api          schema.d.ts (gerado) e apelidos dos tipos
-├── core         MinisterioAtual, interceptors, guard, layout (shell com barra e menu lateral, seletor)
+├── core         MinisterioAtual, interceptors, guard, layout (shell com barra e menu lateral)
 ├── shared       ErroApi, avisos, confirmação, estado vazio, chip de status
 ├── ministerio   tela inicial e dados do ministério
 ├── funcao       funções (Voz, Violão...)

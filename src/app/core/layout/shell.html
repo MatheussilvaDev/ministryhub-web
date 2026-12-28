@@ -15,20 +15,14 @@
     </div>
 
     @if (telaLarga()) {
-      <!-- Na tela larga não há barra no topo: a troca de ministério fica aqui, no menu. -->
-      <button
-        type="button"
-        class="seletor seletor-menu"
-        aria-label="Trocar de ministério"
-        (click)="trocarDeMinisterio()"
-      >
+      <!-- Na tela larga não há barra no topo: o ministério atual aparece aqui, no menu. -->
+      <div class="ministerio-atual">
         <span class="inicial" aria-hidden="true">{{ inicial() }}</span>
         <span class="textos">
           <span class="rotulo">Ministério</span>
           <span class="nome">{{ ministerios.atual()?.nome }}</span>
         </span>
-        <mat-icon aria-hidden="true">expand_more</mat-icon>
-      </button>
+      </div>
     } @else {
       <p class="menu-nome">{{ ministerios.atual()?.nome }}</p>
     }
@@ -60,14 +54,12 @@
         </a>
       }
     </mat-nav-list>
-    @if (!telaLarga()) {
-      <mat-action-list>
-        <button mat-list-item type="button" (click)="trocarDeMinisterio(gaveta)">
-          <mat-icon matListItemIcon aria-hidden="true">swap_horiz</mat-icon>
-          <span matListItemTitle>Trocar ministério</span>
-        </button>
-      </mat-action-list>
-    }
+    <mat-action-list class="sair">
+      <button mat-list-item type="button" (click)="sair()">
+        <mat-icon matListItemIcon aria-hidden="true">logout</mat-icon>
+        <span matListItemTitle>Sair</span>
+      </button>
+    </mat-action-list>
   </mat-sidenav>
 
   <mat-sidenav-content class="pagina">
@@ -78,15 +70,10 @@
         </button>
         <span class="marca-nome">MinistryHub</span>
         <!-- O ministério atual vira um círculo com a inicial; o nome fica para o leitor de tela. -->
-        <button
-          type="button"
-          class="seletor seletor-topo"
-          aria-label="Trocar de ministério"
-          (click)="trocarDeMinisterio()"
-        >
+        <span class="ministerio-topo">
           <span class="inicial" aria-hidden="true">{{ inicial() }}</span>
           <span class="so-leitor">{{ ministerios.atual()?.nome }}</span>
-        </button>
+        </span>
       </mat-toolbar>
     }
 
@@ -99,7 +86,7 @@
     }
 
     <main class="conteudo">
-      <!-- Recria a tela ao trocar de ministério: o Angular reaproveitaria o componente, com os
+      <!-- Recria a tela se o endereço mudar de ministério (histórico do navegador): o Angular reaproveitaria o componente, com os
            dados do ministério anterior. -->
       @for (id of [ministerios.atual()?.id]; track id) {
         <router-outlet />

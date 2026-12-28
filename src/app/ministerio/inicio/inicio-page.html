@@ -29,11 +29,21 @@
       <h2 id="titulo-usados">Neste aparelho</h2>
       <mat-nav-list>
         @for (usado of ministerios.usados(); track usado.id) {
-          <a mat-list-item [routerLink]="['/m', usado.id]">
-            <mat-icon matListItemIcon aria-hidden="true">groups</mat-icon>
-            <span matListItemTitle>{{ usado.nome }}</span>
-            <span matListItemLine>Código {{ usado.id }}</span>
-          </a>
+          <div class="usado">
+            <a mat-list-item [routerLink]="['/m', usado.id]">
+              <mat-icon matListItemIcon aria-hidden="true">groups</mat-icon>
+              <span matListItemTitle>{{ usado.nome }}</span>
+              <span matListItemLine>Código {{ usado.id }}</span>
+            </a>
+            <button
+              mat-icon-button
+              type="button"
+              [attr.aria-label]="'Esquecer ' + usado.nome + ' neste aparelho'"
+              (click)="ministerios.esquecer(usado.id)"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
         }
       </mat-nav-list>
     </section>

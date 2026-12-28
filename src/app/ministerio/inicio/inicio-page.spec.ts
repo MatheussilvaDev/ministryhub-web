@@ -1,3 +1,4 @@
+import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
@@ -92,5 +93,20 @@ describe('InicioPage', () => {
 
     expect(tela.textContent).toContain('Neste aparelho');
     expect(tela.textContent).toContain('Coral');
+  });
+
+  it('esquece um ministerio deste aparelho', async () => {
+    const ministerios = TestBed.inject(MinisterioAtual);
+    ministerios.selecionar(umMinisterio({ id: 3, nome: 'Coral' }));
+    ministerios.selecionar(umMinisterio({ id: 4, nome: 'Jovem' }));
+    const { tela } = await abrirTela();
+
+    tela
+      .querySelector<HTMLButtonElement>('button[aria-label="Esquecer Coral neste aparelho"]')!
+      .click();
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(ministerios.usados()).toEqual([{ id: 4, nome: 'Jovem' }]);
+    expect(tela.textContent).not.toContain('Coral');
   });
 });
