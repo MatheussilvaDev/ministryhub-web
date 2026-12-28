@@ -4,13 +4,24 @@
     class="menu"
     fixedInViewport
     [mode]="telaLarga() ? 'side' : 'over'"
-    [opened]="telaLarga()"
+    [opened]="telaLarga() && !menuEscondido()"
     [disableClose]="telaLarga()"
     aria-label="Menu"
   >
     <div class="marca">
       <span class="logo" aria-hidden="true"><mat-icon>music_note</mat-icon></span>
       <span class="marca-nome">MinistryHub</span>
+      @if (telaLarga()) {
+        <button
+          mat-icon-button
+          type="button"
+          class="esconder-menu"
+          aria-label="Esconder o menu"
+          (click)="alternarMenu()"
+        >
+          <mat-icon>left_panel_close</mat-icon>
+        </button>
+      }
     </div>
 
     @if (telaLarga()) {
@@ -97,7 +108,19 @@
       </div>
     }
 
-    <main class="conteudo">
+    @if (telaLarga() && menuEscondido()) {
+      <button
+        mat-icon-button
+        type="button"
+        class="mostrar-menu"
+        aria-label="Mostrar o menu"
+        (click)="alternarMenu()"
+      >
+        <mat-icon>left_panel_open</mat-icon>
+      </button>
+    }
+
+    <main class="conteudo" [class.sem-menu]="telaLarga() && menuEscondido()">
       <!-- Recria a tela ao trocar de ministério: o Angular reaproveitaria o componente, com os
            dados do ministério anterior. -->
       @for (id of [ministerios.atual()?.id]; track id) {

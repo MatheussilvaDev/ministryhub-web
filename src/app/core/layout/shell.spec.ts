@@ -1,6 +1,8 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { TestBed } from '@angular/core/testing';
 import { ApplicationRef, Component } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
+import { of } from 'rxjs';
 
 import { umMinisterio } from '../../testes';
 import { MinisterioAtual } from '../ministerio-atual';
@@ -90,5 +92,41 @@ describe('Shell', () => {
       expect.stringContaining('Temas'),
       expect.stringContaining('Trocar ministério'),
     ]);
+  });
+
+  describe('no computador', () => {
+    beforeEach(() => {
+      TestBed.overrideProvider(BreakpointObserver, {
+        useValue: { observe: () => of({ matches: true, breakpoints: {} }) },
+      });
+    });
+
+    function menuAberto(tela: HTMLElement) {
+      return tela.querySelector('mat-sidenav')?.classList.contains('mat-drawer-opened');
+    }
+
+    it('esconde e mostra o menu lateral, e lembra a escolha', async () => {
+      const tela = await abrir('ATIVO');
+      expect(menuAberto(tela)).toBe(true);
+      expect(tela.querySelector('button[aria-label="Mostrar o menu"]')).toBeNull();
+
+      tela.querySelector<HTMLButtonElement>('button[aria-label="Esconder o menu"]')!.click();
+      await TestBed.inject(ApplicationRef).whenStable();
+      expect(menuAberto(tela)).toBe(false);
+      expect(localStorage.getItem('ministryhub.menuEscondido')).toBe('sim');
+
+      tela.querySelector<HTMLButtonElement>('button[aria-label="Mostrar o menu"]')!.click();
+      await TestBed.inject(ApplicationRef).whenStable();
+      expect(menuAberto(tela)).toBe(true);
+      expect(localStorage.getItem('ministryhub.menuEscondido')).toBeNull();
+    });
+
+    it('abre com o menu escondido se foi a ultima escolha', async () => {
+      localStorage.setItem('ministryhub.menuEscondido', 'sim');
+      const tela = await abrir('ATIVO');
+
+      expect(menuAberto(tela)).toBe(false);
+      expect(tela.querySelector('button[aria-label="Mostrar o menu"]')).not.toBeNull();
+    });
   });
 });

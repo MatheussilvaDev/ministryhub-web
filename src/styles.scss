@@ -366,3 +366,25 @@ app-shell .seletor:focus-visible {
   outline: 2px solid var(--mat-sys-primary);
   outline-offset: 2px;
 }
+
+// Botões de esconder e mostrar o menu lateral na tela larga. Ficam aqui, e não no Shell, pelo
+// orçamento de 4 kB de estilo por componente.
+app-shell .esconder-menu {
+  margin-left: auto;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+app-shell .mostrar-menu {
+  position: fixed;
+  top: 1.75rem;
+  left: 1rem;
+  z-index: 2;
+  background: var(--mat-sys-surface-container);
+}
+
+// Com o menu escondido, o conteúdo abre espaço para o botão de mostrar.
+@media (min-width: 960px) {
+  app-shell .conteudo.sem-menu {
+    padding-left: 5rem;
+  }
+}
