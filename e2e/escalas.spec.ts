@@ -1,4 +1,4 @@
-import { type Page, expect, test } from '@playwright/test';
+import { type Page, expect } from '@playwright/test';
 
 import {
   adicionarIntegrante,
@@ -11,6 +11,7 @@ import {
   idDaFuncao,
   nomeUnico,
   semRolagemHorizontal,
+  test,
 } from './apoio';
 
 /** Ministério com Ana (voz), Bruno (violão, em preparação) e duas músicas. */

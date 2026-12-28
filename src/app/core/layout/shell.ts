@@ -21,7 +21,8 @@ export const TELA_LARGA = '(min-width: 960px)';
  * Moldura das telas de um ministério. Mobile-first: no celular, barra de navegação inferior
  * fixa e um menu lateral que abre pelo botão do canto superior esquerdo; a partir de 960 px,
  * o menu lateral fica sempre aberto, no lugar da barra e do topo (a troca de ministério vai
- * para o menu).
+ * para o menu). Na tela larga o menu fica encolhido, só com os ícones, e abre por cima da
+ * página com o mouse em cima ou o foco do teclado dentro dele (estilos em `styles.scss`).
  */
 @Component({
   selector: 'app-shell',

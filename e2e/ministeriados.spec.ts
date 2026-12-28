@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 
 import {
   criarMinisteriado,
@@ -8,6 +8,7 @@ import {
   idDaFuncao,
   nomeUnico,
   semRolagemHorizontal,
+  test,
 } from './apoio';
 
 test('cadastra com funcoes e tipo, edita e inativa um ministeriado', async ({ page, request }) => {

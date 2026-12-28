@@ -1,6 +1,8 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { TestBed } from '@angular/core/testing';
 import { ApplicationRef, Component } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
+import { of } from 'rxjs';
 
 import { umMinisterio } from '../../testes';
 import { MinisterioAtual } from '../ministerio-atual';
@@ -90,5 +92,18 @@ describe('Shell', () => {
       expect.stringContaining('Temas'),
       expect.stringContaining('Trocar ministério'),
     ]);
+  });
+
+  it('no computador, o menu fica aberto e encolhido, sem topo nem barra inferior', async () => {
+    TestBed.overrideProvider(BreakpointObserver, {
+      useValue: { observe: () => of({ matches: true, breakpoints: {} }) },
+    });
+    const tela = await abrir('ATIVO');
+
+    const menu = tela.querySelector('mat-sidenav');
+    expect(menu?.classList).toContain('mat-drawer-opened');
+    expect(menu?.classList).toContain('recolhivel');
+    expect(tela.querySelector('.topo')).toBeNull();
+    expect(tela.querySelector('nav.navegacao')).toBeNull();
   });
 });

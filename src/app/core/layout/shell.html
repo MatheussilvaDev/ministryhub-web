@@ -2,6 +2,7 @@
   <mat-sidenav
     #gaveta
     class="menu"
+    [class.recolhivel]="telaLarga()"
     fixedInViewport
     [mode]="telaLarga() ? 'side' : 'over'"
     [opened]="telaLarga()"
