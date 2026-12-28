@@ -1,15 +1,3 @@
-<header class="cabecalho">
-  <a mat-icon-button routerLink=".." aria-label="Voltar para a lista">
-    <mat-icon>arrow_back</mat-icon>
-  </a>
-  <h1>{{ nova() ? 'Nova música' : (atual()?.titulo ?? 'Música') }}</h1>
-  @if (atual(); as musica) {
-    @if (!musica.ativa) {
-      <app-chip-de-status [ativo]="false" rotuloInativo="Desativada" />
-    }
-  }
-</header>
-
 @if (!nova() && musica.isLoading() && !musica.hasValue()) {
   <app-esqueleto [quantidade]="4" />
 } @else if (musica.error()) {
@@ -17,201 +5,246 @@
     <a mat-stroked-button routerLink="..">Voltar para a lista</a>
   </app-estado-vazio>
 } @else {
-  @if (atual(); as musica) {
-    @if (musica.linkCifra || musica.linkReferencia) {
-      <nav class="links" aria-label="Links da música">
-        @if (musica.linkCifra) {
-          <a mat-stroked-button [href]="musica.linkCifra" target="_blank" rel="noopener">
-            <mat-icon>description</mat-icon>
-            Abrir a cifra
-          </a>
+  <form class="tela-formulario" novalidate (submit)="salvar($event)">
+    <app-cabecalho-do-formulario [titulo]="atual()?.titulo ?? 'Nova música'" secao="Repertório">
+      @if (atual(); as salva) {
+        <app-chip-de-status [ativo]="salva.ativa" rotuloAtivo="Ativa" rotuloInativo="Desativada" />
+      }
+    </app-cabecalho-do-formulario>
+
+    <div class="colunas">
+      <div class="coluna">
+        <section class="cartao-de-campos" aria-labelledby="titulo-musica">
+          <div class="titulo-do-cartao"><h2 id="titulo-musica">Música</h2></div>
+          <app-campo rotulo="Título" [campo]="formulario.titulo">
+            <input appControle autocomplete="off" [formField]="formulario.titulo" />
+          </app-campo>
+          <app-campo rotulo="Artista" opcional [campo]="formulario.artista">
+            <input appControle autocomplete="off" [formField]="formulario.artista" />
+          </app-campo>
+          <app-campo-de-tom
+            rotulo="Tom original"
+            dica="Toque na nota e ajuste o acidente e o modo."
+            [formField]="formulario.tomOriginal"
+          />
+        </section>
+      </div>
+
+      <div class="coluna ao-lado">
+        <fieldset class="cartao-de-campos" [disabled]="ministerios.somenteLeitura()">
+          <legend class="so-leitor">Temas</legend>
+          <div class="titulo-do-cartao">
+            <h2>Temas</h2>
+            <p>Marque quantos quiser.</p>
+          </div>
+          <div class="pilulas">
+            @for (tema of opcoesDeTema(); track tema.id) {
+              <label class="opcao">
+                <input
+                  #marca
+                  type="checkbox"
+                  [checked]="formulario.temaIds().value().includes(tema.id)"
+                  (change)="marcarTema(tema.id, marca.checked)"
+                />
+                <mat-icon aria-hidden="true">check</mat-icon>
+                {{ tema.nome }}
+              </label>
+            }
+          </div>
+        </fieldset>
+
+        <section class="cartao-de-campos" aria-labelledby="titulo-links">
+          <div class="titulo-do-cartao"><h2 id="titulo-links">Links</h2></div>
+          <app-campo rotulo="Cifra" opcional [campo]="formulario.linkCifra">
+            <input
+              appControle
+              type="url"
+              inputmode="url"
+              placeholder="https://"
+              [formField]="formulario.linkCifra"
+            />
+            @if (linkValido(formulario.linkCifra().value()); as link) {
+              <a
+                class="link-do-campo"
+                aria-label="Abrir a cifra"
+                target="_blank"
+                rel="noopener"
+                [href]="link"
+              >
+                <mat-icon>open_in_new</mat-icon>
+              </a>
+            }
+          </app-campo>
+          <app-campo
+            rotulo="Referência"
+            opcional
+            dica="Uma gravação para o ministério ouvir."
+            [campo]="formulario.linkReferencia"
+          >
+            <input
+              appControle
+              type="url"
+              inputmode="url"
+              placeholder="https://"
+              [formField]="formulario.linkReferencia"
+            />
+            @if (linkValido(formulario.linkReferencia().value()); as link) {
+              <a
+                class="link-do-campo"
+                aria-label="Ouvir a referência"
+                target="_blank"
+                rel="noopener"
+                [href]="link"
+              >
+                <mat-icon>open_in_new</mat-icon>
+              </a>
+            }
+          </app-campo>
+        </section>
+
+        <section class="cartao-de-campos" aria-labelledby="titulo-tons">
+          <div class="titulo-do-cartao">
+            <h2 id="titulo-tons">Tons dos vocalistas</h2>
+            <p>Sem um tom próprio, vale o original.</p>
+          </div>
+          @if (tons().length === 0) {
+            <p class="dica-do-campo">Nenhum vocalista tem tom nesta música.</p>
+          } @else {
+            <div class="linhas">
+              @for (tom of tons(); track tom.ministeriadoId) {
+                <button
+                  type="button"
+                  class="linha-de-acao"
+                  [disabled]="ministerios.somenteLeitura()"
+                  (click)="abrirTom(tom)"
+                >
+                  <span class="avatar" aria-hidden="true">{{ iniciais(tom.nome) }}</span>
+                  <span class="textos-da-linha">
+                    {{ tom.nome }}
+                    @if (!ministerios.somenteLeitura()) {
+                      <small>Toque para mudar o tom</small>
+                    }
+                  </span>
+                  <span class="tom-em-linha">{{ tom.tom }}</span>
+                </button>
+              }
+            </div>
+          }
+          @if (nova() && tons().length > 0) {
+            <p class="dica-do-campo">Os tons são gravados junto com a música, no Salvar.</p>
+          }
+          @if (!ministerios.somenteLeitura()) {
+            <button mat-stroked-button type="button" (click)="abrirTom(null)">
+              <mat-icon>add</mat-icon>
+              Definir tom de um vocalista
+            </button>
+          }
+        </section>
+      </div>
+
+      <div class="coluna">
+        <section class="cartao-de-campos" aria-label="Observações">
+          <app-campo rotulo="Observações" opcional [campo]="formulario.observacoes">
+            <textarea
+              appControle
+              rows="3"
+              cdkTextareaAutosize
+              [formField]="formulario.observacoes"
+            ></textarea>
+          </app-campo>
+        </section>
+
+        @if (atual(); as salva) {
+          <section class="cartao-de-campos" aria-labelledby="titulo-historico">
+            <div class="titulo-do-cartao"><h2 id="titulo-historico">Histórico</h2></div>
+            @if (historico.isLoading() && execucoes().length === 0) {
+              <app-esqueleto [quantidade]="2" />
+            } @else if (execucoes().length === 0) {
+              <p class="dica-do-campo">Ainda não foi tocada em nenhuma escala realizada.</p>
+            } @else {
+              <mat-nav-list>
+                @for (execucao of execucoes(); track execucao.escalaId + '-' + execucao.ordem) {
+                  <a mat-list-item [routerLink]="['../../escalas', execucao.escalaId]">
+                    <span matListItemTitle>{{ execucao.titulo }}</span>
+                    <span matListItemLine>{{
+                      execucao.inicio | date: "EEE, dd/MM/yyyy 'às' HH:mm"
+                    }}</span>
+                    @if (detalheDaExecucao(execucao); as texto) {
+                      <span matListItemLine>{{ texto }}</span>
+                    }
+                  </a>
+                }
+              </mat-nav-list>
+              @if (historicoTemMais()) {
+                <button
+                  mat-stroked-button
+                  type="button"
+                  [disabled]="historico.isLoading()"
+                  (click)="carregarMaisHistorico()"
+                >
+                  Carregar mais
+                </button>
+              }
+            }
+          </section>
+
+          @if (!ministerios.somenteLeitura()) {
+            <section class="cartao-de-campos" aria-labelledby="titulo-situacao">
+              <div class="titulo-do-cartao"><h2 id="titulo-situacao">Situação</h2></div>
+              <div class="linhas">
+                <button
+                  type="button"
+                  class="linha-de-acao"
+                  [disabled]="alterandoStatus()"
+                  (click)="alternarStatus(salva)"
+                >
+                  @if (salva.ativa) {
+                    <mat-icon aria-hidden="true">pause_circle</mat-icon>
+                    <span class="textos-da-linha">
+                      Desativar
+                      <small>Sai da busca ao montar a escala.</small>
+                    </span>
+                  } @else {
+                    <mat-icon aria-hidden="true">play_circle</mat-icon>
+                    <span class="textos-da-linha">
+                      Ativar
+                      <small>Volta para a busca ao montar a escala.</small>
+                    </span>
+                  }
+                </button>
+                <button
+                  type="button"
+                  class="linha-de-acao perigo"
+                  [disabled]="!salva.podeExcluir"
+                  (click)="excluir(salva)"
+                >
+                  <mat-icon aria-hidden="true">delete</mat-icon>
+                  <span class="textos-da-linha">
+                    Excluir
+                    @if (!salva.podeExcluir) {
+                      <small
+                        >Está em alguma escala, então não pode ser excluída. Desative em vez
+                        disso.</small
+                      >
+                    }
+                  </span>
+                </button>
+              </div>
+            </section>
+          }
         }
-        @if (musica.linkReferencia) {
-          <a mat-stroked-button [href]="musica.linkReferencia" target="_blank" rel="noopener">
-            <mat-icon>play_circle</mat-icon>
-            Ouvir a referência
-          </a>
-        }
-      </nav>
-    }
-  }
-
-  <form novalidate (submit)="salvar($event)">
-    <mat-form-field>
-      <mat-label>Título</mat-label>
-      <input matInput autocomplete="off" [formField]="formulario.titulo" />
-      @for (erro of formulario.titulo().errors(); track erro.kind) {
-        <mat-error>{{ erro.message }}</mat-error>
-      }
-    </mat-form-field>
-
-    <mat-form-field>
-      <mat-label>Artista</mat-label>
-      <input matInput autocomplete="off" [formField]="formulario.artista" />
-      @for (erro of formulario.artista().errors(); track erro.kind) {
-        <mat-error>{{ erro.message }}</mat-error>
-      }
-    </mat-form-field>
-
-    <mat-form-field>
-      <mat-label>Tom original</mat-label>
-      <input
-        matInput
-        autocomplete="off"
-        autocapitalize="characters"
-        [formField]="formulario.tomOriginal"
-      />
-      <mat-hint>G, F#m, Bb...</mat-hint>
-      @for (erro of formulario.tomOriginal().errors(); track erro.kind) {
-        <mat-error>{{ erro.message }}</mat-error>
-      }
-    </mat-form-field>
-
-    <mat-form-field>
-      <mat-label>Link da cifra</mat-label>
-      <input matInput type="url" inputmode="url" [formField]="formulario.linkCifra" />
-      @for (erro of formulario.linkCifra().errors(); track erro.kind) {
-        <mat-error>{{ erro.message }}</mat-error>
-      }
-    </mat-form-field>
-
-    <mat-form-field>
-      <mat-label>Link de referência</mat-label>
-      <input matInput type="url" inputmode="url" [formField]="formulario.linkReferencia" />
-      <mat-hint>Uma gravação para o ministério ouvir.</mat-hint>
-      @for (erro of formulario.linkReferencia().errors(); track erro.kind) {
-        <mat-error>{{ erro.message }}</mat-error>
-      }
-    </mat-form-field>
-
-    <fieldset class="temas" [disabled]="ministerios.somenteLeitura()">
-      <legend>Temas</legend>
-      <mat-chip-listbox
-        multiple
-        aria-label="Temas"
-        [value]="formulario.temaIds().value()"
-        [disabled]="ministerios.somenteLeitura()"
-        (change)="marcarTemas($event.value)"
-      >
-        @for (tema of opcoesDeTema(); track tema.id) {
-          <mat-chip-option [value]="tema.id">{{ tema.nome }}</mat-chip-option>
-        }
-      </mat-chip-listbox>
-    </fieldset>
-
-    <mat-form-field>
-      <mat-label>Observações</mat-label>
-      <textarea
-        matInput
-        rows="3"
-        cdkTextareaAutosize
-        [formField]="formulario.observacoes"
-      ></textarea>
-      @for (erro of formulario.observacoes().errors(); track erro.kind) {
-        <mat-error>{{ erro.message }}</mat-error>
-      }
-    </mat-form-field>
+      </div>
+    </div>
 
     @for (erro of formulario().errors(); track $index) {
       <p class="erro-formulario" role="alert">{{ erro.message }}</p>
     }
 
     @if (!ministerios.somenteLeitura()) {
-      <div class="barra-salvar">
-        <button mat-flat-button type="submit" [disabled]="formulario().submitting()">Salvar</button>
+      <div class="botoes">
+        <a mat-stroked-button class="cancelar" routerLink="..">Cancelar</a>
+        <app-botao-salvar [salvando]="formulario().submitting()" />
       </div>
     }
   </form>
-
-  @if (nova() || atual()) {
-    <section class="secao cartao" aria-labelledby="titulo-tons">
-      <h2 id="titulo-tons">Tons dos vocalistas</h2>
-      @if (tons().length === 0) {
-        <p class="dica">Nenhum vocalista tem tom nesta música. Sem ele, vale o tom original.</p>
-      } @else {
-        <mat-action-list>
-          @for (tom of tons(); track tom.ministeriadoId) {
-            <button
-              mat-list-item
-              type="button"
-              [disabled]="ministerios.somenteLeitura()"
-              (click)="abrirTom(tom)"
-            >
-              <span matListItemTitle>{{ tom.nome }}</span>
-              <span matListItemMeta
-                ><span class="tom">{{ tom.tom }}</span></span
-              >
-            </button>
-          }
-        </mat-action-list>
-      }
-      @if (nova() && tons().length > 0) {
-        <p class="dica">Os tons são gravados junto com a música, no Salvar.</p>
-      }
-      @if (!ministerios.somenteLeitura()) {
-        <button mat-stroked-button type="button" (click)="abrirTom(null)">
-          <mat-icon>add</mat-icon>
-          Definir tom de um vocalista
-        </button>
-      }
-    </section>
-  }
-
-  @if (atual(); as musica) {
-    <section class="secao cartao" aria-labelledby="titulo-historico">
-      <h2 id="titulo-historico">Histórico</h2>
-      @if (historico.isLoading() && execucoes().length === 0) {
-        <app-esqueleto [quantidade]="2" />
-      } @else if (execucoes().length === 0) {
-        <p class="dica">Ainda não foi tocada em nenhuma escala realizada.</p>
-      } @else {
-        <mat-nav-list>
-          @for (execucao of execucoes(); track execucao.escalaId + '-' + execucao.ordem) {
-            <a mat-list-item [routerLink]="['../../escalas', execucao.escalaId]">
-              <span matListItemTitle>{{ execucao.titulo }}</span>
-              <span matListItemLine>{{
-                execucao.inicio | date: "EEE, dd/MM/yyyy 'às' HH:mm"
-              }}</span>
-              @if (detalheDaExecucao(execucao); as texto) {
-                <span matListItemLine>{{ texto }}</span>
-              }
-            </a>
-          }
-        </mat-nav-list>
-        @if (historicoTemMais()) {
-          <button
-            mat-stroked-button
-            type="button"
-            class="carregar-mais"
-            [disabled]="historico.isLoading()"
-            (click)="carregarMaisHistorico()"
-          >
-            Carregar mais
-          </button>
-        }
-      }
-    </section>
-
-    @if (!ministerios.somenteLeitura()) {
-      <section class="outras-acoes" aria-label="Outras ações">
-        <button
-          mat-stroked-button
-          type="button"
-          [disabled]="alterandoStatus()"
-          (click)="alternarStatus(musica)"
-        >
-          {{ musica.ativa ? 'Desativar' : 'Ativar' }}
-        </button>
-        @if (musica.podeExcluir) {
-          <button mat-button type="button" class="excluir" (click)="excluir(musica)">
-            Excluir
-          </button>
-        } @else {
-          <p class="dica">
-            Está em alguma escala, então não pode ser excluída. Desative em vez disso.
-          </p>
-        }
-      </section>
-    }
-  }
 }

@@ -1,17 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
 import { debounceTime } from 'rxjs';
 
 import type { Escala, Musica, MusicaDaEscala, MusicaDaEscalaSolicitada } from '../api/tipos';
 import { TemaApi } from '../tema/tema-api';
-import { MENSAGEM_DE_TOM_INVALIDO, normalizarTom, tomValido } from '../repertorio/tom';
+import { CampoDeTom } from '../repertorio/campo-de-tom';
 import { MusicaApi } from '../repertorio/musica-api';
+import { BotaoSalvar } from '../shared/botao-salvar';
+import { CabecalhoDaFolha } from '../shared/cabecalho-da-folha';
+import { Campo, Controle } from '../shared/campo';
 import { ErroApi } from '../shared/erro-api';
 import { EscalaApi } from './escala-api';
 
@@ -36,23 +36,27 @@ export function pedidoDe(musica: MusicaDaEscala): MusicaDaEscalaSolicitada {
   };
 }
 
+/** Quantas músicas aparecem de uma vez; as outras, pela busca. */
+const MAXIMO_NA_LISTA = 3;
+
 /**
- * Uma música da escala, em folha inferior: escolher a música (busca no repertório), o tema,
+ * Uma música da escala, em folha: escolher a música (busca no repertório), o tema,
  * o vocalista e o tom. Como o backend só recebe a lista inteira, salvar manda todas, com esta
  * no lugar dela (ou no fim).
  */
 @Component({
   selector: 'app-musica-da-escala-folha',
   imports: [
-    MatAutocompleteModule,
+    BotaoSalvar,
+    CabecalhoDaFolha,
+    Campo,
+    CampoDeTom,
+    Controle,
     MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
+    MatIconModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './musica-da-escala-folha.html',
-  styleUrl: '../shared/folha.scss',
 })
 export class MusicaDaEscalaFolha {
   protected readonly dados = inject<DadosDaFolhaDeMusica>(MAT_BOTTOM_SHEET_DATA);
@@ -71,10 +75,19 @@ export class MusicaDaEscalaFolha {
   private readonly resultado = inject(MusicaApi).pagina(
     computed(() => ({ filtros: { busca: this.buscaAdiada().trim() || undefined }, pagina: 0 })),
   );
-  protected readonly encontradas = computed(() =>
-    this.resultado.hasValue() ? (this.resultado.value()?.conteudo ?? []) : [],
-  );
+  protected readonly carregando = this.resultado.isLoading;
   protected readonly escolhida = signal<Musica | null>(null);
+  /** As primeiras que a busca acha; a escolhida continua à vista, mesmo fora delas. */
+  protected readonly encontradas = computed(() => {
+    const pagina = this.resultado.hasValue() ? this.resultado.value() : undefined;
+    const escolhida = this.escolhida();
+    const mostradas = (pagina?.conteudo ?? []).slice(0, MAXIMO_NA_LISTA);
+    const escondidas = (pagina?.totalElementos ?? 0) - mostradas.length;
+    if (escolhida && !mostradas.some((musica) => musica.id === escolhida.id)) {
+      mostradas.unshift(escolhida);
+    }
+    return { mostradas, escondidas };
+  });
 
   protected readonly temaId = signal<number | null>(this.atual?.temaId ?? null);
   protected readonly vocalistaId = signal<number | null>(this.atual?.vocalistaId ?? null);
@@ -89,29 +102,35 @@ export class MusicaDaEscalaFolha {
     integrante.funcoes.some((funcao) => funcao.tipo === 'VOZ'),
   );
 
-  protected readonly tomInvalido = computed(() => !tomValido(this.tom()));
+  /** Sem tom escolhido: o do vocalista nesta música ou o original, como o backend resolve. */
+  protected readonly tomQueVale = computed(() => {
+    if (this.atual) {
+      return 'Automático';
+    }
+    const musica = this.escolhida();
+    const doVocalista = musica?.tonsVocalistas.find(
+      (tom) => tom.ministeriadoId === this.vocalistaId(),
+    );
+    if (doVocalista) {
+      return `${doVocalista.tom}, o tom de ${doVocalista.nome.split(' ')[0]}`;
+    }
+    return musica?.tomOriginal ? `${musica.tomOriginal}, o tom original` : 'Automático';
+  });
   protected readonly salvando = signal(false);
   protected readonly erro = signal<string | null>(null);
 
-  protected nomeDaMusica(musica: Musica | null): string {
-    return musica ? musica.titulo : '';
-  }
-
-  protected async salvar(): Promise<void> {
+  protected async salvar(evento: Event): Promise<void> {
+    evento.preventDefault();
     const musicaId = this.atual?.musicaId ?? this.escolhida()?.id;
     if (musicaId === undefined) {
       this.erro.set('Escolha a música.');
-      return;
-    }
-    if (this.tomInvalido()) {
-      this.erro.set(MENSAGEM_DE_TOM_INVALIDO);
       return;
     }
     const pedido: MusicaDaEscalaSolicitada = {
       musicaId,
       temaId: this.temaId(),
       vocalistaId: this.vocalistaId(),
-      tom: this.tom().trim() ? normalizarTom(this.tom()) : null,
+      tom: this.tom() || null,
     };
     const lista = this.dados.escala.musicas.map(pedidoDe);
     if (this.atual) {

@@ -20,11 +20,7 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import type {
@@ -37,6 +33,9 @@ import type {
 import { MinisterioAtual } from '../core/ministerio-atual';
 import { FuncaoApi } from '../funcao/funcao-api';
 import { Avisos } from '../shared/avisos';
+import { BotaoSalvar } from '../shared/botao-salvar';
+import { CabecalhoDoFormulario } from '../shared/cabecalho-do-formulario';
+import { Campo, Controle } from '../shared/campo';
 import { ChipDeStatus } from '../shared/chip-de-status';
 import { Confirmacao } from '../shared/confirmacao';
 import { errosDaApi } from '../shared/erros-de-formulario';
@@ -76,22 +75,22 @@ function modeloDe(ministeriado: Ministeriado | undefined): Modelo {
 @Component({
   selector: 'app-ministeriado-page',
   imports: [
+    BotaoSalvar,
+    CabecalhoDoFormulario,
+    Campo,
     ChipDeStatus,
+    Controle,
     Esqueleto,
     EstadoVazio,
     FormField,
     MatButtonModule,
-    MatButtonToggleModule,
-    MatCheckboxModule,
-    MatFormFieldModule,
     MatIconModule,
-    MatInputModule,
     RouterLink,
     TextFieldModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ministeriado-page.html',
-  styleUrls: ['../shared/formulario-page.scss', './ministeriado-page.scss'],
+  styleUrl: './ministeriado-page.scss',
 })
 export class MinisteriadoPage {
   private readonly api = inject(MinisteriadoApi);
@@ -118,7 +117,10 @@ export class MinisteriadoPage {
     this.ministeriado.hasValue() ? this.ministeriado.value() : undefined,
   );
   private readonly todasAsFuncoes = inject(FuncaoApi).lista(signal(undefined));
-  protected readonly rotuloDoTipo = ROTULO_DO_TIPO_MINISTERIADO;
+  protected readonly tipos = Object.entries(ROTULO_DO_TIPO_MINISTERIADO) as [
+    TipoMinisteriado,
+    string,
+  ][];
   protected readonly alterandoStatus = signal(false);
 
   private readonly modelo = linkedSignal(() =>
@@ -239,6 +241,7 @@ export class MinisteriadoPage {
         'O cadastro, as funções e os tons dele somem deste ministério. Para só tirar das ' +
         'próximas escalas, inative em vez disso.',
       acao: 'Excluir',
+      perigo: true,
     });
     if (!confirmou) {
       return;

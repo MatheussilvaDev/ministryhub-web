@@ -11,10 +11,12 @@ import {
 } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
 
 import type { Tema } from '../api/tipos';
+import { BotaoSalvar } from '../shared/botao-salvar';
+import { CabecalhoDaFolha } from '../shared/cabecalho-da-folha';
+import { Campo, Controle } from '../shared/campo';
 import { errosDaApi } from '../shared/erros-de-formulario';
 import { TemaApi } from './tema-api';
 
@@ -32,10 +34,17 @@ export type ResultadoDaFolhaDeTema = 'salvo' | 'alternarStatus' | 'excluir';
 /** Formulário de tema em folha inferior. */
 @Component({
   selector: 'app-tema-folha',
-  imports: [FormField, MatButtonModule, MatFormFieldModule, MatInputModule],
+  imports: [
+    BotaoSalvar,
+    CabecalhoDaFolha,
+    Campo,
+    Controle,
+    FormField,
+    MatButtonModule,
+    MatIconModule,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tema-folha.html',
-  styleUrl: '../shared/folha.scss',
 })
 export class TemaFolha {
   protected readonly dados = inject<DadosDaFolhaDeTema>(MAT_BOTTOM_SHEET_DATA);
@@ -57,6 +66,10 @@ export class TemaFolha {
       min(campo.ordem, 0, { message: 'A ordem não pode ser negativa.' });
     },
   );
+
+  protected mudarOrdem(passo: number): void {
+    this.formulario.ordem().value.update((ordem) => Math.max(0, (ordem ?? 0) + passo));
+  }
 
   protected salvar(evento: Event): void {
     evento.preventDefault();

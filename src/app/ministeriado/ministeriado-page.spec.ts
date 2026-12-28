@@ -8,7 +8,16 @@ import { FuncaoApi } from '../funcao/funcao-api';
 import { Avisos } from '../shared/avisos';
 import { Confirmacao } from '../shared/confirmacao';
 import { ErroApi } from '../shared/erro-api';
-import { umaFuncao, umMinisteriado, umMinisterio, umRecurso } from '../testes';
+import {
+  acaoEmLinha,
+  campoPorRotulo as campo,
+  digitar,
+  tocarOpcao as marcar,
+  umaFuncao,
+  umMinisteriado,
+  umMinisterio,
+  umRecurso,
+} from '../testes';
 import { MinisteriadoApi } from './ministeriado-api';
 import { MinisteriadoPage } from './ministeriado-page';
 
@@ -55,25 +64,6 @@ describe('MinisteriadoPage', () => {
     return { fixture, tela: fixture.nativeElement as HTMLElement };
   }
 
-  function campo(tela: HTMLElement, rotulo: string) {
-    return [...tela.querySelectorAll('mat-form-field')]
-      .find((c) => c.querySelector('mat-label')?.textContent?.includes(rotulo))!
-      .querySelector<HTMLInputElement>('input, textarea')!;
-  }
-
-  function digitar(tela: HTMLElement, rotulo: string, valor: string) {
-    const alvo = campo(tela, rotulo);
-    alvo.value = valor;
-    alvo.dispatchEvent(new Event('input'));
-  }
-
-  function marcar(tela: HTMLElement, funcao: string) {
-    [...tela.querySelectorAll('mat-checkbox')]
-      .find((c) => c.textContent?.includes(funcao))!
-      .querySelector<HTMLInputElement>('input')!
-      .click();
-  }
-
   const botao = (tela: HTMLElement, texto: string) =>
     [...tela.querySelectorAll('button')].find((b) => b.textContent?.trim() === texto);
 
@@ -94,10 +84,7 @@ describe('MinisteriadoPage', () => {
     marcar(tela, 'Violão');
     marcar(tela, 'Voz');
     await fixture.whenStable();
-    tela
-      .querySelector('[aria-label="Situação em Voz"]')!
-      .querySelectorAll<HTMLButtonElement>('button')[1]
-      .click();
+    marcar(tela.querySelector('[aria-label="Situação em Voz"]')!, 'Em preparação');
     await salvar(tela, fixture);
 
     expect(api.criar).toHaveBeenCalledWith({
@@ -192,7 +179,7 @@ describe('MinisteriadoPage', () => {
     api.alterarStatus.mockResolvedValue(umMinisteriado({ status: 'INATIVO' }));
     const { tela, fixture } = await abrirTela('5');
 
-    botao(tela, 'Inativar')!.click();
+    acaoEmLinha(tela, 'Inativar')!.click();
     await fixture.whenStable();
 
     expect(confirmacao.perguntar).not.toHaveBeenCalled();
@@ -206,18 +193,18 @@ describe('MinisteriadoPage', () => {
     api.excluir.mockResolvedValue(undefined);
     const { tela, fixture } = await abrirTela('5');
 
-    botao(tela, 'Excluir')!.click();
+    acaoEmLinha(tela, 'Excluir')!.click();
     await fixture.whenStable();
 
     expect(api.excluir).toHaveBeenCalledWith(5);
     expect(avisos.sucesso).toHaveBeenCalledWith('Ministeriado excluído.');
   });
 
-  it('quem esta em escala nao tem o botao de excluir', async () => {
+  it('quem esta em escala tem o excluir desabilitado, com o motivo', async () => {
     detalhe.value.set(umMinisteriado({ podeExcluir: false }));
     const { tela } = await abrirTela('5');
 
-    expect(botao(tela, 'Excluir')).toBeUndefined();
+    expect(acaoEmLinha(tela, 'Excluir')!.disabled).toBe(true);
     expect(tela.textContent).toContain('Está em alguma escala');
   });
 
@@ -228,6 +215,6 @@ describe('MinisteriadoPage', () => {
 
     expect(tela.querySelector<HTMLInputElement>('input[autocomplete="name"]')!.disabled).toBe(true);
     expect(botao(tela, 'Salvar')).toBeUndefined();
-    expect(botao(tela, 'Inativar')).toBeUndefined();
+    expect(acaoEmLinha(tela, 'Inativar')).toBeUndefined();
   });
 });

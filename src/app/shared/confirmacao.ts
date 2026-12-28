@@ -7,16 +7,20 @@ import {
 } from '@angular/material/bottom-sheet';
 import { firstValueFrom } from 'rxjs';
 
+import { CabecalhoDaFolha } from './cabecalho-da-folha';
+
 export interface Pergunta {
   titulo: string;
   mensagem: string;
   /** Texto do botão que confirma, com o verbo da ação (ex.: "Inativar"). */
   acao: string;
+  /** Ação que apaga alguma coisa: o botão fica vermelho. */
+  perigo?: boolean;
 }
 
 /**
- * Pede confirmação antes de uma ação que muda algo importante. Abre como folha inferior
- * (bottom sheet), que no celular fica ao alcance do polegar.
+ * Pede confirmação antes de uma ação que muda algo importante. Abre como folha: no celular, ao
+ * alcance do polegar; no computador, uma janela no centro.
  */
 @Injectable({ providedIn: 'root' })
 export class Confirmacao {
@@ -32,29 +36,29 @@ export class Confirmacao {
 
 @Component({
   selector: 'app-confirmacao-folha',
-  imports: [MatButtonModule],
+  imports: [CabecalhoDaFolha, MatButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h2>{{ pergunta.titulo }}</h2>
-    <p>{{ pergunta.mensagem }}</p>
-    <div class="acoes">
-      <button mat-button type="button" (click)="responder(false)">Voltar</button>
-      <button mat-flat-button type="button" (click)="responder(true)">{{ pergunta.acao }}</button>
+    <div class="folha">
+      <app-cabecalho-da-folha [titulo]="pergunta.titulo" (fechar)="responder(false)" />
+      <p>{{ pergunta.mensagem }}</p>
+      <div class="botoes">
+        <button mat-stroked-button type="button" (click)="responder(false)">Voltar</button>
+        <button
+          mat-flat-button
+          type="button"
+          [class.perigo]="pergunta.perigo"
+          (click)="responder(true)"
+        >
+          {{ pergunta.acao }}
+        </button>
+      </div>
     </div>
   `,
   styles: `
-    h2 {
-      margin: 0.5rem 0;
-      font: var(--mat-sys-title-large);
-    }
-    .acoes {
-      display: flex;
-      justify-content: flex-end;
-      gap: 0.5rem;
-      padding-bottom: 0.5rem;
-    }
-    button {
-      min-height: 48px;
+    p {
+      margin: 0;
+      color: var(--mat-sys-secondary);
     }
   `,
 })

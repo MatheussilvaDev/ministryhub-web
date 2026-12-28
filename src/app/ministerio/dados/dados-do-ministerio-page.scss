@@ -1,7 +1,16 @@
-:host {
+:host,
+.colunas {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1rem;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 0.25rem 0.25rem;
 }
 
 h1 {
@@ -10,46 +19,32 @@ h1 {
   letter-spacing: -0.03em;
 }
 
-h2 {
-  margin: 0;
-  font: var(--mat-sys-title-medium);
-}
-
-.dados {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0;
-
-  div {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  dt {
-    color: var(--mat-sys-on-surface-variant);
-  }
-
-  dd {
-    margin: 0;
-    font: var(--mat-sys-title-medium);
+.travado {
+  mat-icon {
+    margin-left: auto;
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 1.25rem;
   }
 }
 
-form,
-.cadastros,
-.situacao {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
+@media (min-width: 960px) {
+  :host {
+    gap: 1.75rem;
+  }
 
-.situacao p {
-  margin: 0;
-}
+  header {
+    justify-content: flex-start;
+  }
 
-button {
-  align-self: flex-end;
-  min-height: 48px;
+  h1 {
+    font-size: 2.75rem;
+  }
+
+  .colunas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: start;
+  }
 }

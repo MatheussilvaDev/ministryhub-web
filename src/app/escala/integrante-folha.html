@@ -1,95 +1,128 @@
-<h2>{{ integrante ? integrante.nome : 'Escalar alguém' }}</h2>
+<form class="folha" novalidate (submit)="salvar($event)">
+  <app-cabecalho-da-folha
+    [titulo]="integrante?.nome ?? 'Escalar alguém'"
+    [subtitulo]="dados.escala.titulo"
+    [pessoa]="integrante?.nome"
+    (fechar)="fechar()"
+  />
 
-@if (integrante) {
-  <section aria-labelledby="titulo-confirmacao">
-    <h3 id="titulo-confirmacao">Confirmação</h3>
-    <mat-button-toggle-group
-      aria-labelledby="titulo-confirmacao"
-      hideSingleSelectionIndicator
-      [value]="confirmacao()"
-      [disabled]="salvando()"
-      (change)="escolherConfirmacao($event.value)"
-    >
-      <mat-button-toggle value="CONFIRMADO">Confirmado</mat-button-toggle>
-      <mat-button-toggle value="RECUSADO">Recusado</mat-button-toggle>
-      <mat-button-toggle value="PENDENTE">Pendente</mat-button-toggle>
-    </mat-button-toggle-group>
+  @if (integrante) {
+    <div class="grupo-de-campo">
+      <span class="rotulo-do-campo" id="rotulo-confirmacao">Confirmação</span>
+      <div class="segmentos" role="radiogroup" aria-labelledby="rotulo-confirmacao">
+        @for (opcao of confirmacoes; track opcao.valor) {
+          <label class="opcao" [class]="opcao.classe">
+            <input
+              type="radio"
+              name="confirmacao"
+              [checked]="confirmacao() === opcao.valor"
+              (change)="confirmacao.set(opcao.valor)"
+            />
+            {{ opcao.rotulo }}
+          </label>
+        }
+      </div>
+    </div>
     @if (confirmacao() === 'RECUSADO') {
-      <mat-form-field class="motivo">
-        <mat-label>Motivo (opcional)</mat-label>
+      <app-campo rotulo="Motivo" opcional>
         <input
           #campoMotivo
-          matInput
+          appControle
+          autocomplete="off"
           maxlength="200"
           [value]="motivo()"
           (input)="motivo.set(campoMotivo.value)"
         />
-      </mat-form-field>
-      <div class="acoes">
-        <button
-          mat-flat-button
-          type="button"
-          [disabled]="salvando()"
-          (click)="registrarConfirmacao()"
-        >
-          Registrar recusa
-        </button>
+      </app-campo>
+    }
+  } @else {
+    <div class="busca-e-opcoes">
+      <app-campo rotulo="Quem vai servir">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          #campoBusca
+          appControle
+          type="search"
+          autocomplete="off"
+          placeholder="Buscar pelo nome"
+          (input)="busca.set(campoBusca.value)"
+          (keydown.enter)="$event.preventDefault()"
+        />
+      </app-campo>
+      <div class="linhas" role="radiogroup" aria-label="Quem vai servir">
+        @for (ministeriado of encontrados().mostrados; track ministeriado.id) {
+          <label class="opcao linha">
+            <input
+              type="radio"
+              name="ministeriado"
+              [checked]="ministeriadoId() === ministeriado.id"
+              (change)="escolherMinisteriado(ministeriado.id)"
+            />
+            <span class="avatar" aria-hidden="true">{{ iniciais(ministeriado.nome) }}</span>
+            <span class="textos-da-linha">
+              {{ ministeriado.nome }}
+              <small>{{ funcoesDe(ministeriado) }}</small>
+            </span>
+            <span class="marcador"><mat-icon aria-hidden="true">check</mat-icon></span>
+          </label>
+        } @empty {
+          <p class="dica-do-campo">
+            {{
+              busca().trim()
+                ? 'Ninguém com esse nome fora da escala.'
+                : 'Todos os ministeriados ativos já estão na escala.'
+            }}
+          </p>
+        }
+        @if (encontrados().escondidos > 0) {
+          <p class="dica-do-campo">
+            Mais {{ encontrados().escondidos }} fora da lista. Busque pelo nome para achar.
+          </p>
+        }
       </div>
-    }
-  </section>
-}
-
-@if (!soConfirmacao) {
-  <section aria-labelledby="titulo-funcoes">
-    @if (!integrante) {
-      <mat-form-field>
-        <mat-label>Ministeriado</mat-label>
-        <mat-select
-          [value]="ministeriadoId()"
-          (selectionChange)="escolherMinisteriado($event.value)"
-        >
-          @for (ministeriado of disponiveis; track ministeriado.id) {
-            <mat-option [value]="ministeriado.id">{{ ministeriado.nome }}</mat-option>
-          }
-        </mat-select>
-        <mat-hint>Ministeriados ativos que ainda não estão na escala.</mat-hint>
-      </mat-form-field>
-    }
-
-    @if (ministeriadoId() !== null) {
-      <h3 id="titulo-funcoes">Funções nesta escala</h3>
-      @for (funcao of opcoes(); track funcao.id) {
-        <mat-checkbox
-          [checked]="funcaoIds().includes(funcao.id)"
-          (change)="marcar(funcao.id, $event.checked)"
-        >
-          {{ funcao.nome }}
-          @if (funcao.tipoMinisteriado === 'PREPARACAO') {
-            <span class="preparacao">(em preparação)</span>
-          }
-        </mat-checkbox>
-      }
-    }
-  </section>
-}
-
-@if (erro(); as mensagem) {
-  <p class="erro-formulario" role="alert">{{ mensagem }}</p>
-}
-
-<div class="acoes">
-  <button mat-button type="button" (click)="fechar()">Voltar</button>
-  @if (!soConfirmacao) {
-    <button mat-flat-button type="button" [disabled]="salvando()" (click)="salvarFuncoes()">
-      {{ integrante ? 'Salvar funções' : 'Escalar' }}
-    </button>
+    </div>
   }
-</div>
 
-@if (integrante && !soConfirmacao) {
-  <div class="acoes-secundarias">
-    <button mat-button type="button" class="excluir" (click)="fechar({ acao: 'remover' })">
-      Tirar da escala
-    </button>
+  @if (!soConfirmacao && ministeriadoId() !== null) {
+    <div class="grupo-de-campo">
+      <span class="rotulo-do-campo" id="rotulo-funcoes">Funções nesta escala</span>
+      <div class="pilulas" role="group" aria-labelledby="rotulo-funcoes">
+        @for (funcao of opcoes(); track funcao.id) {
+          <label class="opcao">
+            <input
+              #marca
+              type="checkbox"
+              [checked]="funcaoIds().includes(funcao.id)"
+              (change)="marcar(funcao.id, marca.checked)"
+            />
+            <mat-icon aria-hidden="true">check</mat-icon>
+            {{ nomeComSituacao(funcao) }}
+          </label>
+        }
+      </div>
+    </div>
+  }
+
+  @if (erro(); as mensagem) {
+    <p class="erro-formulario" role="alert">{{ mensagem }}</p>
+  }
+
+  <div class="botoes">
+    <button mat-stroked-button type="button" class="cancelar" (click)="fechar()">Cancelar</button>
+    <app-botao-salvar [rotulo]="integrante ? 'Salvar' : 'Escalar'" [salvando]="salvando()" />
   </div>
-}
+
+  @if (integrante && !soConfirmacao) {
+    <div class="outras-acoes">
+      <button
+        type="button"
+        class="linha-de-acao perigo"
+        [disabled]="salvando()"
+        (click)="folha.dismiss({ acao: 'remover' })"
+      >
+        <mat-icon aria-hidden="true">delete</mat-icon>
+        Tirar da escala
+      </button>
+    </div>
+  }
+</form>

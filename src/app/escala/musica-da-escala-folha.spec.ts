@@ -4,12 +4,18 @@ import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bott
 import type { Tema, MusicaDaEscala, PaginaDeMusicas } from '../api/tipos';
 import { TemaApi } from '../tema/tema-api';
 import { MusicaApi } from '../repertorio/musica-api';
-import { umaEscala, umaMusica, umaPagina, umIntegrante, umRecurso } from '../testes';
+import { tocarOpcao, umaEscala, umaMusica, umaPagina, umIntegrante, umRecurso } from '../testes';
 import { EscalaApi } from './escala-api';
 import { type DadosDaFolhaDeMusica, MusicaDaEscalaFolha } from './musica-da-escala-folha';
 
 describe('MusicaDaEscalaFolha', () => {
   const api = { definirMusicas: vi.fn() };
+  const repertorio = umaMusica({
+    id: 9,
+    titulo: 'Noite de Paz',
+    tomOriginal: 'Bb',
+    tonsVocalistas: [{ ministeriadoId: 5, nome: 'Ana Souza', tom: 'A' }],
+  });
   const folha = { dismiss: vi.fn() };
   const item = (ordem: number, musicaId: number): MusicaDaEscala => ({
     ordem,
@@ -42,7 +48,7 @@ describe('MusicaDaEscalaFolha', () => {
         { provide: EscalaApi, useValue: api },
         {
           provide: MusicaApi,
-          useValue: { pagina: () => umRecurso<PaginaDeMusicas>(umaPagina([umaMusica({ id: 9 })])) },
+          useValue: { pagina: () => umRecurso<PaginaDeMusicas>(umaPagina([repertorio])) },
         },
         { provide: TemaApi, useValue: { lista: () => umRecurso<Tema[]>([]) } },
       ],
@@ -56,7 +62,7 @@ describe('MusicaDaEscalaFolha', () => {
         vocalistas: { nome: string }[];
         escolhida: { set(m: unknown): void };
         tom: { set(t: string): void };
-        salvar(): Promise<void>;
+        salvar(evento: Event): Promise<void>;
         tirar(): Promise<void>;
       },
     };
@@ -67,12 +73,12 @@ describe('MusicaDaEscalaFolha', () => {
     expect(folhaDeMusica.vocalistas.map((v) => v.nome)).toEqual(['Ana']);
   });
 
-  it('poe a musica escolhida no fim da lista, com o tom normalizado', async () => {
+  it('poe a musica escolhida no fim da lista', async () => {
     const { folhaDeMusica } = await abrir({ escala, musica: null });
 
     folhaDeMusica.escolhida.set(umaMusica({ id: 9 }));
-    folhaDeMusica.tom.set(' bB ');
-    await folhaDeMusica.salvar();
+    folhaDeMusica.tom.set('Bb');
+    await folhaDeMusica.salvar(new Event('submit'));
 
     expect(api.definirMusicas).toHaveBeenCalledWith(20, [
       { musicaId: 3, temaId: null, tom: 'G', vocalistaId: null },
@@ -86,7 +92,7 @@ describe('MusicaDaEscalaFolha', () => {
     const { folhaDeMusica } = await abrir({ escala, musica: escala.musicas[0] });
 
     folhaDeMusica.tom.set('');
-    await folhaDeMusica.salvar();
+    await folhaDeMusica.salvar(new Event('submit'));
     expect(api.definirMusicas).toHaveBeenLastCalledWith(20, [
       { musicaId: 3, temaId: null, tom: null, vocalistaId: null },
       { musicaId: 4, temaId: null, tom: 'G', vocalistaId: null },
@@ -98,16 +104,25 @@ describe('MusicaDaEscalaFolha', () => {
     ]);
   });
 
-  it('sem musica escolhida ou com tom invalido nao chama o backend', async () => {
+  it('sem musica escolhida nao chama o backend', async () => {
     const { folhaDeMusica, fixture, tela } = await abrir({ escala, musica: null });
 
-    await folhaDeMusica.salvar();
+    await folhaDeMusica.salvar(new Event('submit'));
     await fixture.whenStable();
     expect(tela.textContent).toContain('Escolha a música.');
-
-    folhaDeMusica.escolhida.set(umaMusica({ id: 9 }));
-    folhaDeMusica.tom.set('H');
-    await folhaDeMusica.salvar();
     expect(api.definirMusicas).not.toHaveBeenCalled();
+  });
+
+  it('mostra o tom que vale sem escolher: o do vocalista ou o original', async () => {
+    const { fixture, tela } = await abrir({ escala, musica: null });
+    const tom = () => tela.querySelector('app-campo-de-tom .controle')!.textContent;
+
+    tocarOpcao(tela, 'Noite de Paz');
+    await fixture.whenStable();
+    expect(tom()).toContain('Bb, o tom original');
+
+    tocarOpcao(tela, 'Ana');
+    await fixture.whenStable();
+    expect(tom()).toContain('A, o tom de Ana');
   });
 });

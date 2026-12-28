@@ -10,7 +10,15 @@ import { TemaApi } from '../tema/tema-api';
 import { Avisos } from '../shared/avisos';
 import { Confirmacao } from '../shared/confirmacao';
 import { ErroApi } from '../shared/erro-api';
-import { umaMusica, umaPagina, umMinisterio, umRecurso } from '../testes';
+import {
+  acaoEmLinha,
+  digitar,
+  tocarOpcao,
+  umaMusica,
+  umaPagina,
+  umMinisterio,
+  umRecurso,
+} from '../testes';
 import { MusicaApi } from './musica-api';
 import { MusicaPage } from './musica-page';
 
@@ -66,14 +74,6 @@ describe('MusicaPage', () => {
     return { fixture, tela: fixture.nativeElement as HTMLElement };
   }
 
-  function digitar(tela: HTMLElement, rotulo: string, valor: string) {
-    const campo = [...tela.querySelectorAll('mat-form-field')]
-      .find((c) => c.querySelector('mat-label')?.textContent?.trim() === rotulo)!
-      .querySelector<HTMLInputElement>('input, textarea')!;
-    campo.value = valor;
-    campo.dispatchEvent(new Event('input'));
-  }
-
   const botao = (tela: HTMLElement, texto: string) =>
     [...tela.querySelectorAll('button')].find((b) => b.textContent?.trim() === texto);
 
@@ -82,18 +82,20 @@ describe('MusicaPage', () => {
     await fixture.whenStable();
   }
 
-  it('cadastra com tom normalizado, temas e textos vazios como null', async () => {
+  it('cadastra com tom escolhido, temas e textos vazios como null', async () => {
     api.criar.mockResolvedValue(umaMusica());
     const { tela, fixture } = await abrirTela();
 
     expect(tela.textContent).not.toContain('Hino antigo');
     digitar(tela, 'Título', ' Noite de Paz ');
-    digitar(tela, 'Tom original', ' f#M ');
-    digitar(tela, 'Link da cifra', 'https://cifras.example/noite');
-    [...tela.querySelectorAll<HTMLElement>('mat-chip-option')]
-      .find((chip) => chip.textContent?.includes('Conversão'))!
-      .querySelector<HTMLButtonElement>('button')!
-      .click();
+    tela.querySelector<HTMLButtonElement>('button[aria-label^="Tom original"]')!.click();
+    await fixture.whenStable();
+    for (const parte of ['F', 'sustenido', 'Menor']) {
+      tocarOpcao(tela.querySelector('app-seletor-de-tom')!, parte);
+      await fixture.whenStable();
+    }
+    digitar(tela, 'Cifra', 'https://cifras.example/noite');
+    tocarOpcao(tela, 'Conversão');
     await salvar(tela, fixture);
 
     expect(api.criar).toHaveBeenCalledWith({
@@ -140,9 +142,7 @@ describe('MusicaPage', () => {
     await fixture.whenStable();
 
     folha.open.mockReturnValueOnce({ afterDismissed: () => of({ acao: 'remover' }) });
-    [...tela.querySelectorAll<HTMLButtonElement>('[mat-list-item]')]
-      .find((item) => item.textContent?.includes('Ana'))!
-      .click();
+    acaoEmLinha(tela, 'Ana')!.click();
     await fixture.whenStable();
 
     expect(confirmacao.perguntar).not.toHaveBeenCalled();
@@ -166,16 +166,14 @@ describe('MusicaPage', () => {
     expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['..', 12], expect.anything());
   });
 
-  it('recusa tom e link em formato errado antes de chamar o backend', async () => {
+  it('recusa link em formato errado antes de chamar o backend', async () => {
     const { tela, fixture } = await abrirTela();
 
     digitar(tela, 'Título', 'Santo');
-    digitar(tela, 'Tom original', 'H');
-    digitar(tela, 'Link de referência', 'youtube.com/x');
+    digitar(tela, 'Referência', 'youtube.com/x');
     await salvar(tela, fixture);
 
     expect(api.criar).not.toHaveBeenCalled();
-    expect(tela.textContent).toContain('Use uma nota de A a G');
     expect(tela.textContent).toContain('Use um link que comece com http:// ou https://.');
   });
 
@@ -214,7 +212,9 @@ describe('MusicaPage', () => {
     api.alterar.mockResolvedValue(umaMusica());
     const { tela, fixture } = await abrirTela('3');
 
-    const cifra = [...tela.querySelectorAll('a')].find((a) => a.textContent?.includes('cifra'))!;
+    const cifra = [...tela.querySelectorAll('a')].find(
+      (a) => a.getAttribute('aria-label') === 'Abrir a cifra',
+    )!;
     expect(cifra.getAttribute('href')).toBe('https://cifras.example/noite');
     expect(cifra.getAttribute('target')).toBe('_blank');
     expect(tela.textContent).toContain('Missa de Natal');
@@ -250,9 +250,7 @@ describe('MusicaPage', () => {
     api.removerTom.mockResolvedValue(undefined);
     const { tela, fixture } = await abrirTela('3');
 
-    [...tela.querySelectorAll<HTMLButtonElement>('[mat-list-item]')]
-      .find((item) => item.textContent?.includes('Ana'))!
-      .click();
+    acaoEmLinha(tela, 'Ana')!.click();
     await fixture.whenStable();
 
     expect(api.removerTom).toHaveBeenCalledWith(3, 8);
@@ -264,19 +262,19 @@ describe('MusicaPage', () => {
     api.alterarStatus.mockResolvedValue(umaMusica({ ativa: false }));
     const { tela, fixture } = await abrirTela('3');
 
-    botao(tela, 'Desativar')!.click();
+    acaoEmLinha(tela, 'Desativar')!.click();
     await fixture.whenStable();
 
     expect(api.alterarStatus).toHaveBeenCalledWith(3, false);
-    expect(botao(tela, 'Ativar')).toBeDefined();
+    expect(acaoEmLinha(tela, 'Ativar')).toBeDefined();
     expect(avisos.sucesso).toHaveBeenCalledWith('Música desativada.');
   });
 
-  it('musica em escala nao tem o botao de excluir', async () => {
+  it('musica em escala tem o excluir desabilitado, com o motivo', async () => {
     detalhe.value.set(umaMusica({ podeExcluir: false }));
     const { tela } = await abrirTela('3');
 
-    expect(botao(tela, 'Excluir')).toBeUndefined();
+    expect(acaoEmLinha(tela, 'Excluir')!.disabled).toBe(true);
     expect(tela.textContent).toContain('Está em alguma escala');
   });
 
@@ -286,7 +284,7 @@ describe('MusicaPage', () => {
     api.excluir.mockResolvedValue(undefined);
     const { tela, fixture } = await abrirTela('3');
 
-    botao(tela, 'Excluir')!.click();
+    acaoEmLinha(tela, 'Excluir')!.click();
     await fixture.whenStable();
 
     expect(api.excluir).toHaveBeenCalledWith(3);
@@ -299,7 +297,7 @@ describe('MusicaPage', () => {
     const { tela } = await abrirTela('3');
 
     expect(botao(tela, 'Salvar')).toBeUndefined();
-    expect(botao(tela, 'Desativar')).toBeUndefined();
+    expect(acaoEmLinha(tela, 'Desativar')).toBeUndefined();
     expect(botao(tela, 'add Definir tom de um vocalista')).toBeUndefined();
   });
 });

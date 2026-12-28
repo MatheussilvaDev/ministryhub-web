@@ -54,7 +54,7 @@ import { MusicasDaEscala } from './musicas-da-escala';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './escala-page.html',
-  styleUrls: ['../shared/formulario-page.scss', './escala-page.scss'],
+  styleUrl: './escala-page.scss',
 })
 export class EscalaPage {
   private readonly api = inject(EscalaApi);
@@ -142,6 +142,7 @@ export class EscalaPage {
       titulo: `Tirar ${integrante.nome} da escala?`,
       mensagem: 'As funções e a confirmação dele nesta escala se perdem.',
       acao: 'Tirar',
+      perigo: true,
     });
     if (!confirmou) {
       return;
@@ -195,6 +196,7 @@ export class EscalaPage {
       titulo: 'Cancelar a escala?',
       mensagem: 'Ela fica no histórico como cancelada e não aceita mais mudanças.',
       acao: 'Cancelar escala',
+      perigo: true,
     });
     if (confirmou) {
       await this.executar(async () => {
@@ -209,6 +211,7 @@ export class EscalaPage {
       titulo: `Excluir ${escala.titulo}?`,
       mensagem: 'O rascunho, os integrantes e as músicas dele somem.',
       acao: 'Excluir',
+      perigo: true,
     });
     if (confirmou) {
       await this.executar(async () => {

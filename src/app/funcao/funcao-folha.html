@@ -1,48 +1,74 @@
-<h2>{{ dados.funcao ? 'Editar função' : 'Nova função' }}</h2>
+<form class="folha" novalidate (submit)="salvar($event)">
+  <app-cabecalho-da-folha
+    [titulo]="dados.funcao ? 'Editar função' : 'Nova função'"
+    (fechar)="fechar()"
+  />
 
-@if (dados.somenteLeitura) {
-  <p class="aviso-leitura">Ministério inativo: só leitura.</p>
-}
+  @if (dados.somenteLeitura) {
+    <p class="aviso-leitura">Ministério inativo: só leitura.</p>
+  }
 
-<form novalidate (submit)="salvar($event)">
-  <mat-form-field>
-    <mat-label>Nome</mat-label>
-    <input matInput [formField]="formulario.nome" />
-    @for (erro of formulario.nome().errors(); track erro.kind) {
-      <mat-error>{{ erro.message }}</mat-error>
-    }
-  </mat-form-field>
+  <app-campo rotulo="Nome" [campo]="formulario.nome">
+    <input
+      appControle
+      cdkFocusInitial
+      autocomplete="off"
+      placeholder="Violino"
+      [formField]="formulario.nome"
+    />
+  </app-campo>
 
-  <mat-form-field>
-    <mat-label>Tipo</mat-label>
-    <mat-select [formField]="formulario.tipo">
-      @for (tipo of tipos; track tipo[0]) {
-        <mat-option [value]="tipo[0]">{{ tipo[1] }}</mat-option>
+  <fieldset class="grupo-de-campo">
+    <legend class="so-leitor">Tipo</legend>
+    <span class="rotulo-do-campo" aria-hidden="true">Tipo</span>
+    <div class="linhas">
+      @for (tipo of tipos; track tipo.valor) {
+        <label class="opcao linha">
+          <input type="radio" [value]="tipo.valor" [formField]="formulario.tipo" />
+          <span class="icone"
+            ><mat-icon aria-hidden="true">{{ tipo.icone }}</mat-icon></span
+          >
+          <span class="textos-da-linha">
+            {{ tipo.rotulo }}
+            <small>{{ tipo.explicacao }}</small>
+          </span>
+          <span class="marcador"><mat-icon aria-hidden="true">check</mat-icon></span>
+        </label>
       }
-    </mat-select>
-    <mat-hint>Voz habilita a pessoa como vocalista nas escalas.</mat-hint>
-    @for (erro of formulario.tipo().errors(); track erro.kind) {
-      <mat-error>{{ erro.message }}</mat-error>
+    </div>
+    @if (formulario.tipo().touched()) {
+      @for (erro of formulario.tipo().errors(); track erro.kind) {
+        <p class="erro-do-campo" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          <span>{{ erro.message }}</span>
+        </p>
+      }
     }
-  </mat-form-field>
+  </fieldset>
 
   @for (erro of formulario().errors(); track $index) {
     <p class="erro-formulario" role="alert">{{ erro.message }}</p>
   }
 
-  <div class="acoes">
-    <button mat-button type="button" (click)="fechar()">Voltar</button>
-    @if (!dados.somenteLeitura) {
-      <button mat-flat-button type="submit" [disabled]="formulario().submitting()">Salvar</button>
-    }
-  </div>
-</form>
+  @if (!dados.somenteLeitura) {
+    <div class="botoes">
+      <button mat-stroked-button type="button" class="cancelar" (click)="fechar()">Cancelar</button>
+      <app-botao-salvar [salvando]="formulario().submitting()" />
+    </div>
+  }
 
-@if (dados.funcao && !dados.somenteLeitura) {
-  <div class="acoes-secundarias">
-    <button mat-button type="button" (click)="fechar('alternarStatus')">
-      {{ dados.funcao.ativa ? 'Desativar' : 'Ativar' }}
-    </button>
-    <button mat-button type="button" class="excluir" (click)="fechar('excluir')">Excluir</button>
-  </div>
-}
+  @if (dados.funcao && !dados.somenteLeitura) {
+    <div class="outras-acoes">
+      <button type="button" class="linha-de-acao" (click)="fechar('alternarStatus')">
+        <mat-icon aria-hidden="true">{{
+          dados.funcao.ativa ? 'pause_circle' : 'play_circle'
+        }}</mat-icon>
+        {{ dados.funcao.ativa ? 'Desativar' : 'Ativar' }}
+      </button>
+      <button type="button" class="linha-de-acao perigo" (click)="fechar('excluir')">
+        <mat-icon aria-hidden="true">delete</mat-icon>
+        Excluir
+      </button>
+    </div>
+  }
+</form>

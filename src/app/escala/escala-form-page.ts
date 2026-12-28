@@ -1,4 +1,5 @@
 import { TextFieldModule } from '@angular/cdk/text-field';
+import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -17,18 +18,19 @@ import {
   submit,
 } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import type { Escala, SalvarEscala } from '../api/tipos';
 import { MinisterioAtual } from '../core/ministerio-atual';
 import { Avisos } from '../shared/avisos';
+import { BotaoSalvar } from '../shared/botao-salvar';
+import { CabecalhoDoFormulario } from '../shared/cabecalho-do-formulario';
+import { Campo, Controle } from '../shared/campo';
 import { errosDaApi } from '../shared/erros-de-formulario';
 import { Esqueleto } from '../shared/esqueleto';
 import { EstadoVazio } from '../shared/estado-vazio';
-import { hojeNoMinisterio, inicioEFim, partesDe } from './datas';
+import { hojeNoMinisterio, inicioEFim, intervaloFalado, partesDe } from './datas';
 import { EscalaApi } from './escala-api';
 
 /** O que o formulário edita: a data e os horários separados, como os campos do celular. */
@@ -70,19 +72,22 @@ function modeloDe(escala: Escala | undefined): Modelo {
 @Component({
   selector: 'app-escala-form-page',
   imports: [
+    BotaoSalvar,
+    CabecalhoDoFormulario,
+    Campo,
+    Controle,
+    DatePipe,
     Esqueleto,
     EstadoVazio,
     FormField,
     MatButtonModule,
-    MatFormFieldModule,
     MatIconModule,
-    MatInputModule,
     RouterLink,
     TextFieldModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './escala-form-page.html',
-  styleUrl: '../shared/formulario-page.scss',
+  styleUrl: './escala-form-page.scss',
 })
 export class EscalaFormPage {
   private readonly api = inject(EscalaApi);
@@ -136,6 +141,30 @@ export class EscalaFormPage {
     const { horaInicio, horaFim } = this.modelo();
     return horaInicio !== '' && horaFim !== '' && horaFim <= horaInicio;
   });
+
+  /** O início e o fim escolhidos, para o resumo por extenso; `null` enquanto falta algum. */
+  protected readonly periodo = computed(() => {
+    const { data, horaInicio, horaFim } = this.modelo();
+    return data && horaInicio && horaFim ? inicioEFim(data, horaInicio, horaFim) : null;
+  });
+
+  /** A linha embaixo do título: o próximo passo ou o que ainda dá para mudar. */
+  protected readonly explicacao = computed(() => {
+    if (this.nova()) {
+      return 'Depois de criar, você escala as pessoas e põe as músicas.';
+    }
+    if (this.cancelada()) {
+      return 'Escala cancelada: só leitura.';
+    }
+    return this.realizada()
+      ? 'Esta escala já aconteceu: só as observações podem mudar.'
+      : undefined;
+  });
+
+  /** `19h às 21h`. */
+  protected horario({ inicio, fim }: { inicio: string; fim: string }): string {
+    return intervaloFalado(inicio, fim);
+  }
 
   protected salvar(evento: Event): void {
     evento.preventDefault();

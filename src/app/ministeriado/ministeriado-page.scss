@@ -1,31 +1,25 @@
-.funcoes {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin: 0 0 0.5rem;
-  padding: 0;
-  border: none;
-
-  legend {
-    margin-bottom: 0.25rem;
-    font: var(--mat-sys-title-small);
-  }
-}
-
+// Uma função por bloco branco; a situação aparece embaixo quando ela está marcada.
 .funcao {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem 0.5rem;
-  min-height: 48px;
-  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  padding: 0.25rem;
+  border-radius: var(--mh-raio-item);
+  background: var(--mat-sys-surface);
 
-  mat-button-toggle {
-    min-height: 40px;
+  > .opcao {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 52px;
+    padding: 0 0.75rem;
+    border-radius: 16px;
+    font-weight: 600;
+  }
+
+  .segmentos {
+    margin: 0 0.375rem 0.375rem;
   }
 }
 
 .desativada {
   color: var(--mat-sys-on-surface-variant);
+  font-weight: 400;
 }

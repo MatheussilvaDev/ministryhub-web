@@ -1,18 +1,15 @@
-import { normalizarTom, tomValido } from './tom';
+import { montarTom, partesDoTom } from './tom';
 
 describe('tom', () => {
-  it('normaliza como o backend', () => {
-    expect(normalizarTom(' c#M ')).toBe('C#m');
-    expect(normalizarTom('BB')).toBe('Bb');
-    expect(normalizarTom('f # m')).toBe('F#m');
+  it('separa a nota, o acidente e o modo', () => {
+    expect(partesDoTom('G')).toEqual({ nota: 'G', acidente: '', menor: false });
+    expect(partesDoTom('Bbm')).toEqual({ nota: 'B', acidente: 'b', menor: true });
+    expect(partesDoTom('')).toBeNull();
   });
 
-  it('aceita vazio e tons validos e recusa o resto', () => {
-    for (const tom of ['', ' ', 'G', 'f#m', 'Bb', 'C#M']) {
-      expect(tomValido(tom), tom).toBe(true);
-    }
-    for (const tom of ['H', 'G7', 'Do', 'C##', 'mC']) {
-      expect(tomValido(tom), tom).toBe(false);
+  it('monta de volta o mesmo tom', () => {
+    for (const tom of ['C', 'F#', 'Bb', 'Em', 'C#m']) {
+      expect(montarTom(partesDoTom(tom)!), tom).toBe(tom);
     }
   });
 });

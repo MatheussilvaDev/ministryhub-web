@@ -1,19 +1,26 @@
+/** Um tom separado no que se escolhe na tela: `Bbm` é nota B, acidente b, modo menor. */
+export interface PartesDoTom {
+  nota: string;
+  acidente: '' | 'b' | '#';
+  menor: boolean;
+}
+
 /** O mesmo padrão do backend (`Tom.PADRAO`): nota de A a G, `#` ou `b`, e `m` para menor. */
-const PADRAO = /^[A-G](#|b)?m?$/;
+const PADRAO = /^([A-G])(#|b)?(m)?$/;
 
-/**
- * Normaliza como o backend: tira os espaços, nota em maiúscula e o resto em minúsculas
- * (" c#M " vira "C#m"). Assim a validação do formulário aceita o que o backend aceita.
- */
-export function normalizarTom(texto: string): string {
-  const semEspacos = texto.replace(/\s+/g, '');
-  return semEspacos.charAt(0).toUpperCase() + semEspacos.slice(1).toLowerCase();
+/** As partes de um tom, ou `null` se não há tom. */
+export function partesDoTom(tom: string): PartesDoTom | null {
+  const partes = PADRAO.exec(tom);
+  return (
+    partes && {
+      nota: partes[1],
+      acidente: (partes[2] ?? '') as PartesDoTom['acidente'],
+      menor: partes[3] !== undefined,
+    }
+  );
 }
 
-/** Vazio conta como válido: quem exige o tom é o `required`. */
-export function tomValido(texto: string): boolean {
-  return texto.trim() === '' || PADRAO.test(normalizarTom(texto));
+/** O contrário de `partesDoTom`: monta o texto que o backend guarda. */
+export function montarTom({ nota, acidente, menor }: PartesDoTom): string {
+  return `${nota}${acidente}${menor ? 'm' : ''}`;
 }
-
-export const MENSAGEM_DE_TOM_INVALIDO =
-  'Use uma nota de A a G, com # ou b e m para menor (G, F#m, Bb).';

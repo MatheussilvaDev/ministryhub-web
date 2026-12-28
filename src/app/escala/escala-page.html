@@ -132,23 +132,11 @@
     @if (atual.status === 'RASCUNHO' || !atual.realizada) {
       <section class="outras-acoes" aria-label="Outras ações">
         @if (atual.status === 'RASCUNHO') {
-          <button
-            mat-button
-            type="button"
-            class="excluir"
-            [disabled]="ocupada()"
-            (click)="excluir(atual)"
-          >
+          <button mat-button type="button" [disabled]="ocupada()" (click)="excluir(atual)">
             Excluir rascunho
           </button>
         } @else {
-          <button
-            mat-stroked-button
-            type="button"
-            class="excluir"
-            [disabled]="ocupada()"
-            (click)="cancelar(atual)"
-          >
+          <button mat-stroked-button type="button" [disabled]="ocupada()" (click)="cancelar(atual)">
             Cancelar escala
           </button>
         }

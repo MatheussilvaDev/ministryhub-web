@@ -20,10 +20,7 @@ import {
 } from '@angular/forms/signals';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatButtonModule } from '@angular/material/button';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { MatListModule } from '@angular/material/list';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -38,13 +35,17 @@ import type {
 import { MinisterioAtual } from '../core/ministerio-atual';
 import { TemaApi } from '../tema/tema-api';
 import { Avisos } from '../shared/avisos';
+import { BotaoSalvar } from '../shared/botao-salvar';
+import { CabecalhoDoFormulario } from '../shared/cabecalho-do-formulario';
+import { Campo, Controle } from '../shared/campo';
 import { ChipDeStatus } from '../shared/chip-de-status';
 import { Confirmacao } from '../shared/confirmacao';
 import { errosDaApi } from '../shared/erros-de-formulario';
 import { Esqueleto } from '../shared/esqueleto';
 import { EstadoVazio } from '../shared/estado-vazio';
+import { iniciais } from '../shared/iniciais';
+import { CampoDeTom } from './campo-de-tom';
 import { MusicaApi } from './musica-api';
-import { MENSAGEM_DE_TOM_INVALIDO, normalizarTom, tomValido } from './tom';
 import { type DadosDaFolhaDeTom, type ResultadoDaFolhaDeTom, TomFolha } from './tom-folha';
 
 /** O que o formulário edita. Textos vazios viram `null` ao salvar. */
@@ -85,23 +86,24 @@ function ouNulo(texto: string): string | null {
 @Component({
   selector: 'app-musica-page',
   imports: [
+    BotaoSalvar,
+    CabecalhoDoFormulario,
+    Campo,
+    CampoDeTom,
     ChipDeStatus,
+    Controle,
     DatePipe,
     Esqueleto,
     EstadoVazio,
     FormField,
     MatButtonModule,
-    MatChipsModule,
-    MatFormFieldModule,
     MatIconModule,
-    MatInputModule,
     MatListModule,
     RouterLink,
     TextFieldModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './musica-page.html',
-  styleUrls: ['../shared/formulario-page.scss', './musica-page.scss'],
 })
 export class MusicaPage {
   private readonly api = inject(MusicaApi);
@@ -129,6 +131,7 @@ export class MusicaPage {
     this.musica.hasValue() ? this.musica.value() : undefined,
   );
   private readonly temas = inject(TemaApi).lista(signal(undefined));
+  protected readonly iniciais = iniciais;
   protected readonly alterandoStatus = signal(false);
   /** No cadastro, os tons escolhidos esperam aqui e são gravados logo depois de criar a música. */
   protected readonly tonsNovos = signal<TomDoVocalista[]>([]);
@@ -146,9 +149,6 @@ export class MusicaPage {
     required(campo.titulo, { message: 'Informe o título.' });
     maxLength(campo.titulo, 150, { message: 'Use no máximo 150 caracteres.' });
     maxLength(campo.artista, 120, { message: 'Use no máximo 120 caracteres.' });
-    validate(campo.tomOriginal, ({ value }) =>
-      tomValido(value()) ? undefined : { kind: 'tom', message: MENSAGEM_DE_TOM_INVALIDO },
-    );
     for (const link of [campo.linkCifra, campo.linkReferencia]) {
       maxLength(link, 500, { message: 'Use no máximo 500 caracteres.' });
       validate(link, ({ value }) =>
@@ -169,8 +169,15 @@ export class MusicaPage {
     return this.temas.value().filter((tema) => tema.ativo || marcados.has(tema.id));
   });
 
-  protected marcarTemas(ids: number[]): void {
-    this.formulario.temaIds().value.set(ids);
+  protected marcarTema(id: number, marcado: boolean): void {
+    this.formulario
+      .temaIds()
+      .value.update((ids) => (marcado ? [...ids, id] : ids.filter((outro) => outro !== id)));
+  }
+
+  /** O endereço para abrir, se o que está no campo já é um link; senão, `null`. */
+  protected linkValido(texto: string): string | null {
+    return LINK.test(texto.trim()) ? texto.trim() : null;
   }
 
   protected salvar(evento: Event): void {
@@ -180,7 +187,7 @@ export class MusicaPage {
       const dados: SalvarMusica = {
         titulo: valor.titulo.trim(),
         artista: ouNulo(valor.artista),
-        tomOriginal: valor.tomOriginal.trim() ? normalizarTom(valor.tomOriginal) : null,
+        tomOriginal: valor.tomOriginal || null,
         linkCifra: ouNulo(valor.linkCifra),
         linkReferencia: ouNulo(valor.linkReferencia),
         temaIds: [...valor.temaIds],
@@ -258,6 +265,7 @@ export class MusicaPage {
       titulo: `Remover o tom de ${tom.nome}?`,
       mensagem: 'Nas próximas escalas, sem tom escolhido, vale o tom original da música.',
       acao: 'Remover',
+      perigo: true,
     });
     if (!confirmou) {
       return;
@@ -293,6 +301,7 @@ export class MusicaPage {
       titulo: `Excluir ${musica.titulo}?`,
       mensagem: 'A música e os tons dos vocalistas saem do repertório.',
       acao: 'Excluir',
+      perigo: true,
     });
     if (!confirmou) {
       return;

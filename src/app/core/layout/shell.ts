@@ -6,7 +6,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  type ActivatedRouteSnapshot,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { filter, map } from 'rxjs';
 
 import { MinisterioAtual } from '../ministerio-atual';
@@ -60,6 +67,18 @@ export class Shell {
     { initialValue: this.router.url },
   );
 
+  /**
+   * Formulário em tela inteira (`data: { formulario: true }` na rota): no celular o topo e a
+   * barra de navegação saem, e o formulário põe o voltar em cima e o salvar embaixo.
+   */
+  protected readonly emFormulario = toSignal(
+    this.router.events.pipe(
+      filter((evento) => evento instanceof NavigationEnd),
+      map(() => this.rotaAberta().data['formulario'] === true),
+    ),
+    { initialValue: false },
+  );
+
   /** Os cadastros abrem pela tela Ministério, que fica destacada na barra inferior. */
   protected readonly emCadastro = computed(() => {
     const caminho = this.url().split('?')[0];
@@ -72,6 +91,14 @@ export class Shell {
   protected readonly inicial = computed(() =>
     (this.ministerios.atual()?.nome ?? '').trim().charAt(0).toUpperCase(),
   );
+
+  private rotaAberta(): ActivatedRouteSnapshot {
+    let rota = this.router.routerState.snapshot.root;
+    while (rota.firstChild) {
+      rota = rota.firstChild;
+    }
+    return rota;
+  }
 
   /** No celular, o menu se fecha ao escolher um destino; na tela larga, fica aberto. */
   protected fecharMenuNoCelular(gaveta: MatSidenav): void {

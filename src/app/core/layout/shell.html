@@ -63,7 +63,7 @@
   </mat-sidenav>
 
   <mat-sidenav-content class="pagina">
-    @if (!telaLarga()) {
+    @if (!telaLarga() && !emFormulario()) {
       <mat-toolbar class="topo">
         <button mat-icon-button type="button" aria-label="Abrir o menu" (click)="gaveta.open()">
           <mat-icon>menu</mat-icon>
@@ -85,7 +85,7 @@
       </div>
     }
 
-    <main class="conteudo">
+    <main class="conteudo" [class.formulario]="emFormulario()">
       <!-- Recria a tela se o endereço mudar de ministério (histórico do navegador): o Angular reaproveitaria o componente, com os
            dados do ministério anterior. -->
       @for (id of [ministerios.atual()?.id]; track id) {
@@ -93,7 +93,7 @@
       }
     </main>
 
-    @if (!telaLarga()) {
+    @if (!telaLarga() && !emFormulario()) {
       <nav class="navegacao" aria-label="Navegação principal">
         @for (item of principais; track item.rota) {
           <a

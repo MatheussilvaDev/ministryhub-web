@@ -182,8 +182,14 @@ $largura-menu: 17.5rem;
 }
 
 .conteudo {
-  padding: 1.25rem 1rem
+  --mh-margem-da-pagina: 1rem;
+  padding: 1.25rem var(--mh-margem-da-pagina)
     calc(#{$altura-navegacao} + #{$folga-navegacao} + 1rem + env(safe-area-inset-bottom));
+
+  // A barra de salvar do formulário vai até o fim da tela.
+  &.formulario {
+    padding-bottom: 0;
+  }
 }
 
 // Barra inferior flutuante, em pílula; o destino ativo fica preto.
@@ -227,8 +233,7 @@ $largura-menu: 17.5rem;
 
 @media (min-width: 600px) {
   .conteudo {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+    --mh-margem-da-pagina: 1.5rem;
   }
 }
 
@@ -237,7 +242,11 @@ $largura-menu: 17.5rem;
     width: 100%;
     max-width: 68rem;
     margin: 0 auto;
-    padding: 2.5rem 3rem 4rem;
+
+    &,
+    &.formulario {
+      padding: 2.5rem 3rem 4rem;
+    }
   }
 
   .faixa-inativo {

@@ -53,7 +53,7 @@ test('cria, escala, confirma, poe musicas e publica', async ({ page, request }) 
   await expect(page).toHaveURL(`/m/${id}/escalas/nova`);
   await page.getByLabel('Título', { exact: true }).fill('Missa de domingo');
   await page.getByLabel('Data', { exact: true }).fill(daquiA(5));
-  await page.getByLabel('Local', { exact: true }).fill('Igreja Matriz');
+  await page.getByLabel('Local').fill('Igreja Matriz');
   await semRolagemHorizontal(page);
   await page.getByRole('button', { name: 'Criar escala' }).click();
 
@@ -63,41 +63,43 @@ test('cria, escala, confirma, poe musicas e publica', async ({ page, request }) 
 
   // Escalar Ana na voz e Bruno no violão (só ele, em preparação: gera aviso).
   await page.getByRole('button', { name: 'Escalar alguém' }).click();
-  await page.getByRole('combobox', { name: 'Ministeriado' }).click();
-  await page.getByRole('option', { name: 'Ana Voz' }).click();
-  await page.getByRole('checkbox', { name: 'Voz' }).check();
+  await page.getByRole('radio', { name: /Ana Voz/ }).check();
+  // Ela só tem uma função, que já vem marcada.
+  await expect(page.getByRole('checkbox', { name: 'Voz' })).toBeChecked();
   await semRolagemHorizontal(page);
   await page.getByRole('button', { name: 'Escalar', exact: true }).click();
   await expect(integrante(page, 'Ana Voz')).toContainText('Pendente');
 
   await page.getByRole('button', { name: 'Escalar alguém' }).click();
-  await page.getByRole('combobox', { name: 'Ministeriado' }).click();
-  await expect(page.getByRole('option', { name: 'Ana Voz' })).toBeHidden();
-  await page.getByRole('option', { name: 'Bruno Violão' }).click();
-  await page.getByRole('checkbox', { name: /Violão/ }).check();
+  await expect(page.getByRole('radio', { name: /Bruno Violão/ })).toBeVisible();
+  await expect(page.getByRole('radio', { name: /Ana Voz/ })).toBeHidden();
+  await page.getByRole('searchbox', { name: 'Quem vai servir' }).fill('violao');
+  await page.getByRole('radio', { name: /Bruno Violão/ }).check();
   await page.getByRole('button', { name: 'Escalar', exact: true }).click();
   await expect(
     page.getByText('A função Violão está só com ministeriados em preparação.'),
   ).toBeVisible();
 
-  // Confirmação: Ana confirma com um toque; Bruno recusa com motivo.
+  // Confirmação: Ana confirma; Bruno recusa com motivo.
   await integrante(page, 'Ana Voz').click();
-  await page.getByRole('radio', { name: 'Confirmado' }).click();
+  await page.getByRole('radio', { name: 'Confirmado' }).check();
+  await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(integrante(page, 'Ana Voz')).toContainText('Confirmado');
   await integrante(page, 'Bruno Violão').click();
-  await page.getByRole('radio', { name: 'Recusado' }).click();
+  await page.getByRole('radio', { name: 'Recusado' }).check();
   await page.getByLabel('Motivo (opcional)').fill('Viagem');
-  await page.getByRole('button', { name: 'Registrar recusa' }).click();
+  await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(integrante(page, 'Bruno Violão')).toContainText('“Viagem”');
   await expect(page.getByText(/Bruno Violão recusou/)).toBeVisible();
 
   // Músicas: busca no repertório, vocalista e tom.
   await page.getByRole('button', { name: 'Pôr uma música' }).click();
-  await page.getByRole('combobox', { name: 'Música' }).fill('noite');
-  await page.getByRole('option', { name: /Noite de Paz/ }).click();
-  await page.getByRole('combobox', { name: 'Vocalista' }).click();
-  await page.getByRole('option', { name: 'Ana Voz' }).click();
-  await page.getByLabel('Tom', { exact: true }).fill('a');
+  await page.getByRole('searchbox', { name: 'Música' }).fill('noite');
+  await expect(page.getByRole('radio', { name: /Santo/ })).toBeHidden();
+  await page.getByRole('radio', { name: /Noite de Paz/ }).check();
+  await page.getByRole('radio', { name: 'Ana Voz' }).check();
+  await page.getByRole('button', { name: /^Tom:/ }).click();
+  await page.getByRole('radio', { name: 'A', exact: true }).check();
   await semRolagemHorizontal(page);
   await page.getByRole('button', { name: 'Pôr na escala' }).click();
   await expect(page.getByRole('button', { name: /^Noite de Paz/ })).toContainText('Ana Voz');
@@ -211,8 +213,7 @@ test('edita os dados e filtra por ministeriado', async ({ page, request }) => {
   await page.goto(`/m/${id}/escalas`);
   await expect(page.locator('main .escalas a')).toHaveCount(2);
   await page.getByRole('button', { name: 'Filtros' }).click();
-  await page.getByRole('combobox', { name: 'Ministeriado' }).click();
-  await page.getByRole('option', { name: 'Ana Voz' }).click();
+  await page.getByRole('combobox', { name: 'Ministeriado' }).selectOption('Ana Voz');
   await page.getByRole('button', { name: 'Aplicar' }).click();
   await expect(page.locator('main .escalas a')).toHaveCount(1);
   await expect(page.getByRole('link', { name: /Com Ana/ })).toBeVisible();

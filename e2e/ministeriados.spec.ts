@@ -11,7 +11,11 @@ import {
   test,
 } from './apoio';
 
-test('cadastra com funcoes e tipo, edita e inativa um ministeriado', async ({ page, request }) => {
+test('cadastra com funcoes e tipo, edita e inativa um ministeriado', async ({
+  page,
+  request,
+  isMobile,
+}) => {
   const id = await criarMinisterio(request, nomeUnico('Ministeriados'));
   const email = emailUnico('joana');
 
@@ -21,6 +25,11 @@ test('cadastra com funcoes e tipo, edita e inativa um ministeriado', async ({ pa
 
   await page.getByRole('button', { name: 'Novo ministeriado' }).click();
   await expect(page).toHaveURL(`/m/${id}/ministeriados/novo`);
+  if (isMobile) {
+    // No celular, o salvar fica preso embaixo, no lugar da barra de navegação.
+    await expect(page.getByRole('navigation', { name: 'Navegação principal' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Salvar' })).toBeInViewport();
+  }
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByText('Informe o nome.')).toBeVisible();
   await expect(page.getByText('Escolha pelo menos uma função.')).toBeVisible();
@@ -33,7 +42,7 @@ test('cadastra com funcoes e tipo, edita e inativa um ministeriado', async ({ pa
   await page
     .getByRole('radiogroup', { name: 'Situação em Voz' })
     .getByRole('radio', { name: 'Em preparação' })
-    .click();
+    .check();
   await page.getByRole('button', { name: 'Salvar' }).click();
 
   await expect(page).toHaveURL(`/m/${id}/ministeriados`);
@@ -126,8 +135,7 @@ test('busca, filtra por funcao e carrega mais', async ({ page, request }) => {
   await page.getByLabel('Buscar pelo nome').fill('');
 
   await page.getByRole('button', { name: 'Filtros' }).click();
-  await page.getByRole('combobox', { name: 'Função' }).click();
-  await page.getByRole('option', { name: 'Violão' }).click();
+  await page.getByRole('combobox', { name: 'Função' }).selectOption('Violão');
   await page.getByRole('button', { name: 'Aplicar' }).click();
   await expect(page.getByText('1 ministeriado', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Tirar o filtro Violão' })).toBeVisible();
@@ -151,7 +159,7 @@ test('so exclui quem nao esta em escala', async ({ page, request }) => {
 
   await page.goto(`/m/${id}/ministeriados/${escalado}`);
   await expect(page.getByText('Está em alguma escala')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Excluir' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Excluir' })).toBeDisabled();
 
   await page.goto(`/m/${id}/ministeriados`);
   await page.getByRole('link', { name: /Livre/ }).click();

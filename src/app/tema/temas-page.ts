@@ -97,6 +97,7 @@ export class TemasPage {
       mensagem:
         'O tema some do ministério. Se ele já está em músicas ou escalas, desative-o em vez disso.',
       acao: 'Excluir',
+      perigo: true,
     });
     if (!confirmou) {
       return;

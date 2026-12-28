@@ -1,0 +1,27 @@
+// O dia e o horário por extenso, para conferir antes de salvar.
+.resumo {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.875rem 1rem;
+  border-radius: 16px;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+  font:
+    400 0.9375rem / 1.5 Inter,
+    sans-serif;
+
+  mat-icon {
+    flex: none;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  small {
+    display: block;
+    color: #d1d1d6;
+    font-size: 0.8125rem;
+  }
+}

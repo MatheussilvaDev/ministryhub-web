@@ -1,44 +1,62 @@
-<h2>{{ dados.tema ? 'Editar tema' : 'Novo tema' }}</h2>
+<form class="folha" novalidate (submit)="salvar($event)">
+  <app-cabecalho-da-folha [titulo]="dados.tema ? 'Editar tema' : 'Novo tema'" (fechar)="fechar()" />
 
-@if (dados.somenteLeitura) {
-  <p class="aviso-leitura">Ministério inativo: só leitura.</p>
-}
+  @if (dados.somenteLeitura) {
+    <p class="aviso-leitura">Ministério inativo: só leitura.</p>
+  }
 
-<form novalidate (submit)="salvar($event)">
-  <mat-form-field>
-    <mat-label>Nome</mat-label>
-    <input matInput [formField]="formulario.nome" />
-    @for (erro of formulario.nome().errors(); track erro.kind) {
-      <mat-error>{{ erro.message }}</mat-error>
-    }
-  </mat-form-field>
+  <app-campo rotulo="Nome" [campo]="formulario.nome">
+    <input appControle cdkFocusInitial autocomplete="off" [formField]="formulario.nome" />
+  </app-campo>
 
-  <mat-form-field>
-    <mat-label>Ordem na lista</mat-label>
-    <input matInput type="number" inputmode="numeric" [formField]="formulario.ordem" />
-    <mat-hint>A lista e o repertório seguem esta ordem.</mat-hint>
-    @for (erro of formulario.ordem().errors(); track erro.kind) {
-      <mat-error>{{ erro.message }}</mat-error>
-    }
-  </mat-form-field>
+  <app-campo
+    rotulo="Ordem na lista"
+    passos
+    dica="A lista e o repertório seguem esta ordem."
+    [campo]="formulario.ordem"
+  >
+    <button
+      type="button"
+      aria-label="Diminuir a ordem"
+      [disabled]="dados.somenteLeitura"
+      (click)="mudarOrdem(-1)"
+    >
+      <mat-icon>remove</mat-icon>
+    </button>
+    <input appControle type="number" inputmode="numeric" [formField]="formulario.ordem" />
+    <button
+      type="button"
+      aria-label="Aumentar a ordem"
+      [disabled]="dados.somenteLeitura"
+      (click)="mudarOrdem(1)"
+    >
+      <mat-icon>add</mat-icon>
+    </button>
+  </app-campo>
 
   @for (erro of formulario().errors(); track $index) {
     <p class="erro-formulario" role="alert">{{ erro.message }}</p>
   }
 
-  <div class="acoes">
-    <button mat-button type="button" (click)="fechar()">Voltar</button>
-    @if (!dados.somenteLeitura) {
-      <button mat-flat-button type="submit" [disabled]="formulario().submitting()">Salvar</button>
-    }
-  </div>
-</form>
+  @if (!dados.somenteLeitura) {
+    <div class="botoes">
+      <button mat-stroked-button type="button" class="cancelar" (click)="fechar()">Cancelar</button>
+      <app-botao-salvar [salvando]="formulario().submitting()" />
+    </div>
+  }
 
-@if (dados.tema && !dados.somenteLeitura) {
-  <div class="acoes-secundarias">
-    <button mat-button type="button" (click)="fechar('alternarStatus')">
-      {{ dados.tema.ativo ? 'Desativar' : 'Ativar' }}
-    </button>
-    <button mat-button type="button" class="excluir" (click)="fechar('excluir')">Excluir</button>
-  </div>
-}
+  @if (dados.tema && !dados.somenteLeitura) {
+    <div class="outras-acoes">
+      <button type="button" class="linha-de-acao" (click)="fechar('alternarStatus')">
+        <mat-icon aria-hidden="true">{{
+          dados.tema.ativo ? 'pause_circle' : 'play_circle'
+        }}</mat-icon>
+        {{ dados.tema.ativo ? 'Desativar' : 'Ativar' }}
+      </button>
+      <button type="button" class="linha-de-acao perigo" (click)="fechar('excluir')">
+        <mat-icon aria-hidden="true">delete</mat-icon>
+        Excluir
+      </button>
+    </div>
+  }
+</form>

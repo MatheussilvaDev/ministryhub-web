@@ -8,16 +8,15 @@ import {
   signal,
 } from '@angular/core';
 import { FormField, form, maxLength, minLength, required, submit } from '@angular/forms/signals';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { MatListModule } from '@angular/material/list';
 import { RouterLink } from '@angular/router';
 
 import { CADASTROS_DO_MINISTERIO } from '../../core/layout/navegacao';
 import { MinisterioAtual } from '../../core/ministerio-atual';
 import { Avisos } from '../../shared/avisos';
+import { BotaoSalvar } from '../../shared/botao-salvar';
+import { Campo, Controle } from '../../shared/campo';
 import { ChipDeStatus } from '../../shared/chip-de-status';
 import { Confirmacao } from '../../shared/confirmacao';
 import { errosDaApi } from '../../shared/erros-de-formulario';
@@ -31,13 +30,13 @@ import { MinisterioApi } from '../ministerio-api';
 @Component({
   selector: 'app-dados-do-ministerio-page',
   imports: [
+    BotaoSalvar,
+    Campo,
     ChipDeStatus,
+    Controle,
     DatePipe,
     FormField,
-    MatButtonModule,
-    MatFormFieldModule,
     MatIconModule,
-    MatInputModule,
     MatListModule,
     RouterLink,
   ],

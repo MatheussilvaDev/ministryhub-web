@@ -1,0 +1,771 @@
+// Peças dos formulários: campo, escolhas (segmentos, pílulas, linhas), cartões, botões, tela
+// inteira e folha. Ficam no estilo global, e não nos componentes, porque valem para o conteúdo
+// de todos eles e por causa do orçamento de 4 kB de estilo por componente.
+
+// ---------- Campo: rótulo em cima, controle de 56 px, dica ou erro embaixo ----------
+app-campo,
+app-campo-de-tom,
+.grupo-de-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rotulo-do-campo {
+  padding: 0 0.25rem;
+  font:
+    600 0.875rem / 1.2 Inter,
+    sans-serif;
+
+  .opcional {
+    color: var(--mat-sys-on-surface-variant);
+    font-weight: 400;
+  }
+}
+
+.dica-do-campo,
+.erro-do-campo {
+  margin: 0;
+  padding: 0 0.25rem;
+  font:
+    400 0.8125rem / 1.45 Inter,
+    sans-serif;
+}
+
+.dica-do-campo {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.erro-do-campo {
+  display: flex;
+  gap: 0.375rem;
+  color: #b3261e;
+  font-weight: 500;
+
+  mat-icon {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    font-size: 1.125rem;
+  }
+}
+
+.controle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container);
+  box-shadow: inset 0 0 0 1px var(--mh-borda-do-campo, transparent);
+  color: var(--mat-sys-on-surface);
+  font:
+    400 1rem / 1.4 Inter,
+    sans-serif;
+  text-align: left;
+  transition:
+    box-shadow 120ms,
+    background 120ms;
+
+  &:hover {
+    box-shadow: inset 0 0 0 1px #c7c7cc;
+  }
+
+  &:focus-within,
+  &:focus-visible {
+    outline: 0;
+    background: var(--mat-sys-surface);
+    box-shadow: inset 0 0 0 2px var(--mat-sys-primary);
+  }
+
+  &:has([aria-invalid='true']) {
+    background: #fff7f6;
+    box-shadow: inset 0 0 0 2px #b3261e;
+  }
+
+  &:has(:disabled),
+  &:disabled,
+  &.travado {
+    background: var(--mat-sys-surface-container-high);
+    box-shadow: none;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  > mat-icon {
+    flex: none;
+  }
+
+  input,
+  select,
+  textarea {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    opacity: 1;
+
+    &::placeholder {
+      color: #6b6f76;
+      opacity: 1;
+    }
+  }
+
+  // O iPhone centraliza data e hora e encolhe o campo vazio.
+  input[type='date'],
+  input[type='time'] {
+    appearance: none;
+    text-align: left;
+
+    &::-webkit-date-and-time-value {
+      text-align: left;
+    }
+  }
+
+  input[type='search']::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  textarea {
+    display: block;
+    min-height: 104px;
+    padding: 0.9375rem 0;
+    resize: none;
+  }
+
+  // A lista do sistema (a roda do iPhone, a folha do Android), com a seta desenhada por nós.
+  select {
+    padding-right: 2rem;
+    appearance: none;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+
+  &:has(select)::after {
+    position: absolute;
+    right: 1rem;
+    font-family: 'Material Symbols Outlined';
+    font-size: 1.5rem;
+    line-height: 1;
+    content: '\e5cf';
+    pointer-events: none;
+  }
+
+  .link-do-campo {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-right: -0.875rem;
+    color: inherit;
+  }
+}
+
+.lado-a-lado {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+// Número com botões de menos e mais.
+.controle.passos {
+  padding: 0 0.25rem;
+
+  input {
+    appearance: textfield;
+    font-weight: 700;
+    text-align: center;
+
+    &::-webkit-inner-spin-button {
+      display: none;
+    }
+  }
+
+  button {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--mat-sys-surface);
+    color: inherit;
+    cursor: pointer;
+  }
+}
+
+// ---------- Escolhas: o `input` nativo cobre a opção inteira, invisível ----------
+.opcao {
+  position: relative;
+  cursor: pointer;
+
+  > input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  &:has(> input:focus-visible) {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 2px;
+  }
+
+  &:has(> input:disabled) {
+    cursor: default;
+  }
+}
+
+// Poucas opções, uma escolhida: lado a lado numa pílula.
+.segmentos {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #ebebef;
+
+  .opcao {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    color: var(--mat-sys-secondary);
+    font:
+      600 0.9375rem / 1.2 Inter,
+      sans-serif;
+    text-align: center;
+    transition: background 120ms;
+
+    &:has(> :checked) {
+      background: var(--mat-sys-primary);
+      color: var(--mat-sys-on-primary);
+    }
+
+    &.sim:has(> :checked) {
+      background: #1b5e2b;
+    }
+
+    &.nao:has(> :checked) {
+      background: #9a3a0b;
+    }
+  }
+}
+
+// Várias opções curtas em pílulas; a escolhida fica preta com um visto.
+.pilulas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  .opcao {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0 1.125rem;
+    border-radius: 999px;
+    background: var(--mat-sys-surface);
+    box-shadow: inset 0 0 0 1px #d9d9de;
+    font:
+      600 0.9375rem / 1.2 Inter,
+      sans-serif;
+
+    mat-icon {
+      display: none;
+      width: 1.125rem;
+      height: 1.125rem;
+      font-size: 1.125rem;
+    }
+
+    &:has(> :checked) {
+      background: var(--mat-sys-primary);
+      box-shadow: none;
+      color: var(--mat-sys-on-primary);
+
+      mat-icon {
+        display: block;
+      }
+    }
+  }
+}
+
+// Opções com explicação (pessoa, música, tipo): uma linha por opção, com marcador à direita.
+.linhas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.opcao.linha,
+.linha-de-acao {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+  min-height: 64px;
+  padding: 0.625rem 0.875rem;
+  border: 0;
+  border-radius: var(--mh-raio-item);
+  background: var(--mh-fundo-da-linha, var(--mat-sys-surface-container));
+  color: var(--mat-sys-on-surface);
+  font:
+    600 0.9375rem / 1.4 Inter,
+    sans-serif;
+  text-align: left;
+}
+
+.opcao.linha:has(> :checked) {
+  background: var(--mat-sys-surface);
+  box-shadow: inset 0 0 0 2px var(--mat-sys-primary);
+}
+
+.textos-da-linha {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+
+  small {
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+}
+
+.marcador {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 2px var(--mat-sys-outline);
+  color: transparent;
+
+  &.quadrado {
+    border-radius: 8px;
+  }
+
+  mat-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    font-size: 1.125rem;
+  }
+
+  .opcao:has(> :checked) & {
+    background: var(--mat-sys-primary);
+    box-shadow: none;
+    color: var(--mat-sys-on-primary);
+  }
+}
+
+// Tom numa etiqueta quadrada, à direita da linha.
+.tom-em-linha {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 36px;
+  padding: 0 0.625rem;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+  background: var(--mat-sys-surface);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+// Ações além do salvar (inativar, excluir, tirar): linhas com ícone, nunca botões pretos.
+.linha-de-acao {
+  min-height: 60px;
+  padding: 0.625rem 1rem;
+  cursor: pointer;
+
+  > mat-icon {
+    flex: none;
+  }
+
+  &.perigo {
+    color: #b3261e;
+  }
+
+  &:disabled {
+    color: var(--mat-sys-on-surface-variant);
+    cursor: default;
+  }
+}
+
+.linha-de-acao,
+.controle.passos button,
+.controle .link-do-campo,
+.botao-de-texto {
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 2px;
+  }
+}
+
+.botao-de-texto {
+  align-self: flex-start;
+  min-height: 48px;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font:
+    600 0.875rem / 1 Inter,
+    sans-serif;
+  cursor: pointer;
+}
+
+// ---------- Botões e erro do sistema ----------
+.botoes,
+.cartao-de-campos {
+  --mat-button-filled-container-height: 52px;
+  --mat-button-filled-horizontal-padding: 28px;
+  --mat-button-filled-label-text-size: 1rem;
+  --mat-button-filled-disabled-container-color: #3c3c43;
+  --mat-button-filled-disabled-label-text-color: #ffffff;
+  --mat-button-outlined-container-height: 52px;
+  --mat-button-outlined-horizontal-padding: 24px;
+  --mat-button-outlined-label-text-size: 1rem;
+  --mat-button-outlined-label-text-color: var(--mat-sys-on-surface);
+  --mat-button-outlined-outline-color: #d9d9de;
+
+  .mat-mdc-outlined-button {
+    background: var(--mat-sys-surface);
+  }
+
+  .perigo {
+    --mat-button-filled-container-color: #b3261e;
+  }
+}
+
+.botoes {
+  display: flex;
+  gap: 0.625rem;
+
+  > * {
+    flex: 1;
+  }
+
+  @media (min-width: 960px) {
+    > * {
+      flex: none;
+    }
+  }
+}
+
+.girando {
+  animation: girar 900ms linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.erro-formulario {
+  margin: 0;
+  padding: 1rem 1.125rem;
+  border-radius: var(--mh-raio-item);
+  background: #fdecea;
+  color: #8c1d18;
+  font:
+    400 0.9375rem / 1.5 Inter,
+    sans-serif;
+}
+
+.aviso-leitura {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+// ---------- Cartão de campos: cinza, com os campos brancos dentro ----------
+.cartao-de-campos {
+  --mh-borda-do-campo: var(--mat-sys-outline-variant);
+  --mh-fundo-da-linha: var(--mat-sys-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  min-width: 0;
+  margin: 0;
+  padding: 1.25rem 1rem;
+  border: 0;
+  border-radius: var(--mh-raio-cartao);
+  background: var(--mat-sys-surface-container);
+
+  @media (min-width: 960px) {
+    gap: 1.25rem;
+    padding: 1.5rem;
+  }
+
+  .controle:not(
+    :focus-within,
+    :focus-visible,
+    :disabled,
+    .travado,
+    :has(:disabled, [aria-invalid='true'])
+  ) {
+    background: var(--mat-sys-surface);
+  }
+
+  .mat-mdc-list-base {
+    --mat-list-list-item-container-color: var(--mat-sys-surface);
+  }
+
+  .titulo-do-cartao {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0 0.25rem;
+
+    h2 {
+      margin: 0;
+      font:
+        700 1.125rem / 1.3 Inter,
+        sans-serif;
+    }
+
+    p {
+      margin: 0;
+      color: var(--mat-sys-on-surface-variant);
+      font:
+        400 0.875rem / 1.45 Inter,
+        sans-serif;
+    }
+  }
+}
+
+// ---------- Formulário em tela inteira ----------
+.tela-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  .colunas,
+  .coluna {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  // No celular, o botão fica preso embaixo, no lugar da barra de navegação.
+  > .botoes {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin: 0.5rem calc(-1 * var(--mh-margem-da-pagina, 1rem)) 0;
+    padding: 0.75rem var(--mh-margem-da-pagina, 1rem) calc(1.25rem + env(safe-area-inset-bottom));
+    border-top: 1px solid #ededed;
+    background: var(--mat-sys-surface);
+  }
+
+  @media (max-width: 959.98px) {
+    // Na tela pequena o "voltar" do topo já cancela.
+    > .botoes .cancelar {
+      display: none;
+    }
+  }
+
+  // No computador, os botões vão para o cabeçalho e os cartões ficam em duas colunas.
+  @media (min-width: 960px) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.5rem;
+    align-items: end;
+
+    > * {
+      grid-column: 1 / -1;
+    }
+
+    > app-cabecalho-do-formulario {
+      grid-area: 1 / 1;
+    }
+
+    > .botoes {
+      position: static;
+      grid-area: 1 / 2;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .colunas {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .coluna {
+      gap: 1.5rem;
+    }
+
+    // Vem depois da primeira coluna no celular e ocupa a direita inteira no computador.
+    .coluna.ao-lado {
+      grid-area: 1 / 2 / span 2;
+    }
+  }
+}
+
+// ---------- Folha: sobe de baixo no celular, janela no centro no computador ----------
+.cdk-overlay-backdrop.cdk-overlay-dark-backdrop:has(~ * .mat-bottom-sheet-container) {
+  background: rgb(17 17 17 / 45%);
+}
+
+.mat-bottom-sheet-container {
+  --mat-bottom-sheet-container-background-color: var(--mat-sys-surface);
+  --mat-bottom-sheet-container-shape: 32px;
+  --mat-bottom-sheet-container-text-tracking: normal;
+  max-height: 92dvh !important;
+  padding: 0.75rem 1.25rem calc(1.75rem + env(safe-area-inset-bottom)) !important;
+  border-radius: 32px 32px 0 0;
+  box-shadow: none !important;
+
+  // A alça.
+  &::before {
+    display: block;
+    width: 40px;
+    height: 5px;
+    margin: 0 auto 1.25rem;
+    border-radius: 999px;
+    background: #d1d1d6;
+    content: '';
+  }
+}
+
+.folha {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+
+  .botoes {
+    padding-top: 0.25rem;
+
+    .limpar {
+      flex: none;
+    }
+  }
+
+  .outras-acoes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #ededed;
+  }
+
+  .busca-e-opcoes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+}
+
+@media (max-width: 959.98px) {
+  // No celular a folha já fecha no X e tocando fora.
+  .folha .botoes .cancelar {
+    display: none;
+  }
+}
+
+@media (min-width: 960px) {
+  .cdk-global-overlay-wrapper:has(.mat-bottom-sheet-container) {
+    align-items: center !important;
+  }
+
+  .mat-bottom-sheet-container {
+    width: 520px;
+    min-width: 0 !important;
+    max-width: 520px !important;
+    padding: 1.75rem !important;
+    border-radius: 32px !important;
+    box-shadow: 0 24px 64px rgb(0 0 0 / 18%) !important;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  // Aparece no lugar, em vez de subir a tela inteira. As animações do Material continuam na
+  // lista porque é o fim delas, pelo nome, que abre e fecha a folha; a nossa vem por último e
+  // vale no `transform`.
+  .mat-bottom-sheet-container-animations-enabled {
+    transform: none !important;
+
+    &.mat-bottom-sheet-container-enter {
+      animation-name: _mat-bottom-sheet-enter, aparecer !important;
+    }
+
+    &.mat-bottom-sheet-container-exit {
+      animation-name: _mat-bottom-sheet-exit, sumir !important;
+      animation-duration: 120ms !important;
+    }
+  }
+
+  .folha .botoes {
+    justify-content: flex-end;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sumir {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .girando,
+  .mat-bottom-sheet-container {
+    animation-duration: 1ms !important;
+  }
+}
