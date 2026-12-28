@@ -1,12 +1,13 @@
-// Repertório: busca em pílula, temas em pílulas que rolam de lado e músicas em cartões.
+// Repertório: busca em pílula com o botão de filtros ao lado e músicas em cartões.
 .filtros {
   display: flex;
-  flex-direction: column;
-  gap: 1rem;
+  gap: 0.5rem;
 }
 
 .busca-pilula {
   display: flex;
+  flex: 1;
+  min-width: 0;
   align-items: center;
   gap: 0.75rem;
   min-height: 3.5rem;
@@ -36,48 +37,48 @@
   }
 }
 
-// As pílulas rolam de lado dentro da própria faixa; a página não ganha rolagem horizontal.
-.pilulas {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 -1rem;
-  padding: 0 1rem 0.25rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.pilula {
+// No celular é só o ícone, para sobrar espaço para a busca; o nome continua para o leitor de tela.
+.botao-de-filtros {
+  display: inline-flex;
   flex: none;
-  min-height: 44px;
-  padding: 0 1.125rem;
-  border: 1px solid #d9d9de;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 0;
   border-radius: 999px;
-  background: var(--mat-sys-surface);
+  background: var(--mat-sys-surface-container);
   color: var(--mat-sys-on-surface);
   font:
-    600 0.875rem / 1 Inter,
+    600 0.9375rem / 1 Inter,
     sans-serif;
-  white-space: nowrap;
   cursor: pointer;
-
-  &[aria-pressed='true'] {
-    border-color: var(--mat-sys-primary);
-    background: var(--mat-sys-primary);
-    color: var(--mat-sys-on-primary);
-  }
 
   &:focus-visible {
     outline: 2px solid var(--mat-sys-primary);
     outline-offset: 2px;
   }
-}
 
-.separador {
-  flex: none;
-  width: 1px;
-  height: 1.5rem;
-  background: var(--mat-sys-outline-variant);
+  .nome {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media (min-width: 600px) {
+    width: auto;
+    padding: 0 1.375rem;
+
+    .nome {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+    }
+  }
 }
 
 .musicas {

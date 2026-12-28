@@ -63,7 +63,9 @@ test('cadastra uma musica com tom e temas, edita e desativa', async ({ page, req
   await page.getByRole('link', { name: 'Voltar para a lista' }).click();
   await expect(page.getByRole('link', { name: /Noite de Paz/ })).toBeHidden();
 
-  await page.getByRole('button', { name: 'Desativadas' }).click();
+  await page.getByRole('button', { name: 'Filtros' }).click();
+  await page.getByRole('radio', { name: 'Desativadas' }).check();
+  await page.getByRole('button', { name: 'Aplicar' }).click();
   await expect(page.getByRole('link', { name: /Noite de Paz/ })).toContainText('Desativada');
 });
 
@@ -84,13 +86,14 @@ test('busca, filtra por tema e mostra o 409 de musica repetida', async ({ page, 
   await expect(page.getByRole('link', { name: /Pão da Vida/ })).toBeVisible();
   await page.getByLabel('Buscar por título ou artista').fill('');
 
-  await page.getByRole('button', { name: 'Conversão', exact: true }).click();
-  await expect(page.getByText('1 música', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Conversão', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  await page.getByRole('button', { name: 'Filtros' }).click();
+  await page.getByRole('radio', { name: 'Conversão' }).check();
   await semRolagemHorizontal(page);
+  await page.getByRole('button', { name: 'Aplicar' }).click();
+  await expect(page.getByText('1 música', { exact: true })).toBeVisible();
+  await semRolagemHorizontal(page);
+  await page.getByRole('button', { name: 'Tirar o filtro Conversão' }).click();
+  await expect(page.getByText('2 músicas')).toBeVisible();
 
   await page.getByRole('button', { name: 'Nova música' }).click();
   await expect(page).toHaveURL(`/m/${id}/repertorio/nova`);

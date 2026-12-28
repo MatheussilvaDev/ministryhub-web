@@ -26,42 +26,30 @@
       #campoDeBusca
       type="search"
       autocomplete="off"
-      placeholder="Buscar por título ou artista"
+      placeholder="Título ou artista"
       [value]="busca()"
       (input)="busca.set(campoDeBusca.value)"
     />
   </label>
 
-  <div class="pilulas" role="group" aria-label="Filtrar por tema">
-    <button
-      type="button"
-      class="pilula"
-      [attr.aria-pressed]="filtros().temaId === undefined"
-      (click)="escolherTema(undefined)"
-    >
-      Todos os temas
-    </button>
-    @for (tema of temasAtivos(); track tema.id) {
-      <button
-        type="button"
-        class="pilula"
-        [attr.aria-pressed]="filtros().temaId === tema.id"
-        (click)="escolherTema(tema.id)"
-      >
-        {{ tema.nome }}
-      </button>
-    }
-    <span class="separador" aria-hidden="true"></span>
-    <button
-      type="button"
-      class="pilula"
-      [attr.aria-pressed]="filtros().ativa === false"
-      (click)="alternarDesativadas()"
-    >
-      Desativadas
-    </button>
-  </div>
+  <button type="button" class="botao-de-filtros" (click)="abrirFiltros()">
+    <mat-icon aria-hidden="true">tune</mat-icon>
+    <span class="nome">Filtros</span>
+  </button>
 </div>
+
+@if (etiquetas().length > 0) {
+  <mat-chip-set aria-label="Filtros ativos">
+    @for (etiqueta of etiquetas(); track etiqueta.chave) {
+      <mat-chip (removed)="tirarFiltro(etiqueta.chave)">
+        {{ etiqueta.texto }}
+        <button matChipRemove [attr.aria-label]="'Tirar o filtro ' + etiqueta.texto">
+          <mat-icon>cancel</mat-icon>
+        </button>
+      </mat-chip>
+    }
+  </mat-chip-set>
+}
 
 @if (resposta.isLoading() && musicas().length === 0) {
   <app-esqueleto />

@@ -7,10 +7,12 @@ import {
   signal,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatButtonModule } from '@angular/material/button';
+import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { debounceTime } from 'rxjs';
+import { debounceTime, firstValueFrom } from 'rxjs';
 
 import type { Musica, PaginaDeMusicas } from '../api/tipos';
 import { MinisterioAtual } from '../core/ministerio-atual';
@@ -18,18 +20,19 @@ import { TemaApi } from '../tema/tema-api';
 import { ErroApi } from '../shared/erro-api';
 import { Esqueleto } from '../shared/esqueleto';
 import { EstadoVazio } from '../shared/estado-vazio';
+import { type DadosDosFiltrosDeMusicas, FiltrosDeMusicasFolha } from './filtros-de-musicas-folha';
 import { type FiltrosDeMusicas, MusicaApi } from './musica-api';
 
 /** Espera a pessoa parar de digitar antes de buscar. */
 const ESPERA_DA_BUSCA_MS = 300;
 
 /**
- * Repertório: busca por título ou artista, os temas em pílulas logo abaixo (um toque filtra),
- * as músicas em cartões e "Carregar mais" no fim, como a lista de ministeriados.
+ * Repertório: busca por título ou artista, filtros em folha (tema e situação), as músicas em
+ * cartões e "Carregar mais" no fim, como a lista de ministeriados.
  */
 @Component({
   selector: 'app-musicas-page',
-  imports: [Esqueleto, EstadoVazio, MatButtonModule, MatIconModule, RouterLink],
+  imports: [Esqueleto, EstadoVazio, MatButtonModule, MatChipsModule, MatIconModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './musicas-page.html',
   styleUrls: ['../shared/lista-page.scss', './musicas-page.scss'],
@@ -38,12 +41,11 @@ export class MusicasPage {
   private readonly api = inject(MusicaApi);
   private readonly router = inject(Router);
   private readonly rota = inject(ActivatedRoute);
+  private readonly bottomSheet = inject(MatBottomSheet);
   protected readonly ministerios = inject(MinisterioAtual);
 
   private readonly temas = inject(TemaApi).lista(signal(true));
-  protected readonly temasAtivos = computed(() =>
-    this.temas.hasValue() ? this.temas.value() : [],
-  );
+  private readonly temasAtivos = computed(() => (this.temas.hasValue() ? this.temas.value() : []));
 
   protected readonly busca = signal('');
   private readonly buscaAdiada = toSignal(
@@ -91,6 +93,20 @@ export class MusicasPage {
     return busca !== undefined || temaId !== undefined || ativa === false;
   });
 
+  /** Os filtros ativos como etiquetas que a pessoa pode tirar com um toque. */
+  protected readonly etiquetas = computed(() => {
+    const { temaId, ativa } = this.filtros();
+    const etiquetas: { chave: keyof FiltrosDeMusicas; texto: string }[] = [];
+    if (temaId !== undefined) {
+      const nome = this.temasAtivos().find((tema) => tema.id === temaId)?.nome;
+      etiquetas.push({ chave: 'temaId', texto: nome ?? 'Tema' });
+    }
+    if (ativa === false) {
+      etiquetas.push({ chave: 'ativa', texto: 'Desativadas' });
+    }
+    return etiquetas;
+  });
+
   protected nova(): void {
     void this.router.navigate(['nova'], { relativeTo: this.rota });
   }
@@ -99,16 +115,19 @@ export class MusicasPage {
     this.pagina.update((pagina) => pagina + 1);
   }
 
-  /** Um tema por vez; `undefined` volta para todos. */
-  protected escolherTema(temaId: number | undefined): void {
-    this.filtros.update((filtros) => ({ ...filtros, temaId }));
+  protected tirarFiltro(chave: keyof FiltrosDeMusicas): void {
+    this.filtros.update((filtros) => ({ ...filtros, [chave]: undefined }));
   }
 
-  /** Sem filtro, o backend lista as ativas; a pílula troca para as desativadas e volta. */
-  protected alternarDesativadas(): void {
-    this.filtros.update((filtros) => ({
-      ...filtros,
-      ativa: filtros.ativa === false ? undefined : false,
-    }));
+  protected async abrirFiltros(): Promise<void> {
+    const folha = this.bottomSheet.open<
+      FiltrosDeMusicasFolha,
+      DadosDosFiltrosDeMusicas,
+      FiltrosDeMusicas
+    >(FiltrosDeMusicasFolha, { data: { filtros: this.filtros(), temas: this.temasAtivos() } });
+    const escolhidos = await firstValueFrom(folha.afterDismissed());
+    if (escolhidos) {
+      this.filtros.set(escolhidos);
+    }
   }
 }
