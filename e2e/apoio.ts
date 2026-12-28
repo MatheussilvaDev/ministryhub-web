@@ -1,4 +1,17 @@
-import { type APIRequestContext, type Page, expect } from '@playwright/test';
+import { type APIRequestContext, type Page, expect, test as base } from '@playwright/test';
+
+/**
+ * O `test` do Playwright com o mouse no meio da tela antes do primeiro `goto`. O mouse do
+ * Playwright começa no canto (0, 0), em cima do menu lateral encolhido do computador, que
+ * então abre por cima da página e cobre o que o teste quer tocar.
+ */
+export const test = base.extend({
+  page: async ({ page }, use) => {
+    await page.setContent('<p></p>');
+    await page.mouse.move(640, 400);
+    await use(page);
+  },
+});
 
 /** Cria um ministério direto na API, para testes que não são sobre a tela de criação. */
 export async function criarMinisterio(request: APIRequestContext, nome: string): Promise<number> {

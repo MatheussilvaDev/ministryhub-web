@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 
-import { criarMinisterio, nomeUnico, semRolagemHorizontal } from './apoio';
+import { criarMinisterio, nomeUnico, semRolagemHorizontal, test } from './apoio';
 
 test('cria o ministerio, entra e ve a navegacao', async ({ page, isMobile }) => {
   const nome = nomeUnico('Maranathá');

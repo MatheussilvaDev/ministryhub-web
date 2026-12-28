@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 
 import {
   criarMinisteriado,
@@ -10,6 +10,7 @@ import {
   nomeUnico,
   semRolagemHorizontal,
   usarEmEscala,
+  test,
 } from './apoio';
 
 test('cadastra uma musica com tom e temas, edita e desativa', async ({ page, request }) => {

@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 
-import { criarMinisterio, nomeUnico, semRolagemHorizontal } from './apoio';
+import { criarMinisterio, nomeUnico, semRolagemHorizontal, test } from './apoio';
 
 test('lista as funcoes padrao, cria, edita e desativa uma funcao', async ({
   page,
