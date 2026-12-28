@@ -1,6 +1,11 @@
-import { expect } from '@playwright/test';
+import { type Page, expect } from '@playwright/test';
 
-import { criarMinisterio, nomeUnico, semRolagemHorizontal, test } from './apoio';
+import { criarMinisterio, nomeUnico, sair, semRolagemHorizontal, test } from './apoio';
+
+/** Onde aparece o nome do ministério aberto: no topo do celular ou no menu do computador. */
+function ministerioAtual(page: Page, isMobile: boolean) {
+  return page.locator(isMobile ? '.ministerio-topo' : '.ministerio-atual');
+}
 
 test('cria o ministerio, entra e ve a navegacao', async ({ page, isMobile }) => {
   const nome = nomeUnico('Maranathá');
@@ -15,7 +20,7 @@ test('cria o ministerio, entra e ve a navegacao', async ({ page, isMobile }) => 
   await expect(page).toHaveURL(`/m/${codigo}/inicio`);
   await expect(page.getByRole('heading', { name: 'Início', level: 1 })).toBeVisible();
   await expect(page.getByText('Nenhuma escala nos próximos dias')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Trocar de ministério' })).toContainText(nome);
+  await expect(ministerioAtual(page, isMobile)).toContainText(nome);
   await semRolagemHorizontal(page);
 
   const menu = page.getByRole('navigation', { name: 'Menu principal' });
@@ -50,7 +55,11 @@ test('cria o ministerio, entra e ve a navegacao', async ({ page, isMobile }) => 
   await semRolagemHorizontal(page);
 });
 
-test('abre pelo codigo e troca de ministerio pelo seletor', async ({ page, request }) => {
+test('abre pelo codigo e troca de ministerio saindo pelo menu', async ({
+  page,
+  request,
+  isMobile,
+}) => {
   const nomeA = nomeUnico('Ministério A');
   const nomeB = nomeUnico('Ministério B');
   const idA = await criarMinisterio(request, nomeA);
@@ -65,19 +74,21 @@ test('abre pelo codigo e troca de ministerio pelo seletor', async ({ page, reque
     await page.getByLabel('Código').fill(String(id));
     await page.getByRole('button', { name: 'Abrir' }).click();
     await expect(page).toHaveURL(`/m/${id}/inicio`);
-    await page.goto('/');
+    await sair(page, isMobile);
   }
   await expect(page.getByRole('link', { name: new RegExp(nomeB) })).toBeVisible();
 
   await page.getByRole('link', { name: new RegExp(nomeB) }).click();
-  await page.getByRole('button', { name: 'Trocar de ministério' }).click();
-  await page.getByRole('button', { name: new RegExp(`^${nomeA}`) }).click();
+  await expect(page).toHaveURL(`/m/${idB}/inicio`);
+  await sair(page, isMobile);
+  await semRolagemHorizontal(page);
+  await page.getByRole('link', { name: new RegExp(nomeA) }).click();
 
   await expect(page).toHaveURL(`/m/${idA}/inicio`);
-  await expect(page.getByRole('button', { name: 'Trocar de ministério' })).toContainText(nomeA);
+  await expect(ministerioAtual(page, isMobile)).toContainText(nomeA);
 });
 
-test('renomeia, inativa e reativa o ministerio', async ({ page, request }) => {
+test('renomeia, inativa e reativa o ministerio', async ({ page, request, isMobile }) => {
   const id = await criarMinisterio(request, nomeUnico('Coral'));
   const novoNome = nomeUnico('Coral renomeado');
 
@@ -88,7 +99,7 @@ test('renomeia, inativa e reativa o ministerio', async ({ page, request }) => {
 
   await page.getByLabel('Nome do ministério').fill(novoNome);
   await page.getByRole('button', { name: 'Salvar nome' }).click();
-  await expect(page.getByRole('button', { name: 'Trocar de ministério' })).toContainText(novoNome);
+  await expect(ministerioAtual(page, isMobile)).toContainText(novoNome);
 
   await page.getByRole('button', { name: 'Inativar ministério' }).click();
   await page.getByRole('button', { name: 'Inativar', exact: true }).click();

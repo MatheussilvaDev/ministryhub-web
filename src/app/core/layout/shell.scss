@@ -68,37 +68,16 @@ $largura-menu: 17.5rem;
   white-space: nowrap;
 }
 
-// Botão do ministério atual: pílula com a inicial num círculo, como um avatar.
-.seletor {
+// O ministério atual, na tela larga: a inicial num círculo, como um avatar, e o nome.
+.ministerio-atual {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  min-width: 0;
-  max-width: 100%;
-  min-height: 48px;
-  padding: 0.25rem 0.75rem 0.25rem 0.25rem;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 999px;
-  background: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-title-small);
-  cursor: pointer;
-}
-
-// No topo do celular, só o círculo com a inicial, como uma foto de perfil.
-.seletor-topo {
-  justify-content: center;
-  width: 48px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
-.seletor-menu {
-  width: 100%;
   min-height: 56px;
   margin-bottom: 1.25rem;
-  text-align: left;
+  padding: 0 0.625rem;
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-title-small);
 
   .textos {
     display: flex;
@@ -111,6 +90,13 @@ $largura-menu: 17.5rem;
     font: var(--mat-sys-label-medium);
     color: var(--mat-sys-on-surface-variant);
   }
+}
+
+// No topo do celular, só o círculo com a inicial.
+.ministerio-topo {
+  display: flex;
+  justify-content: center;
+  width: 48px;
 }
 
 .inicial {
@@ -152,6 +138,10 @@ $largura-menu: 17.5rem;
   --mat-list-list-item-leading-icon-color: var(--mat-sys-on-primary);
   --mat-list-list-item-hover-leading-icon-color: var(--mat-sys-on-primary);
   background: var(--mat-sys-primary);
+}
+
+.sair {
+  margin-top: 1.25rem;
 }
 
 .grupo {

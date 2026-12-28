@@ -2,7 +2,6 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
@@ -12,7 +11,6 @@ import { filter, map } from 'rxjs';
 
 import { MinisterioAtual } from '../ministerio-atual';
 import { CADASTROS_DO_MINISTERIO, DESTINOS_PRINCIPAIS } from './navegacao';
-import { SeletorDeMinisterio } from './seletor-de-ministerio';
 
 /** A partir desta largura o menu lateral fica sempre aberto e a barra inferior some. */
 export const TELA_LARGA = '(min-width: 960px)';
@@ -20,8 +18,8 @@ export const TELA_LARGA = '(min-width: 960px)';
 /**
  * Moldura das telas de um ministério. Mobile-first: no celular, barra de navegação inferior
  * fixa e um menu lateral que abre pelo botão do canto superior esquerdo; a partir de 960 px,
- * o menu lateral fica sempre aberto, no lugar da barra e do topo (a troca de ministério vai
- * para o menu). Na tela larga o menu fica encolhido, só com os ícones, e abre por cima da
+ * o menu lateral fica sempre aberto, no lugar da barra e do topo (o nome do ministério vai
+ * para o menu). Para ir a outro ministério, "Sair" volta para a tela inicial. Na tela larga o menu fica encolhido, só com os ícones, e abre por cima da
  * página com o mouse em cima ou o foco do teclado dentro dele (estilos em `styles.scss`).
  */
 @Component({
@@ -42,7 +40,6 @@ export const TELA_LARGA = '(min-width: 960px)';
 })
 export class Shell {
   protected readonly ministerios = inject(MinisterioAtual);
-  private readonly bottomSheet = inject(MatBottomSheet);
   private readonly router = inject(Router);
 
   protected readonly principais = DESTINOS_PRINCIPAIS;
@@ -71,7 +68,7 @@ export class Shell {
     );
   });
 
-  /** A letra do ministério no círculo do seletor, como um avatar. */
+  /** A letra do ministério no círculo, como um avatar. */
   protected readonly inicial = computed(() =>
     (this.ministerios.atual()?.nome ?? '').trim().charAt(0).toUpperCase(),
   );
@@ -83,10 +80,8 @@ export class Shell {
     }
   }
 
-  protected trocarDeMinisterio(gaveta?: MatSidenav): void {
-    if (gaveta) {
-      this.fecharMenuNoCelular(gaveta);
-    }
-    this.bottomSheet.open(SeletorDeMinisterio);
+  /** Volta para a tela inicial, onde se escolhe ou cria um ministério (ela limpa o atual). */
+  protected sair(): void {
+    void this.router.navigateByUrl('/');
   }
 }

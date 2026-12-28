@@ -45,6 +45,15 @@ export async function semRolagemHorizontal(pagina: Page): Promise<void> {
   expect(camposPequenos, `campos com letra menor que 16 px em ${pagina.url()}`).toEqual([]);
 }
 
+/** Sai do ministério pelo menu lateral (no celular, abre a gaveta antes). */
+export async function sair(page: Page, isMobile: boolean): Promise<void> {
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Abrir o menu' }).click();
+  }
+  await page.getByRole('button', { name: 'Sair', exact: true }).click();
+  await expect(page).toHaveURL('/');
+}
+
 /** E-mail único por teste: a pessoa é global, e um e-mail repetido seria reaproveitado. */
 export function emailUnico(prefixo: string): string {
   return `${nomeUnico(prefixo).replace(/\W/g, '').toLowerCase()}@exemplo.com`;

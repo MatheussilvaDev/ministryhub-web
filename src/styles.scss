@@ -361,12 +361,6 @@ app-shell main .mat-mdc-list-base {
   color: var(--mat-sys-on-surface-variant);
 }
 
-// Foco visível nos botões e links desenhados à mão (os do Material já têm o deles).
-app-shell .seletor:focus-visible {
-  outline: 2px solid var(--mat-sys-primary);
-  outline-offset: 2px;
-}
-
 // Menu lateral na tela larga: encolhido, só com os ícones; abre por cima da página com o mouse
 // em cima ou com o foco do teclado dentro dele (`:focus-visible`, para um clique não deixar o
 // menu aberto). Fica aqui, e não no Shell, pelo orçamento de 4 kB de estilo por componente.
@@ -393,8 +387,7 @@ app-shell .seletor:focus-visible {
     }
 
     .marca-nome,
-    .seletor-menu .textos,
-    .seletor-menu > mat-icon,
+    .ministerio-atual .textos,
     .grupo,
     [matListItemTitle] {
       opacity: 0;
@@ -407,8 +400,7 @@ app-shell .seletor:focus-visible {
       box-shadow: 0 0 2.5rem rgb(0 0 0 / 0.12);
 
       .marca-nome,
-      .seletor-menu .textos,
-      .seletor-menu > mat-icon,
+      .ministerio-atual .textos,
       .grupo,
       [matListItemTitle] {
         opacity: 1;
