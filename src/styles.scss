@@ -367,24 +367,52 @@ app-shell .seletor:focus-visible {
   outline-offset: 2px;
 }
 
-// Botões de esconder e mostrar o menu lateral na tela larga. Ficam aqui, e não no Shell, pelo
-// orçamento de 4 kB de estilo por componente.
-app-shell .esconder-menu {
-  margin-left: auto;
-  color: var(--mat-sys-on-surface-variant);
-}
-
-app-shell .mostrar-menu {
-  position: fixed;
-  top: 1.75rem;
-  left: 1rem;
-  z-index: 2;
-  background: var(--mat-sys-surface-container);
-}
-
-// Com o menu escondido, o conteúdo abre espaço para o botão de mostrar.
+// Menu lateral na tela larga: encolhido, só com os ícones; abre por cima da página com o mouse
+// em cima ou com o foco do teclado dentro dele (`:focus-visible`, para um clique não deixar o
+// menu aberto). Fica aqui, e não no Shell, pelo orçamento de 4 kB de estilo por componente.
 @media (min-width: 960px) {
-  app-shell .conteudo.sem-menu {
-    padding-left: 5rem;
+  app-shell {
+    --mh-menu-encolhido: 5rem;
+  }
+
+  // O Material calcula a margem pela largura do menu ao abrir; aqui ela fica sempre a do menu
+  // encolhido, para o menu aberto passar por cima da página em vez de empurrá-la.
+  app-shell .pagina.mat-drawer-content {
+    margin-left: var(--mh-menu-encolhido) !important;
+  }
+
+  app-shell .menu.recolhivel {
+    width: var(--mh-menu-encolhido);
+    white-space: nowrap;
+    transition:
+      width 200ms ease,
+      box-shadow 200ms ease;
+
+    .mat-drawer-inner-container {
+      overflow-x: hidden;
+    }
+
+    .marca-nome,
+    .seletor-menu .textos,
+    .seletor-menu > mat-icon,
+    .grupo,
+    [matListItemTitle] {
+      opacity: 0;
+      transition: opacity 150ms ease;
+    }
+
+    &:hover,
+    &:has(:focus-visible) {
+      width: 17.5rem;
+      box-shadow: 0 0 2.5rem rgb(0 0 0 / 0.12);
+
+      .marca-nome,
+      .seletor-menu .textos,
+      .seletor-menu > mat-icon,
+      .grupo,
+      [matListItemTitle] {
+        opacity: 1;
+      }
+    }
   }
 }

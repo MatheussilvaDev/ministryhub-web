@@ -94,39 +94,16 @@ describe('Shell', () => {
     ]);
   });
 
-  describe('no computador', () => {
-    beforeEach(() => {
-      TestBed.overrideProvider(BreakpointObserver, {
-        useValue: { observe: () => of({ matches: true, breakpoints: {} }) },
-      });
+  it('no computador, o menu fica aberto e encolhido, sem topo nem barra inferior', async () => {
+    TestBed.overrideProvider(BreakpointObserver, {
+      useValue: { observe: () => of({ matches: true, breakpoints: {} }) },
     });
+    const tela = await abrir('ATIVO');
 
-    function menuAberto(tela: HTMLElement) {
-      return tela.querySelector('mat-sidenav')?.classList.contains('mat-drawer-opened');
-    }
-
-    it('esconde e mostra o menu lateral, e lembra a escolha', async () => {
-      const tela = await abrir('ATIVO');
-      expect(menuAberto(tela)).toBe(true);
-      expect(tela.querySelector('button[aria-label="Mostrar o menu"]')).toBeNull();
-
-      tela.querySelector<HTMLButtonElement>('button[aria-label="Esconder o menu"]')!.click();
-      await TestBed.inject(ApplicationRef).whenStable();
-      expect(menuAberto(tela)).toBe(false);
-      expect(localStorage.getItem('ministryhub.menuEscondido')).toBe('sim');
-
-      tela.querySelector<HTMLButtonElement>('button[aria-label="Mostrar o menu"]')!.click();
-      await TestBed.inject(ApplicationRef).whenStable();
-      expect(menuAberto(tela)).toBe(true);
-      expect(localStorage.getItem('ministryhub.menuEscondido')).toBeNull();
-    });
-
-    it('abre com o menu escondido se foi a ultima escolha', async () => {
-      localStorage.setItem('ministryhub.menuEscondido', 'sim');
-      const tela = await abrir('ATIVO');
-
-      expect(menuAberto(tela)).toBe(false);
-      expect(tela.querySelector('button[aria-label="Mostrar o menu"]')).not.toBeNull();
-    });
+    const menu = tela.querySelector('mat-sidenav');
+    expect(menu?.classList).toContain('mat-drawer-opened');
+    expect(menu?.classList).toContain('recolhivel');
+    expect(tela.querySelector('.topo')).toBeNull();
+    expect(tela.querySelector('nav.navegacao')).toBeNull();
   });
 });

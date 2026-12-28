@@ -1,5 +1,5 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
@@ -17,15 +17,12 @@ import { SeletorDeMinisterio } from './seletor-de-ministerio';
 /** A partir desta largura o menu lateral fica sempre aberto e a barra inferior some. */
 export const TELA_LARGA = '(min-width: 960px)';
 
-/** Guarda no navegador se o menu lateral foi escondido na tela larga. */
-const CHAVE_MENU_ESCONDIDO = 'ministryhub.menuEscondido';
-
 /**
  * Moldura das telas de um ministério. Mobile-first: no celular, barra de navegação inferior
  * fixa e um menu lateral que abre pelo botão do canto superior esquerdo; a partir de 960 px,
  * o menu lateral fica sempre aberto, no lugar da barra e do topo (a troca de ministério vai
- * para o menu). Na tela larga, o menu pode ser escondido para a tela ocupar a largura toda; a
- * escolha fica guardada no navegador.
+ * para o menu). Na tela larga o menu fica encolhido, só com os ícones, e abre por cima da
+ * página com o mouse em cima ou o foco do teclado dentro dele (estilos em `styles.scss`).
  */
 @Component({
   selector: 'app-shell',
@@ -78,19 +75,6 @@ export class Shell {
   protected readonly inicial = computed(() =>
     (this.ministerios.atual()?.nome ?? '').trim().charAt(0).toUpperCase(),
   );
-
-  /** Só vale na tela larga: no celular o menu já fica fechado até o botão do topo. */
-  protected readonly menuEscondido = signal(localStorage.getItem(CHAVE_MENU_ESCONDIDO) === 'sim');
-
-  protected alternarMenu(): void {
-    const escondido = !this.menuEscondido();
-    this.menuEscondido.set(escondido);
-    if (escondido) {
-      localStorage.setItem(CHAVE_MENU_ESCONDIDO, 'sim');
-    } else {
-      localStorage.removeItem(CHAVE_MENU_ESCONDIDO);
-    }
-  }
 
   /** No celular, o menu se fecha ao escolher um destino; na tela larga, fica aberto. */
   protected fecharMenuNoCelular(gaveta: MatSidenav): void {
