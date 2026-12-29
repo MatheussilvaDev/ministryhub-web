@@ -68,23 +68,24 @@ export function diasDoMes(mes: string, escalas: Escala[], hoje: string): DiaDoMe
   );
 }
 
-/** O padrão copiado da última escala de domingo da lista (em ordem de data). */
-export function padraoDaUltima(
-  escalas: Pick<EscalaResumo, 'titulo' | 'inicio' | 'fim' | 'local' | 'status'>[],
-): PadraoDosDomingos | null {
+/**
+ * O padrão dos domingos: o título e o local são sempre os do grupo de jovens; o horário é o da
+ * última escala de domingo da lista (em ordem de data) ou, sem nenhuma, das 19h às 21h.
+ */
+export function padraoDosDomingos(
+  escalas: Pick<EscalaResumo, 'inicio' | 'fim' | 'status'>[],
+): PadraoDosDomingos {
   const ultima = escalas
     .filter(
       (escala) => escala.status !== 'CANCELADA' && diaDaSemana(partesDe(escala.inicio).data) === 0,
     )
     .at(-1);
-  return ultima
-    ? {
-        titulo: ultima.titulo,
-        horaInicio: partesDe(ultima.inicio).hora,
-        horaFim: partesDe(ultima.fim).hora,
-        local: ultima.local ?? '',
-      }
-    : null;
+  return {
+    titulo: 'Grupo de Jovens',
+    horaInicio: ultima ? partesDe(ultima.inicio).hora : '19:00',
+    horaFim: ultima ? partesDe(ultima.fim).hora : '21:00',
+    local: 'COC',
+  };
 }
 
 export function escalaNova(data: string, padrao: PadraoDosDomingos): SalvarEscala {

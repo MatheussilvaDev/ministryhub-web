@@ -26,7 +26,7 @@ import type { PadraoDosDomingos } from './mes';
         <input
           appControle
           autocomplete="off"
-          placeholder="Grupo de jovens"
+          placeholder="Grupo de Jovens"
           [formField]="formulario.titulo"
         />
       </app-campo>
@@ -60,14 +60,7 @@ export class PadraoDosDomingosFolha {
     inject<MatBottomSheetRef<PadraoDosDomingosFolha, PadraoDosDomingos>>(MatBottomSheetRef);
 
   protected readonly formulario = form(
-    signal<PadraoDosDomingos>(
-      inject<PadraoDosDomingos | null>(MAT_BOTTOM_SHEET_DATA) ?? {
-        titulo: '',
-        horaInicio: '19:00',
-        horaFim: '21:00',
-        local: '',
-      },
-    ),
+    signal(inject<PadraoDosDomingos>(MAT_BOTTOM_SHEET_DATA)),
     (campo) => {
       required(campo.titulo, { message: 'Informe o título.' });
       minLength(campo.titulo, 2, { message: 'Use pelo menos 2 caracteres.' });

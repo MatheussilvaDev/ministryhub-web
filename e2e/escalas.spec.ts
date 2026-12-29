@@ -239,11 +239,14 @@ test('monta os domingos do mes e publica um de cada vez', async ({ page, request
   expect(quantos).toBeGreaterThanOrEqual(4);
   await semRolagemHorizontal(page);
 
-  // O primeiro domingo pergunta o título e o horário; os outros reaproveitam.
-  await dias.nth(0).getByRole('button', { name: /^Voz/ }).click();
-  await page.getByLabel('Título', { exact: true }).fill('Grupo de jovens');
+  // O padrão muda uma vez e vale para os domingos criados depois.
+  await expect(page.getByText('19h às 21h · COC')).toBeVisible();
+  await page.getByRole('button', { name: 'Alterar padrão' }).click();
+  await page.getByLabel('Fim', { exact: true }).fill('20:30');
   await semRolagemHorizontal(page);
   await page.getByRole('button', { name: 'Usar nos domingos' }).click();
+  await expect(page.getByText('19h às 20h30 · COC')).toBeVisible();
+  await dias.nth(0).getByRole('button', { name: /^Voz/ }).click();
   await page.getByRole('checkbox', { name: /Ana Voz/ }).check();
   await semRolagemHorizontal(page);
   await page.getByRole('button', { name: 'Salvar' }).click();
@@ -257,7 +260,7 @@ test('monta os domingos do mes e publica um de cada vez', async ({ page, request
   await expect(page.getByRole('checkbox', { name: /Ana Voz/ })).toBeHidden();
   await page.getByRole('checkbox', { name: /Bruno Violão/ }).check();
   await page.getByRole('button', { name: 'Salvar' }).click();
-  await expect(dias.nth(1)).toContainText('Grupo de jovens');
+  await expect(dias.nth(1)).toContainText('Grupo de Jovens');
 
   await dias.nth(1).getByRole('button', { name: 'Pôr observação' }).click();
   await page.getByLabel('Observações (opcional)').fill('Ana não vai estar');
@@ -299,7 +302,8 @@ test('abre pelo cartao do mes um domingo sem ninguem, poe musica e volta para o 
   await dias.nth(1).click({ position: { x: 6, y: 40 } });
   await expect(page).toHaveURL(/escalas\/nova\?/);
   await expect(page.getByLabel('Data', { exact: true })).toHaveValue(new RegExp(`^${mes}-`));
-  await page.getByLabel('Título', { exact: true }).fill('Grupo de jovens');
+  await expect(page.getByLabel('Título', { exact: true })).toHaveValue('Grupo de Jovens');
+  await expect(page.getByLabel('Local')).toHaveValue('COC');
   await semRolagemHorizontal(page);
   await page.getByRole('button', { name: 'Criar escala' }).click();
 
@@ -313,5 +317,5 @@ test('abre pelo cartao do mes um domingo sem ninguem, poe musica e volta para o 
   await expect(page).toHaveURL(`/m/${id}/escalas/mes?mes=${mes}`);
   await expect(dias.nth(1)).toContainText('Rascunho');
   await dias.nth(1).click({ position: { x: 6, y: 40 } });
-  await expect(page.getByRole('heading', { name: 'Grupo de jovens' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Grupo de Jovens' })).toBeVisible();
 });

@@ -93,8 +93,8 @@ describe('EscalasDoMesPage', () => {
     expect(dias()[0].textContent).toContain('Sem escala');
   });
 
-  it('escala num domingo vazio com o padrao do ultimo domingo e mostra o rascunho', async () => {
-    api.resumos.mockResolvedValue([umaEscala({ titulo: 'Grupo de jovens', local: null })]);
+  it('escala num domingo vazio com o padrao e mostra o rascunho', async () => {
+    api.resumos.mockResolvedValue([umaEscala({ titulo: 'Missa' })]);
     folha.open.mockReturnValue({ afterDismissed: () => of(doDia3) });
     const { fixture, dias } = await abrirTela();
 
@@ -105,7 +105,8 @@ describe('EscalasDoMesPage', () => {
     expect(componente).toBe(FuncaoNoDiaFolha);
     expect(data.quando).toBe('domingo, 3 de janeiro');
     expect(data.dia.nova).toMatchObject({
-      titulo: 'Grupo de jovens',
+      titulo: 'Grupo de Jovens',
+      local: 'COC',
       inicio: '2027-01-03T19:00:00-03:00',
     });
     expect(dias()).toHaveLength(5);
@@ -125,23 +126,24 @@ describe('EscalasDoMesPage', () => {
     expect(Object.fromEntries(endereco(1).searchParams)).toEqual({
       mes: '2027-01',
       data: '2027-01-10',
-      titulo: 'Grupo de jovens',
+      titulo: 'Grupo de Jovens',
       horaInicio: '19:00',
       horaFim: '21:00',
-      local: 'Igreja Matriz',
+      local: 'COC',
     });
   });
 
-  it('sem nenhum domingo anterior pergunta o padrao antes de escalar', async () => {
-    folha.open.mockReturnValue({ afterDismissed: () => of(undefined) });
-    const { fixture, dias } = await abrirTela();
+  it('o padrao alterado vale para o proximo domingo criado', async () => {
+    const outro = { titulo: 'Vigília', horaInicio: '22:00', horaFim: '23:00', local: '' };
+    folha.open.mockReturnValue({ afterDismissed: () => of(outro) });
+    const { fixture, tela, dias } = await abrirTela();
 
-    dias()[0].querySelector<HTMLElement>('.funcoes button')!.click();
+    tela.querySelector<HTMLElement>('.padrao button')!.click();
     await fixture.whenStable();
 
-    expect(folha.open.mock.calls.map(([componente]) => componente)).toEqual([
-      PadraoDosDomingosFolha,
-    ]);
+    expect(folha.open.mock.calls[0][0]).toBe(PadraoDosDomingosFolha);
+    expect(tela.querySelector('.padrao')?.textContent).toContain('Vigília');
+    expect(dias()[0].querySelector<HTMLAnchorElement>('h3 a')!.search).toContain('22:00');
   });
 
   it('publica so a escala escolhida', async () => {

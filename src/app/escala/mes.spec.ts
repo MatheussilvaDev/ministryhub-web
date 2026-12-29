@@ -6,7 +6,7 @@ import {
   escalasPorPessoa,
   funcoesDoMes,
   mesParaMontar,
-  padraoDaUltima,
+  padraoDosDomingos,
   somarMeses,
   ultimoDia,
 } from './mes';
@@ -50,31 +50,30 @@ describe('mes das escalas', () => {
     ]);
   });
 
-  it('o padrao vem do ultimo domingo que nao foi cancelado', () => {
-    const domingo = umaEscala({ titulo: 'Grupo de jovens' });
-    const sexta = umaEscala({ titulo: 'Luau', inicio: '2026-12-18T20:00:00-03:00' });
-    const cancelada = umaEscala({
-      titulo: 'Outra',
-      status: 'CANCELADA',
-      inicio: '2026-12-20T19:00:00-03:00',
+  it('o padrao e o grupo de jovens no COC, com o horario do ultimo domingo', () => {
+    const domingo = umaEscala({
+      inicio: '2026-12-13T18:00:00-03:00',
+      fim: '2026-12-13T20:00:00-03:00',
     });
+    const sexta = umaEscala({ inicio: '2026-12-18T20:00:00-03:00' });
+    const cancelada = umaEscala({ status: 'CANCELADA', inicio: '2026-12-20T10:00:00-03:00' });
 
-    const padrao = padraoDaUltima([domingo, sexta, cancelada])!;
+    const padrao = padraoDosDomingos([domingo, sexta, cancelada]);
 
     expect(padrao).toEqual({
-      titulo: 'Grupo de jovens',
-      horaInicio: '19:00',
-      horaFim: '21:00',
-      local: 'Igreja Matriz',
+      titulo: 'Grupo de Jovens',
+      horaInicio: '18:00',
+      horaFim: '20:00',
+      local: 'COC',
     });
+    expect(padraoDosDomingos([sexta])).toMatchObject({ horaInicio: '19:00', horaFim: '21:00' });
     expect(escalaNova('2027-01-03', { ...padrao, local: '' })).toEqual({
-      titulo: 'Grupo de jovens',
-      inicio: '2027-01-03T19:00:00-03:00',
-      fim: '2027-01-03T21:00:00-03:00',
+      titulo: 'Grupo de Jovens',
+      inicio: '2027-01-03T18:00:00-03:00',
+      fim: '2027-01-03T20:00:00-03:00',
       local: null,
       observacoes: null,
     });
-    expect(padraoDaUltima([sexta])).toBeNull();
   });
 
   it('mostra as funcoes que alguem exerce e as que ja estao numa escala', () => {

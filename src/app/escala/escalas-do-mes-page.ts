@@ -44,7 +44,7 @@ import {
   escalasPorPessoa,
   funcoesDoMes,
   mesParaMontar,
-  padraoDaUltima,
+  padraoDosDomingos,
   primeiroDia,
   somarMeses,
   ultimoDia,
@@ -53,7 +53,7 @@ import { type DadosDaObservacaoDoDia, ObservacaoDoDiaFolha } from './observacao-
 import { PadraoDosDomingosFolha } from './padrao-dos-domingos-folha';
 import { VisoesDeEscalas } from './visoes-de-escalas';
 
-/** Até quantos dias antes do mês a tela procura um domingo para copiar o título e o horário. */
+/** Até quantos dias antes do mês a tela procura um domingo para copiar o horário. */
 const DIAS_PARA_TRAS = 90;
 
 /**
@@ -136,12 +136,14 @@ export class EscalasDoMesPage {
   );
 
   private readonly padraoEscolhido = signal<PadraoDosDomingos | null>(null);
-  /** O que a pessoa definiu nesta visita ou, sem isso, o que valeu no domingo mais recente. */
+  /** O que a pessoa definiu nesta visita ou o padrão, com o horário do domingo mais recente. */
   protected readonly padrao = computed(
     () =>
       this.padraoEscolhido() ??
-      padraoDaUltima(this.escalas()) ??
-      padraoDaUltima(this.dados.hasValue() ? this.dados.value().anteriores : []),
+      padraoDosDomingos([
+        ...(this.dados.hasValue() ? this.dados.value().anteriores : []),
+        ...this.escalas(),
+      ]),
   );
 
   protected readonly publicando = signal(false);
@@ -192,30 +194,25 @@ export class EscalasDoMesPage {
     this.todasAsFuncoes.reload();
   }
 
-  protected async alterarPadrao(): Promise<PadraoDosDomingos | undefined> {
+  protected async alterarPadrao(): Promise<void> {
     const folha = this.bottomSheet.open<
       PadraoDosDomingosFolha,
-      PadraoDosDomingos | null,
+      PadraoDosDomingos,
       PadraoDosDomingos
     >(PadraoDosDomingosFolha, { data: this.padrao() });
     const padrao = await firstValueFrom(folha.afterDismissed());
     if (padrao) {
       this.padraoEscolhido.set(padrao);
     }
-    return padrao;
   }
 
   protected async abrirFuncao(dia: DiaDoMes, funcao: Pick<Funcao, 'id' | 'nome'>): Promise<void> {
-    const alvo = await this.escalaDoDia(dia);
-    if (!alvo) {
-      return;
-    }
     const folha = this.bottomSheet.open<FuncaoNoDiaFolha, DadosDaFuncaoNoDia, Escala>(
       FuncaoNoDiaFolha,
       {
         data: {
           funcao,
-          dia: alvo,
+          dia: this.escalaDoDia(dia),
           quando: this.quando(dia.data),
           ministeriados: this.pessoas(),
           noMes: escalasPorPessoa(this.escalas()),
@@ -226,24 +223,15 @@ export class EscalasDoMesPage {
   }
 
   protected async abrirObservacoes(dia: DiaDoMes): Promise<void> {
-    const alvo = await this.escalaDoDia(dia);
-    if (!alvo) {
-      return;
-    }
     const folha = this.bottomSheet.open<ObservacaoDoDiaFolha, DadosDaObservacaoDoDia, Escala>(
       ObservacaoDoDiaFolha,
-      { data: { dia: alvo, quando: this.quando(dia.data) } },
+      { data: { dia: this.escalaDoDia(dia), quando: this.quando(dia.data) } },
     );
     this.trocar(await firstValueFrom(folha.afterDismissed()));
   }
 
-  /** Domingo vazio precisa do padrão; se ainda não há um, pergunta antes de seguir. */
-  private async escalaDoDia({ data, escala }: DiaDoMes): Promise<EscalaDoDia | null> {
-    if (escala) {
-      return { escala };
-    }
-    const padrao = this.padrao() ?? (await this.alterarPadrao());
-    return padrao ? { escala: null, nova: escalaNova(data, padrao) } : null;
+  private escalaDoDia({ data, escala }: DiaDoMes): EscalaDoDia {
+    return escala ? { escala } : { escala: null, nova: escalaNova(data, this.padrao()) };
   }
 
   protected async publicar(data: string, escala: Escala): Promise<void> {

@@ -43,17 +43,10 @@
   @if (temDomingoVazio() && !ministerios.somenteLeitura()) {
     <div class="padrao">
       <p>
-        @if (padrao(); as atual) {
-          <strong>{{ atual.titulo }}</strong>
-          <span>{{ resumoDoPadrao(atual) }}</span>
-        } @else {
-          <strong>Todo domingo igual?</strong>
-          <span>Informe o título e o horário uma vez só.</span>
-        }
+        <strong>{{ padrao().titulo }}</strong>
+        <span>{{ resumoDoPadrao(padrao()) }}</span>
       </p>
-      <button mat-stroked-button type="button" (click)="alterarPadrao()">
-        {{ padrao() ? 'Alterar padrão' : 'Definir padrão' }}
-      </button>
+      <button mat-stroked-button type="button" (click)="alterarPadrao()">Alterar padrão</button>
     </div>
   }
 
