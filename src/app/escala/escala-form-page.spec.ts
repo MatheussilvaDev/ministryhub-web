@@ -29,10 +29,13 @@ describe('EscalaFormPage', () => {
     vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   });
 
-  async function abrirTela(id?: string) {
+  async function abrirTela(id?: string, endereco: Record<string, string> = {}) {
     const fixture = TestBed.createComponent(EscalaFormPage);
     if (id) {
       fixture.componentRef.setInput('id', id);
+    }
+    for (const [parametro, valor] of Object.entries(endereco)) {
+      fixture.componentRef.setInput(parametro, valor);
     }
     await fixture.whenStable();
     return { fixture, tela: fixture.nativeElement as HTMLElement };
@@ -64,6 +67,30 @@ describe('EscalaFormPage', () => {
       observacoes: null,
     });
     expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['..', 33], expect.anything());
+  });
+
+  it('vindo do mes, ja abre com a data e o padrao e volta para o mes', async () => {
+    api.criar.mockResolvedValue(umaEscala({ id: 33 }));
+    const { tela, fixture } = await abrirTela(undefined, {
+      mes: '2027-01',
+      data: '2027-01-17',
+      titulo: 'Grupo de jovens',
+      horaInicio: '18:00',
+      horaFim: 'errado',
+      local: 'Salão',
+    });
+
+    expect(campo(tela, 'Data').value).toBe('2027-01-17');
+    expect(campo(tela, 'Título').value).toBe('Grupo de jovens');
+    expect(campo(tela, 'Início').value).toBe('18:00');
+    expect(campo(tela, 'Fim').value).toBe('21:00');
+    expect(tela.querySelector('.cancelar')?.getAttribute('href')).toContain('mes?mes=2027-01');
+    await salvar(tela, fixture);
+
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(
+      ['..', 33],
+      expect.objectContaining({ queryParams: { mes: '2027-01' } }),
+    );
   });
 
   it('mostra no topo o erro do backend sobre o horario', async () => {

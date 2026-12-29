@@ -10,6 +10,8 @@
       [titulo]="nova() ? 'Nova escala' : 'Editar escala'"
       [secao]="nova() ? 'Escalas' : escala.value()!.titulo"
       rotuloDeVoltar="Voltar"
+      [voltarPara]="voltarPara()"
+      [parametrosDeVoltar]="parametrosDeVoltar()"
       [subtitulo]="explicacao()"
     />
 
@@ -87,7 +89,13 @@
 
     @if (!ministerios.somenteLeitura() && !cancelada()) {
       <div class="botoes">
-        <a mat-stroked-button class="cancelar" routerLink="..">Cancelar</a>
+        <a
+          mat-stroked-button
+          class="cancelar"
+          [routerLink]="voltarPara()"
+          [queryParams]="parametrosDeVoltar()"
+          >Cancelar</a
+        >
         <app-botao-salvar
           [rotulo]="nova() ? 'Criar escala' : 'Salvar'"
           [salvando]="formulario().submitting()"

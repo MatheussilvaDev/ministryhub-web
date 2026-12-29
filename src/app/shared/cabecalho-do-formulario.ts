@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
+import { type Params, RouterLink } from '@angular/router';
 
 import { iniciais } from './iniciais';
 
@@ -15,7 +15,11 @@ import { iniciais } from './iniciais';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <nav aria-label="Caminho">
-      <a routerLink=".." [attr.aria-label]="rotuloDeVoltar()">
+      <a
+        [routerLink]="voltarPara()"
+        [queryParams]="parametrosDeVoltar()"
+        [attr.aria-label]="rotuloDeVoltar()"
+      >
         <mat-icon aria-hidden="true">arrow_back</mat-icon>
         <span class="secao">{{ secao() }}</span>
       </a>
@@ -144,6 +148,9 @@ export class CabecalhoDoFormulario {
   /** A tela de onde se veio, no caminho do computador. */
   readonly secao = input.required<string>();
   readonly rotuloDeVoltar = input('Voltar para a lista');
+  /** Para onde o voltar leva, relativo à rota da tela. */
+  readonly voltarPara = input<string[]>(['..']);
+  readonly parametrosDeVoltar = input<Params>();
   /** Nome da pessoa, para mostrar as iniciais no computador. */
   readonly pessoa = input<string>();
 

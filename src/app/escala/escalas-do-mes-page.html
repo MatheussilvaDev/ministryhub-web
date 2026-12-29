@@ -1,7 +1,12 @@
 <header class="cabecalho-tela">
   <h1>Escalas</h1>
   <div class="acoes-tela">
-    <a mat-stroked-button [routerLink]="['..', 'nova']" [disabled]="ministerios.somenteLeitura()">
+    <a
+      mat-stroked-button
+      [routerLink]="['..', 'nova']"
+      [queryParams]="{ mes: mesAtual() }"
+      [disabled]="ministerios.somenteLeitura()"
+    >
       <mat-icon>add</mat-icon>
       Escala em outro dia
     </a>
@@ -57,20 +62,27 @@
       <li [class.cancelada]="dia.escala?.status === 'CANCELADA'">
         <div class="topo">
           <h3>
-            <span class="data">{{ iso(dia.data) | date: 'EEE, d/MM' }}</span>
             @if (dia.escala; as escala) {
-              <a [routerLink]="['..', escala.id]">{{ escala.titulo }}</a>
+              <a [routerLink]="['..', escala.id]" [queryParams]="{ mes: mesAtual() }">
+                <span class="data">{{ iso(dia.data) | date: 'EEE, d/MM' }}</span>
+                <span class="nome-da-escala">{{ escala.titulo }}</span>
+              </a>
+            } @else if (editavel(dia)) {
+              <a [routerLink]="['..', 'nova']" [queryParams]="paraNovaEscala(dia.data)">
+                <span class="data">{{ iso(dia.data) | date: 'EEE, d/MM' }}</span>
+                <span class="nome-da-escala">Nova escala</span>
+              </a>
+            } @else {
+              <span class="data">{{ iso(dia.data) | date: 'EEE, d/MM' }}</span>
             }
           </h3>
           <div class="situacao">
             @if (dia.escala; as escala) {
               <app-etiqueta-da-escala [status]="escala.status" />
               @if (escala.avisos.length > 0) {
-                <a class="aviso" [routerLink]="['..', escala.id]"
-                  ><span class="etiqueta laranja"
-                    >{{ escala.avisos.length }}
-                    {{ escala.avisos.length === 1 ? 'aviso' : 'avisos' }}</span
-                  ></a
+                <span class="etiqueta laranja"
+                  >{{ escala.avisos.length }}
+                  {{ escala.avisos.length === 1 ? 'aviso' : 'avisos' }}</span
                 >
               }
             } @else {

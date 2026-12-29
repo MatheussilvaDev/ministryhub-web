@@ -113,6 +113,25 @@ describe('EscalasDoMesPage', () => {
     expect(dias()[0].textContent).toContain('Rascunho');
   });
 
+  it('o cartao abre a escala do dia ou uma nova com a data preenchida', async () => {
+    api.completas.mockResolvedValue([doDia3]);
+    const { dias } = await abrirTela();
+    const endereco = (dia: number) =>
+      new URL(dias()[dia].querySelector<HTMLAnchorElement>('h3 a')!.href);
+
+    expect(endereco(0).pathname).toMatch(/\/30$/);
+    expect(endereco(0).search).toBe('?mes=2027-01');
+    expect(endereco(1).pathname).toMatch(/\/nova$/);
+    expect(Object.fromEntries(endereco(1).searchParams)).toEqual({
+      mes: '2027-01',
+      data: '2027-01-10',
+      titulo: 'Grupo de jovens',
+      horaInicio: '19:00',
+      horaFim: '21:00',
+      local: 'Igreja Matriz',
+    });
+  });
+
   it('sem nenhum domingo anterior pergunta o padrao antes de escalar', async () => {
     folha.open.mockReturnValue({ afterDismissed: () => of(undefined) });
     const { fixture, dias } = await abrirTela();

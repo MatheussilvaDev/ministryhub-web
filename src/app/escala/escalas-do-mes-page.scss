@@ -59,6 +59,7 @@
 }
 
 li {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -97,14 +98,44 @@ h3 {
     700 1.125rem / 1.3 Inter,
     sans-serif;
 
+  // O link do dia cobre o cartão inteiro; os botões ficam por cima dele.
   a {
-    display: inline-flex;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    gap: 0 0.75rem;
     min-height: 48px;
     color: inherit;
-    font-size: 1rem;
-    font-weight: 500;
+    text-decoration: none;
+
+    &::after {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--mh-raio-cartao);
+      content: '';
+    }
   }
+}
+
+.nome-da-escala {
+  font-size: 1rem;
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+.funcoes button,
+.rodape button {
+  position: relative;
+  z-index: 1;
+
+  // Travado, o toque passa para o cartão, que abre a escala.
+  &:disabled {
+    pointer-events: none;
+  }
+}
+
+.data {
+  display: inline-block;
 }
 
 .data::first-letter {
@@ -120,13 +151,6 @@ h3 {
 
 .sem-escala {
   padding: 0 0.25rem;
-}
-
-a.aviso {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  text-decoration: none;
 }
 
 .funcoes {
@@ -203,11 +227,18 @@ button.observacoes {
 }
 
 .mes a,
-h3 a,
-.aviso,
 .funcoes button,
 .observacoes {
   &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 2px;
+  }
+}
+
+h3 a:focus-visible {
+  outline: 0;
+
+  &::after {
     outline: 2px solid var(--mat-sys-primary);
     outline-offset: 2px;
   }

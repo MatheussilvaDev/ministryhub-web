@@ -12,7 +12,7 @@ import {
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
+import { type Params, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import type { Escala, Funcao, Integrante } from '../api/tipos';
@@ -179,6 +179,11 @@ export class EscalasDoMesPage {
     return (escala?.integrantes ?? []).filter((integrante) =>
       integrante.funcoes.some((funcao) => funcao.id === funcaoId),
     );
+  }
+
+  /** O endereço da escala nova já leva a data, o padrão dos domingos e o mês para voltar. */
+  protected paraNovaEscala(data: string): Params {
+    return { mes: this.mesAtual(), data, ...this.padrao() };
   }
 
   protected recarregar(): void {

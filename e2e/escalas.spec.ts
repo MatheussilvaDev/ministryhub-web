@@ -285,3 +285,33 @@ test('monta os domingos do mes e publica um de cada vez', async ({ page, request
   await expect(dias.nth(1).getByRole('button', { name: /^Violão/ })).toContainText('Escalar');
   await semRolagemHorizontal(page);
 });
+
+test('abre pelo cartao do mes um domingo sem ninguem, poe musica e volta para o mes', async ({
+  page,
+  request,
+}) => {
+  const { id } = await prepararMinisterio(request);
+  const mes = mesQueVem();
+  await page.goto(`/m/${id}/escalas/mes?mes=${mes}`);
+  const dias = page.getByRole('list', { name: 'Dias do mês' }).getByRole('listitem');
+
+  // Toca num canto do cartão, longe dos botões e do texto.
+  await dias.nth(1).click({ position: { x: 6, y: 40 } });
+  await expect(page).toHaveURL(/escalas\/nova\?/);
+  await expect(page.getByLabel('Data', { exact: true })).toHaveValue(new RegExp(`^${mes}-`));
+  await page.getByLabel('Título', { exact: true }).fill('Grupo de jovens');
+  await semRolagemHorizontal(page);
+  await page.getByRole('button', { name: 'Criar escala' }).click();
+
+  await expect(page.getByText('Ninguém escalado ainda.')).toBeVisible();
+  await page.getByRole('button', { name: 'Pôr uma música' }).click();
+  await page.getByRole('radio', { name: /Santo/ }).check();
+  await page.getByRole('button', { name: 'Pôr na escala' }).click();
+  await expect(page.getByRole('button', { name: /^Santo/ })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Voltar para as escalas' }).click();
+  await expect(page).toHaveURL(`/m/${id}/escalas/mes?mes=${mes}`);
+  await expect(dias.nth(1)).toContainText('Rascunho');
+  await dias.nth(1).click({ position: { x: 6, y: 40 } });
+  await expect(page.getByRole('heading', { name: 'Grupo de jovens' })).toBeVisible();
+});

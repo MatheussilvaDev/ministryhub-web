@@ -1,5 +1,10 @@
 <nav class="caminho" aria-label="Caminho">
-  <a routerLink=".." aria-label="Voltar para as escalas">Escalas</a>
+  <a
+    [routerLink]="voltarPara()"
+    [queryParams]="parametrosDoMes()"
+    aria-label="Voltar para as escalas"
+    >Escalas</a
+  >
   <span aria-hidden="true">/</span>
   <span aria-current="page">{{ escala.hasValue() ? escala.value()!.titulo : 'Escala' }}</span>
 </nav>
@@ -9,7 +14,9 @@
 } @else if (escala.error()) {
   <h1 class="sem-escala">Escala</h1>
   <app-estado-vazio icone="event_busy" titulo="Não deu para abrir esta escala">
-    <a mat-stroked-button routerLink="..">Voltar para as escalas</a>
+    <a mat-stroked-button [routerLink]="voltarPara()" [queryParams]="parametrosDoMes()"
+      >Voltar para as escalas</a
+    >
   </app-estado-vazio>
 } @else if (escala.value(); as atual) {
   <header class="cabecalho-tela" aria-label="Dados da escala">
@@ -39,7 +46,7 @@
     </div>
     @if (atual.status !== 'CANCELADA' && !ministerios.somenteLeitura()) {
       <div class="acoes-tela">
-        <a mat-stroked-button routerLink="editar">Editar dados</a>
+        <a mat-stroked-button routerLink="editar" [queryParams]="parametrosDoMes()">Editar dados</a>
         @if (atual.status === 'RASCUNHO' && !atual.realizada) {
           <button mat-flat-button type="button" [disabled]="ocupada()" (click)="publicar(atual)">
             Publicar
