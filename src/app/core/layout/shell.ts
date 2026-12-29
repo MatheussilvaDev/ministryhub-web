@@ -16,6 +16,7 @@ import {
 } from '@angular/router';
 import { filter, map } from 'rxjs';
 
+import { Logo } from '../../shared/logo';
 import { MinisterioAtual } from '../ministerio-atual';
 import { CADASTROS_DO_MINISTERIO, DESTINOS_PRINCIPAIS } from './navegacao';
 
@@ -32,6 +33,7 @@ export const TELA_LARGA = '(min-width: 960px)';
 @Component({
   selector: 'app-shell',
   imports: [
+    Logo,
     MatButtonModule,
     MatIconModule,
     MatListModule,

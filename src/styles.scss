@@ -107,6 +107,8 @@ html {
 
   // Fonte dos títulos das telas (h1): Manrope bem pesada, maior a partir do tablet.
   --mh-titulo-pagina: 800 2rem / 1.15 Manrope, Inter, system-ui, sans-serif;
+  // O azul da cruz da logo: só na marca, o resto do visual continua em preto e cinza.
+  --mh-azul-da-marca: #3b6cf6;
   --mh-raio-cartao: 28px;
   --mh-raio-item: 20px;
 
