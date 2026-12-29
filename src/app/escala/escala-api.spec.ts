@@ -6,6 +6,9 @@ import { TestBed } from '@angular/core/testing';
 import { umaEscala, umaPagina } from '../testes';
 import { EscalaApi, type FiltrosDeEscalas } from './escala-api';
 
+/** Deixa a primeira resposta chegar a quem espera por ela antes de conferir a próxima chamada. */
+const umaVolta = () => new Promise((resolve) => setTimeout(resolve));
+
 describe('EscalaApi', () => {
   let api: EscalaApi;
   let servidor: HttpTestingController;
@@ -53,15 +56,27 @@ describe('EscalaApi', () => {
     await chamada;
   }
 
+  it('completas busca o detalhe de todas, inclusive as canceladas', async () => {
+    const resposta = api.completas('2026-12-01', '2026-12-31');
+    servidor
+      .expectOne('/api/v1/escalas?de=2026-12-01&ate=2026-12-31&page=0&size=100')
+      .flush(umaPagina([umaEscala({ id: 20 }), umaEscala({ id: 21, status: 'CANCELADA' })]));
+    await umaVolta();
+    servidor.expectOne('/api/v1/escalas/20').flush(umaEscala({ id: 20 }));
+    servidor.expectOne('/api/v1/escalas/21').flush(umaEscala({ id: 21 }));
+
+    expect((await resposta).map((escala) => escala.id)).toEqual([20, 21]);
+  });
+
   it('agenda busca a lista do periodo e o detalhe de cada escala nao cancelada', async () => {
     const resposta = api.agenda('2026-12-13', '2026-12-20');
-    servidor.expectOne('/api/v1/escalas?de=2026-12-13&ate=2026-12-20&page=0&size=50').flush(
+    servidor.expectOne('/api/v1/escalas?de=2026-12-13&ate=2026-12-20&page=0&size=100').flush(
       umaPagina([
         { id: 1, titulo: 'A', inicio: '', fim: '', status: 'PUBLICADA' },
         { id: 2, titulo: 'B', inicio: '', fim: '', status: 'CANCELADA' },
       ]),
     );
-    await Promise.resolve();
+    await umaVolta();
     servidor.expectOne('/api/v1/escalas/1').flush(umaEscala({ id: 1 }));
 
     expect((await resposta).map((escala) => escala.id)).toEqual([1]);

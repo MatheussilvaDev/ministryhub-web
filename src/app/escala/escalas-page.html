@@ -18,6 +18,8 @@
   </div>
 </header>
 
+<app-visoes-de-escalas atual="lista" />
+
 @if (etiquetas().length > 0) {
   <mat-chip-set aria-label="Filtros ativos">
     @for (etiqueta of etiquetas(); track etiqueta.chave) {

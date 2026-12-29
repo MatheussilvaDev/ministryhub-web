@@ -102,7 +102,7 @@ src/app
 ├── tema         temas das músicas (Adoração, Conversão...), antes "momentos litúrgicos"
 ├── ministeriado ministeriados (lista paginada com filtros, cadastro em tela inteira)
 ├── repertorio   músicas, tons dos vocalistas e histórico
-├── escala       escalas: integrantes, confirmação, músicas (arrastar para ordenar) e avisos
+├── escala       escalas: integrantes, confirmação, músicas (arrastar para ordenar), avisos e o mês inteiro
 └── inicio       tela de início do ministério: escalas de hoje, dos próximos dias e avisos
 ```
 

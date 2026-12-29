@@ -32,6 +32,10 @@ export const routes: Routes = [
         loadComponent: () => import('./escala/escala-form-page').then((m) => m.EscalaFormPage),
       },
       {
+        path: 'escalas/mes',
+        loadComponent: () => import('./escala/escalas-do-mes-page').then((m) => m.EscalasDoMesPage),
+      },
+      {
         path: 'escalas/:id',
         loadComponent: () => import('./escala/escala-page').then((m) => m.EscalaPage),
       },

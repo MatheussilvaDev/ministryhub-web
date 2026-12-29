@@ -1,0 +1,135 @@
+<header class="cabecalho-tela">
+  <h1>Escalas</h1>
+  <div class="acoes-tela">
+    <a
+      mat-stroked-button
+      [routerLink]="['..', 'nova']"
+      [queryParams]="{ mes: mesAtual() }"
+      [disabled]="ministerios.somenteLeitura()"
+    >
+      <mat-icon>add</mat-icon>
+      Escala em outro dia
+    </a>
+  </div>
+</header>
+
+<app-visoes-de-escalas atual="mes" />
+
+<nav class="mes" aria-label="Mês">
+  <a [routerLink]="[]" [queryParams]="{ mes: anterior() }" replaceUrl aria-label="Mês anterior">
+    <mat-icon aria-hidden="true">chevron_left</mat-icon>
+  </a>
+  <h2 aria-live="polite">{{ iso(mesAtual() + '-01') | date: "MMMM 'de' y" }}</h2>
+  <a [routerLink]="[]" [queryParams]="{ mes: seguinte() }" replaceUrl aria-label="Próximo mês">
+    <mat-icon aria-hidden="true">chevron_right</mat-icon>
+  </a>
+</nav>
+
+@if (carregando()) {
+  <app-esqueleto [quantidade]="5" />
+} @else if (erroAoCarregar(); as erro) {
+  <app-estado-vazio icone="cloud_off" titulo="Não deu para carregar" [texto]="erro">
+    <button mat-stroked-button type="button" (click)="recarregar()">Tentar de novo</button>
+  </app-estado-vazio>
+} @else if (funcoes().length === 0) {
+  <app-estado-vazio
+    icone="groups"
+    titulo="Ninguém para escalar ainda"
+    texto="Cadastre os ministeriados com as funções de cada um para montar o mês."
+  >
+    <a mat-stroked-button [routerLink]="['..', '..', 'ministeriados']">Ver ministeriados</a>
+  </app-estado-vazio>
+} @else {
+  @if (temDomingoVazio() && !ministerios.somenteLeitura()) {
+    <div class="padrao">
+      <p>
+        <strong>{{ padrao().titulo }}</strong>
+        <span>{{ resumoDoPadrao(padrao()) }}</span>
+      </p>
+      <button mat-stroked-button type="button" (click)="alterarPadrao()">Alterar padrão</button>
+    </div>
+  }
+
+  <ul class="dias" aria-label="Dias do mês">
+    @for (dia of dias(); track dia.escala?.id ?? dia.data) {
+      <li [class.cancelada]="dia.escala?.status === 'CANCELADA'">
+        <div class="topo">
+          <h3>
+            @if (dia.escala; as escala) {
+              <a [routerLink]="['..', escala.id]" [queryParams]="{ mes: mesAtual() }">
+                <span class="data">{{ iso(dia.data) | date: 'EEE, d/MM' }}</span>
+                <span class="nome-da-escala">{{ escala.titulo }}</span>
+              </a>
+            } @else if (editavel(dia)) {
+              <a [routerLink]="['..', 'nova']" [queryParams]="paraNovaEscala(dia.data)">
+                <span class="data">{{ iso(dia.data) | date: 'EEE, d/MM' }}</span>
+                <span class="nome-da-escala">Nova escala</span>
+              </a>
+            } @else {
+              <span class="data">{{ iso(dia.data) | date: 'EEE, d/MM' }}</span>
+            }
+          </h3>
+          <div class="situacao">
+            @if (dia.escala; as escala) {
+              <app-etiqueta-da-escala [status]="escala.status" />
+              @if (escala.avisos.length > 0) {
+                <span class="etiqueta laranja"
+                  >{{ escala.avisos.length }}
+                  {{ escala.avisos.length === 1 ? 'aviso' : 'avisos' }}</span
+                >
+              }
+            } @else {
+              <span class="sem-escala">Sem escala</span>
+            }
+          </div>
+        </div>
+
+        <div class="funcoes">
+          @for (funcao of funcoes(); track funcao.id) {
+            <button type="button" [disabled]="!editavel(dia)" (click)="abrirFuncao(dia, funcao)">
+              <span class="funcao">{{ funcao.nome }}</span>
+              @for (integrante of naFuncao(dia, funcao.id); track integrante.id) {
+                <span class="nome" [class.recusou]="integrante.confirmacao === 'RECUSADO'">
+                  {{ integrante.nome }}
+                  @if (integrante.confirmacao === 'RECUSADO') {
+                    <span class="so-leitor">(recusou)</span>
+                  }
+                </span>
+              } @empty {
+                <span class="vazio">{{ editavel(dia) ? 'Escalar' : 'Ninguém' }}</span>
+              }
+            </button>
+          }
+        </div>
+
+        @if (editavel(dia) || dia.escala?.observacoes) {
+          <div class="rodape">
+            @if (editavel(dia)) {
+              <button type="button" class="observacoes" (click)="abrirObservacoes(dia)">
+                <mat-icon aria-hidden="true">edit_note</mat-icon>
+                <span>{{ dia.escala?.observacoes || 'Pôr observação' }}</span>
+              </button>
+              @if (dia.escala; as escala) {
+                @if (escala.status === 'RASCUNHO' && escala.integrantes.length > 0) {
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    [disabled]="publicando()"
+                    [attr.aria-label]="'Publicar ' + quando(dia.data)"
+                    (click)="publicar(dia.data, escala)"
+                  >
+                    Publicar
+                  </button>
+                }
+              }
+            } @else {
+              <p class="observacoes">{{ dia.escala?.observacoes }}</p>
+            }
+          </div>
+        }
+      </li>
+    } @empty {
+      <li class="nenhum">Nenhuma escala neste mês.</li>
+    }
+  </ul>
+}

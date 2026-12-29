@@ -67,6 +67,10 @@ export class EscalaPage {
   private readonly ministeriados = inject(MinisteriadoApi).ativos();
 
   readonly id = input.required<string>();
+  /** O mês de onde se veio (`aaaa-mm`), para voltar a ele; sem ele, volta para a lista. */
+  readonly mes = input<string>();
+  protected readonly voltarPara = computed(() => (this.mes() ? ['..', 'mes'] : ['..']));
+  protected readonly parametrosDoMes = computed(() => (this.mes() ? { mes: this.mes() } : {}));
   protected readonly escala = this.api.detalhe(computed(() => Number(this.id())));
   protected readonly rotuloDaConfirmacao = ROTULO_DA_CONFIRMACAO;
   protected readonly corDaConfirmacao: Readonly<Record<StatusConfirmacao, string>> = {
@@ -216,7 +220,10 @@ export class EscalaPage {
     if (confirmou) {
       await this.executar(async () => {
         await this.api.excluir(escala.id);
-        await this.router.navigate(['..'], { relativeTo: this.rota });
+        await this.router.navigate(this.voltarPara(), {
+          relativeTo: this.rota,
+          queryParams: this.parametrosDoMes(),
+        });
         return 'Escala excluída.';
       });
     }

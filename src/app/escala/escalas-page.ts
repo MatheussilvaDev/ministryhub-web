@@ -22,6 +22,7 @@ import { EstadoVazio } from '../shared/estado-vazio';
 import { EscalaApi, type FiltrosDeEscalas, ROTULO_DO_STATUS } from './escala-api';
 import { LinhaDeEscala } from './linha-de-escala';
 import { type DadosDosFiltrosDeEscalas, FiltrosDeEscalasFolha } from './filtros-de-escalas-folha';
+import { VisoesDeEscalas } from './visoes-de-escalas';
 
 /** "13/12" de "2026-12-13". */
 function diaEMes(data: string): string {
@@ -34,7 +35,15 @@ function diaEMes(data: string): string {
  */
 @Component({
   selector: 'app-escalas-page',
-  imports: [EstadoVazio, Esqueleto, LinhaDeEscala, MatButtonModule, MatChipsModule, MatIconModule],
+  imports: [
+    EstadoVazio,
+    Esqueleto,
+    LinhaDeEscala,
+    MatButtonModule,
+    MatChipsModule,
+    MatIconModule,
+    VisoesDeEscalas,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './escalas-page.html',
   styleUrls: ['../shared/lista-page.scss', './escalas-page.scss'],

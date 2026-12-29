@@ -6,6 +6,7 @@ import type {
   AdicionarIntegrante,
   AlterarIntegrante,
   Escala,
+  EscalaResumo,
   MusicaDaEscalaSolicitada,
   PaginaDeEscalas,
   RegistrarConfirmacao,
@@ -48,19 +49,35 @@ export class EscalaApi {
     });
   }
 
-  /**
-   * As escalas de um período, cada uma inteira (com os avisos), para a tela de Início. A lista
-   * não traz avisos, então busca o detalhe de cada escala não cancelada; num período curto
-   * (uma semana) são poucas.
-   */
-  async agenda(de: string, ate: string): Promise<Escala[]> {
+  /** As escalas de um período, sem integrantes nem avisos. Até 100, o máximo do backend. */
+  async resumos(de: string, ate: string): Promise<EscalaResumo[]> {
     const pagina = await firstValueFrom(
-      this.http.get<PaginaDeEscalas>(URL, { params: { de, ate, page: 0, size: 50 } }),
+      this.http.get<PaginaDeEscalas>(URL, { params: { de, ate, page: 0, size: 100 } }),
     );
-    const ativas = pagina.conteudo.filter((escala) => escala.status !== 'CANCELADA');
-    return Promise.all(
-      ativas.map((escala) => firstValueFrom(this.http.get<Escala>(`${URL}/${escala.id}`))),
-    );
+    return pagina.conteudo;
+  }
+
+  /**
+   * As escalas de um período, cada uma inteira, para a tela do mês. A lista só traz o resumo,
+   * então busca o detalhe de cada uma; num mês são poucas.
+   */
+  async completas(de: string, ate: string): Promise<Escala[]> {
+    return this.detalhes(await this.resumos(de, ate));
+  }
+
+  /** Como `completas`, sem as canceladas, para a tela de Início. */
+  async agenda(de: string, ate: string): Promise<Escala[]> {
+    const escalas = await this.resumos(de, ate);
+    return this.detalhes(escalas.filter((escala) => escala.status !== 'CANCELADA'));
+  }
+
+  private detalhes(escalas: EscalaResumo[]): Promise<Escala[]> {
+    return Promise.all(escalas.map((escala) => this.buscar(escala.id)));
+  }
+
+  /** Uma escala, uma vez só (para a tela que se atualiza sozinha, use `detalhe`). */
+  buscar(id: number): Promise<Escala> {
+    return firstValueFrom(this.http.get<Escala>(`${URL}/${id}`));
   }
 
   /** Uma escala; `undefined` no id não busca nada (escala nova). */

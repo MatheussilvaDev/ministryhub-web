@@ -43,17 +43,23 @@ interface Modelo {
   observacoes: string;
 }
 
-function modeloDe(escala: Escala | undefined): Modelo {
-  if (!escala) {
-    return {
-      titulo: '',
-      data: hojeNoMinisterio(),
-      horaInicio: '19:00',
-      horaFim: '21:00',
-      local: '',
-      observacoes: '',
-    };
-  }
+const DATA = /^\d{4}-\d{2}-\d{2}$/;
+const HORA = /^\d{2}:\d{2}$/;
+
+/** Uma escala nova: o que veio no endereço (do mês) ou, sem isso, hoje das 19h às 21h. */
+function modeloNovo(inicial: Partial<Modelo>): Modelo {
+  const { titulo, data, horaInicio, horaFim, local } = inicial;
+  return {
+    titulo: titulo ?? '',
+    data: data && DATA.test(data) ? data : hojeNoMinisterio(),
+    horaInicio: horaInicio && HORA.test(horaInicio) ? horaInicio : '19:00',
+    horaFim: horaFim && HORA.test(horaFim) ? horaFim : '21:00',
+    local: local ?? '',
+    observacoes: '',
+  };
+}
+
+function modeloDe(escala: Escala): Modelo {
   const inicio = partesDe(escala.inicio);
   return {
     titulo: escala.titulo,
@@ -111,9 +117,32 @@ export class EscalaFormPage {
     () => this.escala.hasValue() && this.escala.value()!.status === 'CANCELADA',
   );
 
-  private readonly modelo = linkedSignal(() =>
-    modeloDe(this.escala.hasValue() ? this.escala.value() : undefined),
+  // Parâmetros do endereço, preenchidos quando se vem do mês.
+  readonly data = input<string>();
+  readonly titulo = input<string>();
+  readonly horaInicio = input<string>();
+  readonly horaFim = input<string>();
+  readonly local = input<string>();
+  /** O mês de onde se veio (`aaaa-mm`), para voltar a ele. */
+  readonly mes = input<string>();
+
+  protected readonly voltarPara = computed(() =>
+    this.nova() && this.mes() ? ['..', 'mes'] : ['..'],
   );
+  protected readonly parametrosDeVoltar = computed(() => (this.mes() ? { mes: this.mes() } : {}));
+
+  private readonly modelo = linkedSignal(() => {
+    const escala = this.escala.hasValue() ? this.escala.value() : undefined;
+    return escala
+      ? modeloDe(escala)
+      : modeloNovo({
+          titulo: this.titulo(),
+          data: this.data(),
+          horaInicio: this.horaInicio(),
+          horaFim: this.horaFim(),
+          local: this.local(),
+        });
+  });
 
   protected readonly formulario = form(this.modelo, (campo) => {
     disabled(campo, () => this.ministerios.somenteLeitura() || this.cancelada());
@@ -181,11 +210,17 @@ export class EscalaFormPage {
         if (id === undefined) {
           const criada = await this.api.criar(dados);
           this.avisos.sucesso('Escala criada. Agora escale quem vai servir.');
-          await this.router.navigate(['..', criada.id], { relativeTo: this.rota });
+          await this.router.navigate(['..', criada.id], {
+            relativeTo: this.rota,
+            queryParams: this.parametrosDeVoltar(),
+          });
         } else {
           await this.api.alterar(id, dados);
           this.avisos.sucesso('Escala salva.');
-          await this.router.navigate(['..'], { relativeTo: this.rota });
+          await this.router.navigate(['..'], {
+            relativeTo: this.rota,
+            queryParams: this.parametrosDeVoltar(),
+          });
         }
         return undefined;
       } catch (erro) {
