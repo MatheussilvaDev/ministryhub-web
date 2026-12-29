@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Botão "Run workflow": serve para publicar sem um merge novo.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -90,3 +92,67 @@ jobs:
       - name: Logs do backend
         if: failure()
         run: docker compose --project-directory backend --profile app logs app
+
+  imagem:
+    name: Imagem e senha de entrada
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Construir a imagem
+        run: docker build -t ministryhub-web .
+
+      # Enquanto não há login, esta senha é a única proteção do sistema publicado.
+      - name: Conferir a senha de entrada
+        run: ./nginx/conferir-senha.sh ministryhub-web
+
+  # Publica no Cloud Run (docs/publicacao.md no repositório do backend). Só roda na main e
+  # depois que as variáveis GCP_PROJETO e GCP_PROVEDOR existirem neste repositório.
+  publicar:
+    name: Publicar
+    needs: [build, e2e, imagem]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.GCP_PROJETO != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJETO: ${{ vars.GCP_PROJETO }}
+      REGIAO: southamerica-east1
+      IMAGEM: southamerica-east1-docker.pkg.dev/${{ vars.GCP_PROJETO }}/ministryhub/web
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Entra no Google sem chave guardada: o Google confia no token deste workflow.
+      - name: Entrar no Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_PROVEDOR }}
+          service_account: publicador@${{ vars.GCP_PROJETO }}.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Enviar a imagem
+        run: |
+          gcloud auth configure-docker "$REGIAO-docker.pkg.dev" --quiet
+          docker build -t "$IMAGEM:$GITHUB_SHA" -t "$IMAGEM:latest" .
+          docker push --all-tags "$IMAGEM"
+
+      # Na primeira vez o serviço ainda não tem o container "web": quem monta o serviço
+      # inteiro é a publicação do backend, que usa a imagem web:latest enviada acima.
+      - name: Atualizar o serviço
+        run: |
+          containers=$(gcloud run services describe ministryhub --project "$PROJETO" \
+            --region "$REGIAO" --format 'value(spec.template.spec.containers[].name)')
+          if echo "$containers" | grep -qw web; then
+            gcloud run services update ministryhub --project "$PROJETO" \
+              --region "$REGIAO" --container web --image "$IMAGEM:$GITHUB_SHA"
+          else
+            echo "::notice::Imagem enviada. Agora rode o CI do backend, que monta o serviço."
+          fi

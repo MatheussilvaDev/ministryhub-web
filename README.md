@@ -24,7 +24,7 @@ Etapa 9 do MVP 1, em blocos (spec: [`docs/specs/etapa-9-frontend.md`](https://gi
 
 Depois do MVP 1, ajustes pedidos nos testes no celular (spec: [`docs/specs/ajustes-mvp1.md`](https://github.com/MatheussilvaDev/MinistryHub/blob/main/docs/specs/ajustes-mvp1.md) no backend): tons dos vocalistas já no cadastro da música (#6); tela de Início, barra inferior nova, menu lateral, campos sem zoom automático, momentos viram temas e datas já preenchidas com hoje (#7).
 
-> Ainda não há login (vem depois do MVP 1). Não exponha o sistema na internet sem uma proteção na frente.
+> Ainda não há login (vem depois do MVP 1). Não exponha o sistema na internet sem a senha de entrada (abaixo).
 
 ## Stack
 
@@ -63,6 +63,12 @@ A tela inicial cria um ministério ou abre um pelo **código** (o id). O navegad
 ### Sem CORS
 
 O navegador só fala com uma origem: em desenvolvimento, o `ng serve` repassa `/api` ao backend; no container, o nginx faz o mesmo. Por isso o backend não precisa de configuração de CORS.
+
+### Senha de entrada
+
+Enquanto não há login, a imagem do container pede usuário e senha para tudo (telas e `/api`) quando a variável `SENHA_ACESSO` existe. O usuário é `ministryhub`, ou o que estiver em `USUARIO_ACESSO`. Sem a variável, nada é pedido. A senha é uma só para todos: quem a tem abre qualquer ministério.
+
+A publicação (Cloud Run e Neon, a cada merge na `main`) está em [`docs/publicacao.md`](https://github.com/MatheussilvaDev/MinistryHub/blob/main/docs/publicacao.md), no backend.
 
 ## Testes
 

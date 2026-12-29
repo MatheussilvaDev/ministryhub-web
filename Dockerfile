@@ -12,7 +12,8 @@ RUN npm run build
 
 # Etapa 2: nginx servindo os arquivos estáticos e repassando /api ao backend.
 FROM nginx:1.29-alpine
-ENV BACKEND_URL=http://host.docker.internal:8080
+ENV BACKEND_URL=http://host.docker.internal:8080 PORT=80
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY --chmod=755 nginx/40-senha-de-entrada.sh /docker-entrypoint.d/40-senha-de-entrada.sh
 COPY --from=build /app/dist/ministryhub-web/browser /usr/share/nginx/html
 EXPOSE 80
