@@ -219,3 +219,69 @@ test('edita os dados e filtra por ministeriado', async ({ page, request }) => {
   await expect(page.getByRole('link', { name: /Com Ana/ })).toBeVisible();
   await semRolagemHorizontal(page);
 });
+
+/** O mês que vem, `aaaa-mm`: nele todos os domingos ainda vão acontecer. */
+function mesQueVem(): string {
+  const [ano, mes] = daquiA(0).split('-').map(Number);
+  return new Date(Date.UTC(ano, mes, 1)).toISOString().slice(0, 7);
+}
+
+test('monta os domingos do mes e publica um de cada vez', async ({ page, request }) => {
+  const { id } = await prepararMinisterio(request);
+
+  await page.goto(`/m/${id}/escalas`);
+  await page.getByRole('link', { name: 'Mês', exact: true }).click();
+  await expect(page).toHaveURL(`/m/${id}/escalas/mes`);
+  await page.goto(`/m/${id}/escalas/mes?mes=${mesQueVem()}`);
+  const dias = page.getByRole('list', { name: 'Dias do mês' }).getByRole('listitem');
+  await expect(dias.first()).toContainText('Sem escala');
+  const quantos = await dias.count();
+  expect(quantos).toBeGreaterThanOrEqual(4);
+  await semRolagemHorizontal(page);
+
+  // O primeiro domingo pergunta o título e o horário; os outros reaproveitam.
+  await dias.nth(0).getByRole('button', { name: /^Voz/ }).click();
+  await page.getByLabel('Título', { exact: true }).fill('Grupo de jovens');
+  await semRolagemHorizontal(page);
+  await page.getByRole('button', { name: 'Usar nos domingos' }).click();
+  await page.getByRole('checkbox', { name: /Ana Voz/ }).check();
+  await semRolagemHorizontal(page);
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(dias.nth(0).getByRole('button', { name: /^Voz/ })).toContainText('Ana Voz');
+  await expect(dias.nth(0)).toContainText('Rascunho');
+
+  await dias
+    .nth(1)
+    .getByRole('button', { name: /^Violão/ })
+    .click();
+  await expect(page.getByRole('checkbox', { name: /Ana Voz/ })).toBeHidden();
+  await page.getByRole('checkbox', { name: /Bruno Violão/ }).check();
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(dias.nth(1)).toContainText('Grupo de jovens');
+
+  await dias.nth(1).getByRole('button', { name: 'Pôr observação' }).click();
+  await page.getByLabel('Observações (opcional)').fill('Ana não vai estar');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(dias.nth(1)).toContainText('Ana não vai estar');
+
+  await dias
+    .nth(0)
+    .getByRole('button', { name: /^Publicar/ })
+    .click();
+  await page.getByRole('button', { name: 'Publicar', exact: true }).click();
+  await expect(dias.nth(0)).toContainText('Publicada');
+  await expect(dias.nth(1)).toContainText('Rascunho');
+
+  // Vale depois de recarregar, e tirar a única função tira a pessoa da escala.
+  await page.reload();
+  await expect(dias).toHaveCount(quantos);
+  await expect(dias.nth(0)).toContainText('Publicada');
+  await dias
+    .nth(1)
+    .getByRole('button', { name: /^Violão/ })
+    .click();
+  await page.getByRole('checkbox', { name: /Bruno Violão/ }).uncheck();
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(dias.nth(1).getByRole('button', { name: /^Violão/ })).toContainText('Escalar');
+  await semRolagemHorizontal(page);
+});
