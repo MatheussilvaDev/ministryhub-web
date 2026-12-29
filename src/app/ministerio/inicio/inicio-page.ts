@@ -17,6 +17,7 @@ import { MinisterioAtual } from '../../core/ministerio-atual';
 import { BotaoSalvar } from '../../shared/botao-salvar';
 import { Campo, Controle } from '../../shared/campo';
 import { errosDaApi } from '../../shared/erros-de-formulario';
+import { Logo } from '../../shared/logo';
 import { MinisterioApi } from '../ministerio-api';
 
 /**
@@ -25,7 +26,16 @@ import { MinisterioApi } from '../ministerio-api';
  */
 @Component({
   selector: 'app-inicio-page',
-  imports: [BotaoSalvar, Campo, Controle, FormField, MatButtonModule, MatIconModule, RouterLink],
+  imports: [
+    BotaoSalvar,
+    Campo,
+    Controle,
+    FormField,
+    Logo,
+    MatButtonModule,
+    MatIconModule,
+    RouterLink,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inicio-page.html',
   styleUrl: './inicio-page.scss',

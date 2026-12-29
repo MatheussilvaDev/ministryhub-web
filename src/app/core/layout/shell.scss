@@ -43,10 +43,8 @@ $largura-menu: 17.5rem;
   background: var(--mat-sys-primary);
   color: var(--mat-sys-on-primary);
 
-  mat-icon {
-    font-size: 1.25rem;
-    width: 1.25rem;
-    height: 1.25rem;
+  app-logo {
+    width: 1.5rem;
   }
 }
 
