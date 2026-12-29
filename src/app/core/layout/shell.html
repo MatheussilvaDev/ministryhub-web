@@ -28,7 +28,7 @@
     }
 
     <mat-nav-list aria-label="Menu principal">
-      @for (item of principais; track item.rota) {
+      @for (item of menuPrincipal; track item.rota) {
         <a
           mat-list-item
           [routerLink]="item.rota"
@@ -40,8 +40,8 @@
           <span matListItemTitle>{{ item.rotulo }}</span>
         </a>
       }
-      <h2 class="grupo">Cadastros</h2>
-      @for (item of cadastros; track item.rota) {
+      <h2 class="grupo">Configurações</h2>
+      @for (item of menuConfiguracoes; track item.rota) {
         <a
           mat-list-item
           [routerLink]="item.rota"
@@ -95,7 +95,7 @@
 
     @if (!telaLarga() && !emFormulario()) {
       <nav class="navegacao" aria-label="Navegação principal">
-        @for (item of principais; track item.rota) {
+        @for (item of barraInferior; track item.rota) {
           <a
             class="item"
             [routerLink]="item.rota"

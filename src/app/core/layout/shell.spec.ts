@@ -90,7 +90,7 @@ describe('Shell', () => {
     expect(tela.querySelector('nav.navegacao')).not.toBeNull();
   });
 
-  it('no celular, o menu lateral tem os destinos, os cadastros e o sair', async () => {
+  it('no celular, o menu lateral tem os destinos, as configuracoes e o sair', async () => {
     const tela = await abrir('ATIVO');
 
     expect(tela.querySelector('button[aria-label="Abrir o menu"]')).not.toBeNull();
@@ -101,12 +101,13 @@ describe('Shell', () => {
       expect.stringContaining('Início'),
       expect.stringContaining('Escalas'),
       expect.stringContaining('Repertório'),
-      expect.stringContaining('Ministério'),
       expect.stringContaining('Ministeriados'),
+      expect.stringContaining('Ministério'),
       expect.stringContaining('Funções'),
       expect.stringContaining('Temas'),
       expect.stringContaining('Sair'),
     ]);
+    expect(tela.querySelector('mat-sidenav .grupo')?.textContent).toBe('Configurações');
   });
 
   it('sair volta para a tela inicial', async () => {

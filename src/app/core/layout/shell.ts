@@ -18,7 +18,12 @@ import { filter, map } from 'rxjs';
 
 import { Logo } from '../../shared/logo';
 import { MinisterioAtual } from '../ministerio-atual';
-import { CADASTROS_DO_MINISTERIO, DESTINOS_PRINCIPAIS } from './navegacao';
+import {
+  BARRA_INFERIOR,
+  CADASTROS_DO_MINISTERIO,
+  MENU_CONFIGURACOES,
+  MENU_PRINCIPAL,
+} from './navegacao';
 
 /** A partir desta largura o menu lateral fica sempre aberto e a barra inferior some. */
 export const TELA_LARGA = '(min-width: 960px)';
@@ -51,8 +56,9 @@ export class Shell {
   protected readonly ministerios = inject(MinisterioAtual);
   private readonly router = inject(Router);
 
-  protected readonly principais = DESTINOS_PRINCIPAIS;
-  protected readonly cadastros = CADASTROS_DO_MINISTERIO;
+  protected readonly menuPrincipal = MENU_PRINCIPAL;
+  protected readonly menuConfiguracoes = MENU_CONFIGURACOES;
+  protected readonly barraInferior = BARRA_INFERIOR;
 
   protected readonly telaLarga = toSignal(
     inject(BreakpointObserver)
@@ -84,7 +90,7 @@ export class Shell {
   /** Os cadastros abrem pela tela Ministério, que fica destacada na barra inferior. */
   protected readonly emCadastro = computed(() => {
     const caminho = this.url().split('?')[0];
-    return this.cadastros.some(
+    return CADASTROS_DO_MINISTERIO.some(
       (item) => caminho.endsWith(`/${item.rota}`) || caminho.includes(`/${item.rota}/`),
     );
   });
