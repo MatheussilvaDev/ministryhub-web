@@ -1,13 +1,18 @@
 # Serve o build do Angular e repassa /api ao backend: o navegador só fala com esta origem,
-# então não há CORS. BACKEND_URL vem do ambiente (o nginx troca ${...} ao iniciar).
+# então não há CORS. BACKEND_URL e PORT vêm do ambiente (o nginx troca ${...} ao iniciar).
 server {
-    listen 80;
+    listen ${PORT};
     root /usr/share/nginx/html;
     index index.html;
+
+    # Só existe com SENHA_ACESSO definida (ver 40-senha-de-entrada.sh).
+    include /etc/nginx/acesso/*.conf;
 
     location /api/ {
         proxy_pass ${BACKEND_URL};
         proxy_set_header Host $host;
+        # A senha de entrada é assunto do nginx; o backend não precisa vê-la.
+        proxy_set_header Authorization "";
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
