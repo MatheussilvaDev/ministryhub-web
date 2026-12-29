@@ -89,6 +89,7 @@ export class FuncoesPage {
       mensagem:
         'A função some do ministério. Se alguém já tem esta função, desative-a em vez disso.',
       acao: 'Excluir',
+      perigo: true,
     });
     if (!confirmou) {
       return;

@@ -29,6 +29,7 @@ export const routes: Routes = [
       {
         path: 'escalas/nova',
         title: 'Nova escala',
+        data: { formulario: true },
         loadComponent: () => import('./escala/escala-form-page').then((m) => m.EscalaFormPage),
       },
       {
@@ -39,6 +40,7 @@ export const routes: Routes = [
       {
         path: 'escalas/:id/editar',
         title: 'Editar escala',
+        data: { formulario: true },
         loadComponent: () => import('./escala/escala-form-page').then((m) => m.EscalaFormPage),
       },
       {
@@ -50,12 +52,14 @@ export const routes: Routes = [
       {
         path: 'ministeriados/novo',
         title: 'Novo ministeriado',
+        data: { formulario: true },
         loadComponent: () =>
           import('./ministeriado/ministeriado-page').then((m) => m.MinisteriadoPage),
       },
       {
         path: 'ministeriados/:id',
         title: 'Ministeriado',
+        data: { formulario: true },
         loadComponent: () =>
           import('./ministeriado/ministeriado-page').then((m) => m.MinisteriadoPage),
       },
@@ -67,11 +71,13 @@ export const routes: Routes = [
       {
         path: 'repertorio/nova',
         title: 'Nova música',
+        data: { formulario: true },
         loadComponent: () => import('./repertorio/musica-page').then((m) => m.MusicaPage),
       },
       {
         path: 'repertorio/:id',
         title: 'Música',
+        data: { formulario: true },
         loadComponent: () => import('./repertorio/musica-page').then((m) => m.MusicaPage),
       },
       {

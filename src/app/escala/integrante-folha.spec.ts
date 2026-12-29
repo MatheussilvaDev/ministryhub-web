@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 
 import { ErroApi } from '../shared/erro-api';
-import { umaEscala, umIntegrante, umMinisteriado } from '../testes';
+import { digitar, tocarOpcao, umaEscala, umIntegrante, umMinisteriado } from '../testes';
 import { EscalaApi } from './escala-api';
 import { type DadosDaFolhaDeIntegrante, IntegranteFolha } from './integrante-folha';
 
@@ -12,7 +12,7 @@ describe('IntegranteFolha', () => {
     alterarIntegrante: vi.fn(),
     registrarConfirmacao: vi.fn(),
   };
-  const folha = { dismiss: vi.fn() };
+  const folha = { dismiss: vi.fn(), disableClose: false };
   const bruno = umMinisteriado({
     id: 6,
     nome: 'Bruno',
@@ -23,6 +23,13 @@ describe('IntegranteFolha', () => {
         tipo: 'INSTRUMENTO',
         funcaoAtiva: true,
         tipoMinisteriado: 'PREPARACAO',
+      },
+      {
+        funcaoId: 5,
+        nome: 'Baixo',
+        tipo: 'INSTRUMENTO',
+        funcaoAtiva: true,
+        tipoMinisteriado: 'SERVO',
       },
       {
         funcaoId: 4,
@@ -51,38 +58,58 @@ describe('IntegranteFolha', () => {
     return { fixture, tela: fixture.nativeElement as HTMLElement };
   }
 
-  interface Folha {
-    escolherMinisteriado(id: number): void;
-    disponiveis: { nome: string }[];
-    opcoes(): { nome: string }[];
+  async function salvar(tela: HTMLElement, fixture: { whenStable(): Promise<unknown> }) {
+    tela.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
   }
 
-  const botao = (tela: HTMLElement, texto: string) =>
-    [...tela.querySelectorAll('button')].find((b) => b.textContent?.trim() === texto)!;
+  const pilulas = (tela: HTMLElement) =>
+    [...tela.querySelectorAll('.pilulas .opcao')].map((p) =>
+      p.textContent?.replace('check', '').trim(),
+    );
 
   it('oferece quem nao esta na escala e so as funcoes ativas dele', async () => {
     const ana = umMinisteriado({ id: 5, nome: 'Ana' });
     const escala = umaEscala({ integrantes: [umIntegrante({ ministeriadoId: 5 })] });
     const { fixture, tela } = await abrir({ escala, ministeriados: [ana, bruno] });
-    const componente = fixture.componentInstance as unknown as Folha;
 
-    expect(componente.disponiveis.map((m) => m.nome)).toEqual(['Bruno']);
-    componente.escolherMinisteriado(6);
+    const pessoas = [...tela.querySelectorAll('.opcao.linha')];
+    expect(pessoas).toHaveLength(1);
+    expect(pessoas[0].textContent).toContain('Bruno');
+    tocarOpcao(tela, 'Bruno');
     await fixture.whenStable();
-    expect(componente.opcoes().map((f) => f.nome)).toEqual(['Violão']);
-    expect(tela.textContent).toContain('(em preparação)');
+    expect(pilulas(tela)).toEqual(['Violão (em preparação)', 'Baixo']);
+  });
+
+  it('busca sem acento e mantem a vista quem ja foi escolhido', async () => {
+    const jose = umMinisteriado({ id: 8, nome: 'José' });
+    const { fixture, tela } = await abrir({ ministeriados: [bruno, jose] });
+    tocarOpcao(tela, 'Bruno');
+
+    digitar(tela, 'Quem vai servir', 'jose');
+    await fixture.whenStable();
+
+    const nomes = [...tela.querySelectorAll('.opcao.linha')].map((l) => l.textContent);
+    expect(nomes).toEqual([expect.stringContaining('Bruno'), expect.stringContaining('José')]);
+  });
+
+  it('quem so tem uma funcao ja fica com ela marcada', async () => {
+    const { fixture, tela } = await abrir({ ministeriados: [umMinisteriado({ id: 5 })] });
+    api.adicionarIntegrante.mockResolvedValue(umaEscala());
+    tocarOpcao(tela, 'Ana Souza');
+    await salvar(tela, fixture);
+
+    expect(api.adicionarIntegrante).toHaveBeenCalledWith(20, 5, [1]);
   });
 
   it('escala com as funcoes marcadas e devolve a escala', async () => {
     const depois = umaEscala({ integrantes: [umIntegrante()] });
     api.adicionarIntegrante.mockResolvedValue(depois);
     const { fixture, tela } = await abrir({ ministeriados: [bruno] });
-    (fixture.componentInstance as unknown as Folha).escolherMinisteriado(6);
+    tocarOpcao(tela, 'Bruno');
     await fixture.whenStable();
-
-    tela.querySelector<HTMLInputElement>('mat-checkbox input')!.click();
-    botao(tela, 'Escalar').click();
-    await fixture.whenStable();
+    tocarOpcao(tela.querySelector('.pilulas')!, 'Violão');
+    await salvar(tela, fixture);
 
     expect(api.adicionarIntegrante).toHaveBeenCalledWith(20, 6, [3]);
     expect(folha.dismiss).toHaveBeenCalledWith({ acao: 'salvo', escala: depois });
@@ -90,33 +117,63 @@ describe('IntegranteFolha', () => {
 
   it('sem funcao marcada nao chama o backend', async () => {
     const { fixture, tela } = await abrir({ ministeriados: [bruno] });
-    (fixture.componentInstance as unknown as Folha).escolherMinisteriado(6);
-    await fixture.whenStable();
-
-    botao(tela, 'Escalar').click();
-    await fixture.whenStable();
+    tocarOpcao(tela, 'Bruno');
+    await salvar(tela, fixture);
 
     expect(api.adicionarIntegrante).not.toHaveBeenCalled();
     expect(tela.textContent).toContain('Escolha pelo menos uma função.');
   });
 
-  it('confirmado vale com um toque; a recusa espera o motivo', async () => {
-    api.registrarConfirmacao.mockResolvedValue(umaEscala());
+  it('salvar grava so o que mudou: a recusa vai com o motivo, sem mexer nas funcoes', async () => {
+    const depois = umaEscala({ integrantes: [umIntegrante({ confirmacao: 'RECUSADO' })] });
+    api.registrarConfirmacao.mockResolvedValue(depois);
     const { fixture, tela } = await abrir({ integrante: umIntegrante() });
 
-    botao(tela, 'Recusado').click();
+    tocarOpcao(tela, 'Recusado');
     await fixture.whenStable();
     expect(api.registrarConfirmacao).not.toHaveBeenCalled();
-    const motivo = tela.querySelector<HTMLInputElement>('.motivo input')!;
-    motivo.value = ' Viagem ';
-    motivo.dispatchEvent(new Event('input'));
-    botao(tela, 'Registrar recusa').click();
-    await fixture.whenStable();
-    expect(api.registrarConfirmacao).toHaveBeenCalledWith(20, 11, 'RECUSADO', 'Viagem');
+    digitar(tela, 'Motivo', ' Viagem ');
+    await salvar(tela, fixture);
 
-    botao(tela, 'Confirmado').click();
-    await fixture.whenStable();
-    expect(api.registrarConfirmacao).toHaveBeenLastCalledWith(20, 11, 'CONFIRMADO', null);
+    expect(api.registrarConfirmacao).toHaveBeenCalledWith(20, 11, 'RECUSADO', 'Viagem');
+    expect(api.alterarIntegrante).not.toHaveBeenCalled();
+    expect(folha.dismiss).toHaveBeenCalledWith({ acao: 'salvo', escala: depois });
+  });
+
+  it('sem mudar nada, salvar so fecha', async () => {
+    const { fixture, tela } = await abrir({ integrante: umIntegrante() });
+    await salvar(tela, fixture);
+
+    expect(api.alterarIntegrante).not.toHaveBeenCalled();
+    expect(api.registrarConfirmacao).not.toHaveBeenCalled();
+    expect(folha.dismiss).toHaveBeenCalledWith(undefined);
+  });
+
+  it('se a confirmacao falha depois das funcoes, mostra o erro e devolve o que valeu', async () => {
+    const integrante = umIntegrante({ ministeriadoId: 6 });
+    const funcoes = [
+      ...integrante.funcoes,
+      { id: 5, nome: 'Baixo', tipo: 'INSTRUMENTO' as const, tipoMinisteriado: 'SERVO' as const },
+    ];
+    const comBaixo = umaEscala({ integrantes: [{ ...integrante, funcoes }] });
+    api.alterarIntegrante.mockResolvedValue(comBaixo);
+    api.registrarConfirmacao.mockRejectedValue(new ErroApi(0, 'Sem conexão.'));
+    const { fixture, tela } = await abrir({ integrante, ministeriados: [bruno] });
+
+    tocarOpcao(tela, 'Baixo');
+    tocarOpcao(tela, 'Confirmado');
+    await salvar(tela, fixture);
+    expect(tela.textContent).toContain('Sem conexão.');
+    expect(folha.dismiss).not.toHaveBeenCalled();
+    expect(folha.disableClose).toBe(true);
+
+    // Tentar de novo não repete o que já foi gravado.
+    await salvar(tela, fixture);
+    expect(api.alterarIntegrante).toHaveBeenCalledTimes(1);
+    expect(api.registrarConfirmacao).toHaveBeenCalledTimes(2);
+
+    tela.querySelector<HTMLButtonElement>('[aria-label="Fechar"]')!.click();
+    expect(folha.dismiss).toHaveBeenCalledWith({ acao: 'salvo', escala: comBaixo });
   });
 
   it('mostra a mensagem do backend e nao fecha', async () => {
@@ -126,10 +183,12 @@ describe('IntegranteFolha', () => {
         'Este integrante é vocalista de uma música da escala. Troque o vocalista antes.',
       ),
     );
-    const { fixture, tela } = await abrir({ integrante: umIntegrante() });
-
-    botao(tela, 'Salvar funções').click();
-    await fixture.whenStable();
+    const { fixture, tela } = await abrir({
+      integrante: umIntegrante({ ministeriadoId: 6 }),
+      ministeriados: [bruno],
+    });
+    tocarOpcao(tela, 'Baixo');
+    await salvar(tela, fixture);
 
     expect(tela.textContent).toContain('Troque o vocalista antes.');
     expect(folha.dismiss).not.toHaveBeenCalled();

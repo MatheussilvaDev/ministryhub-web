@@ -1,111 +1,89 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
 
 import type { Ministeriado, StatusEscala } from '../api/tipos';
 import type { FiltrosDeEscalas } from './escala-api';
+import { CabecalhoDaFolha } from '../shared/cabecalho-da-folha';
+import { Campo, Controle } from '../shared/campo';
 
 export interface DadosDosFiltrosDeEscalas {
   filtros: FiltrosDeEscalas;
   ministeriados: Ministeriado[];
 }
 
-const TODAS = 'TODAS';
-
-/** Filtros da lista de escalas, em folha inferior: período, status e ministeriado. */
+/** Filtros da lista de escalas, em folha: período, status e ministeriado. */
 @Component({
   selector: 'app-filtros-de-escalas-folha',
-  imports: [
-    MatButtonModule,
-    MatButtonToggleModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-  ],
+  imports: [CabecalhoDaFolha, Campo, Controle, MatButtonModule, MatIconModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h2>Filtros</h2>
-
-    <div class="periodo">
-      <mat-form-field>
-        <mat-label>De</mat-label>
-        <input matInput type="date" [value]="de()" (input)="de.set(campoDe.value)" #campoDe />
-        <mat-hint>Vazio: a partir de hoje.</mat-hint>
-      </mat-form-field>
-      <mat-form-field>
-        <mat-label>Até</mat-label>
-        <input matInput type="date" [value]="ate()" (input)="ate.set(campoAte.value)" #campoAte />
-      </mat-form-field>
-    </div>
-
-    <p class="rotulo" id="rotulo-status">Status</p>
-    <mat-button-toggle-group
-      aria-labelledby="rotulo-status"
-      hideSingleSelectionIndicator
-      [value]="status() ?? todas"
-      (change)="status.set($event.value === todas ? undefined : $event.value)"
-    >
-      <mat-button-toggle value="RASCUNHO">Rascunho</mat-button-toggle>
-      <mat-button-toggle value="PUBLICADA">Publicada</mat-button-toggle>
-      <mat-button-toggle value="CANCELADA">Cancelada</mat-button-toggle>
-      <mat-button-toggle [value]="todas">Todas</mat-button-toggle>
-    </mat-button-toggle-group>
-
-    <mat-form-field class="ministeriado">
-      <mat-label>Ministeriado</mat-label>
-      <mat-select
-        [value]="ministeriadoId() ?? null"
-        (selectionChange)="ministeriadoId.set($event.value ?? undefined)"
-      >
-        <mat-option [value]="null">Todos</mat-option>
-        @for (ministeriado of dados.ministeriados; track ministeriado.id) {
-          <mat-option [value]="ministeriado.id">{{ ministeriado.nome }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-
-    <div class="acoes">
-      <button mat-button type="button" (click)="limpar()">Limpar</button>
-      <button mat-flat-button type="button" (click)="aplicar()">Aplicar</button>
-    </div>
-  `,
-  styleUrl: '../shared/folha.scss',
-  styles: `
-    .periodo {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0 0.5rem;
-      mat-form-field {
-        flex: 1 1 9rem;
-      }
-    }
-    .rotulo {
-      margin: 0.5rem 0 0.25rem;
-      font: var(--mat-sys-label-large);
-    }
-    mat-button-toggle-group {
-      display: flex;
-      flex-wrap: wrap;
-    }
-    mat-button-toggle {
-      flex: 1 1 auto;
-      min-height: 48px;
-    }
-    .ministeriado {
-      margin-top: 1rem;
-    }
+    <form class="folha" novalidate (submit)="aplicar($event)">
+      <app-cabecalho-da-folha titulo="Filtros" (fechar)="folha.dismiss()" />
+      <div class="lado-a-lado">
+        <app-campo rotulo="De" dica="Vazio: a partir de hoje.">
+          <input #campoDe appControle type="date" [value]="de()" (input)="de.set(campoDe.value)" />
+        </app-campo>
+        <app-campo rotulo="Até">
+          <input
+            #campoAte
+            appControle
+            type="date"
+            [value]="ate()"
+            (input)="ate.set(campoAte.value)"
+          />
+        </app-campo>
+      </div>
+      <div class="grupo-de-campo">
+        <span class="rotulo-do-campo" id="rotulo-status">Status</span>
+        <div class="pilulas" role="radiogroup" aria-labelledby="rotulo-status">
+          @for (opcao of situacoes; track opcao.rotulo) {
+            <label class="opcao">
+              <input
+                type="radio"
+                name="status"
+                [checked]="status() === opcao.valor"
+                (change)="status.set(opcao.valor)"
+              />
+              <mat-icon aria-hidden="true">check</mat-icon>
+              {{ opcao.rotulo }}
+            </label>
+          }
+        </div>
+      </div>
+      <app-campo rotulo="Ministeriado">
+        <select
+          #campoministeriadoId
+          appControle
+          (change)="ministeriadoId.set(+campoministeriadoId.value || undefined)"
+        >
+          <option value="" [selected]="ministeriadoId() === undefined">Todos</option>
+          @for (ministeriado of dados.ministeriados; track ministeriado.id) {
+            <option [value]="ministeriado.id" [selected]="ministeriado.id === ministeriadoId()">
+              {{ ministeriado.nome }}
+            </option>
+          }
+        </select>
+      </app-campo>
+      <div class="botoes">
+        <button mat-stroked-button type="button" class="limpar" (click)="limpar()">Limpar</button>
+        <button mat-flat-button type="submit">Aplicar</button>
+      </div>
+    </form>
   `,
 })
 export class FiltrosDeEscalasFolha {
   protected readonly dados = inject<DadosDosFiltrosDeEscalas>(MAT_BOTTOM_SHEET_DATA);
-  private readonly folha =
+  protected readonly folha =
     inject<MatBottomSheetRef<FiltrosDeEscalasFolha, FiltrosDeEscalas>>(MatBottomSheetRef);
 
-  protected readonly todas = TODAS;
+  protected readonly situacoes = [
+    { valor: undefined, rotulo: 'Todas' },
+    { valor: 'RASCUNHO', rotulo: 'Rascunho' },
+    { valor: 'PUBLICADA', rotulo: 'Publicada' },
+    { valor: 'CANCELADA', rotulo: 'Cancelada' },
+  ] as const;
   protected readonly de = signal(this.dados.filtros.de ?? '');
   protected readonly ate = signal(this.dados.filtros.ate ?? '');
   protected readonly status = signal<StatusEscala | undefined>(this.dados.filtros.status);
@@ -118,7 +96,8 @@ export class FiltrosDeEscalasFolha {
     this.ministeriadoId.set(undefined);
   }
 
-  protected aplicar(): void {
+  protected aplicar(evento: Event): void {
+    evento.preventDefault();
     this.folha.dismiss({
       de: this.de() || undefined,
       ate: this.ate() || undefined,

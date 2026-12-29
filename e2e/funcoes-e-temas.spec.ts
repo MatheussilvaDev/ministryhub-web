@@ -24,19 +24,17 @@ test('lista as funcoes padrao, cria, edita e desativa uma funcao', async ({
 
   await page.getByRole('button', { name: 'Nova função' }).click();
   await page.getByLabel('Nome').fill('Flauta');
-  await page.getByRole('combobox', { name: 'Tipo' }).click();
-  await page.getByRole('option', { name: 'Instrumento' }).click();
+  await page.getByRole('radio', { name: /^Instrumento/ }).check();
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByRole('button', { name: /^Flauta Instrumento/ })).toBeVisible();
 
   // Nome repetido: o 409 do backend aparece no formulário.
   await page.getByRole('button', { name: 'Nova função' }).click();
   await page.getByLabel('Nome').fill('flauta');
-  await page.getByRole('combobox', { name: 'Tipo' }).click();
-  await page.getByRole('option', { name: 'Instrumento' }).click();
+  await page.getByRole('radio', { name: /^Instrumento/ }).check();
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByRole('alert')).toHaveText('Já existe uma função com este nome.');
-  await page.getByRole('button', { name: 'Voltar' }).click();
+  await page.getByRole('button', { name: 'Fechar' }).click();
 
   await page.getByRole('button', { name: /^Flauta/ }).click();
   await page.getByLabel('Nome').fill('Flauta doce');
@@ -71,6 +69,8 @@ test('funcao em uso nao e excluida: a mensagem do backend aparece', async ({ pag
   await page.goto(`/m/${id}/funcoes`);
   await page.getByRole('button', { name: /^Voz/ }).click();
   await page.getByRole('button', { name: 'Excluir' }).click();
+  // Espera a pergunta: a folha que está fechando também tem um "Excluir".
+  await expect(page.getByRole('heading', { name: /^Excluir .+\?$/ })).toBeVisible();
   await page.getByRole('button', { name: 'Excluir', exact: true }).click();
 
   await expect(page.getByText('Função em uso. Desative-a em vez de excluir.')).toBeVisible();
@@ -85,13 +85,20 @@ test('cria um tema com a ordem sugerida e exclui um sem uso', async ({ page, req
   await semRolagemHorizontal(page);
 
   await page.getByRole('button', { name: 'Novo tema' }).click();
-  await expect(page.getByLabel('Ordem na lista')).not.toHaveValue('');
+  const ordem = page.getByLabel('Ordem na lista');
+  await expect(ordem).not.toHaveValue('');
+  const sugerida = Number(await ordem.inputValue());
+  await page.getByRole('button', { name: 'Aumentar a ordem' }).click();
+  await expect(ordem).toHaveValue(String(sugerida + 1));
+  await semRolagemHorizontal(page);
   await page.getByLabel('Nome').fill('Hino Mariano');
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByRole('button', { name: /Hino Mariano/ })).toBeVisible();
 
   await page.getByRole('button', { name: /Hino Mariano/ }).click();
   await page.getByRole('button', { name: 'Excluir' }).click();
+  // Espera a pergunta: a folha que está fechando também tem um "Excluir".
+  await expect(page.getByRole('heading', { name: /^Excluir .+\?$/ })).toBeVisible();
   await page.getByRole('button', { name: 'Excluir', exact: true }).click();
   await expect(page.getByRole('button', { name: /Hino Mariano/ })).toBeHidden();
 });

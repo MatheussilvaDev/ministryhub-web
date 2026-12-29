@@ -5,7 +5,7 @@ import type { Escala } from '../api/tipos';
 import { MinisterioAtual } from '../core/ministerio-atual';
 import { Avisos } from '../shared/avisos';
 import { ErroApi } from '../shared/erro-api';
-import { umaEscala, umMinisterio, umRecurso } from '../testes';
+import { campoPorRotulo as campo, digitar, umaEscala, umMinisterio, umRecurso } from '../testes';
 import { EscalaApi } from './escala-api';
 import { EscalaFormPage } from './escala-form-page';
 
@@ -38,18 +38,6 @@ describe('EscalaFormPage', () => {
     return { fixture, tela: fixture.nativeElement as HTMLElement };
   }
 
-  function campo(tela: HTMLElement, rotulo: string): HTMLInputElement {
-    return [...tela.querySelectorAll('mat-form-field')]
-      .find((c) => c.querySelector('mat-label')?.textContent?.trim() === rotulo)!
-      .querySelector<HTMLInputElement>('input, textarea')!;
-  }
-
-  function digitar(tela: HTMLElement, rotulo: string, valor: string) {
-    const entrada = campo(tela, rotulo);
-    entrada.value = valor;
-    entrada.dispatchEvent(new Event('input'));
-  }
-
   async function salvar(tela: HTMLElement, fixture: { whenStable(): Promise<unknown> }) {
     tela.querySelector('form')!.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
@@ -65,6 +53,7 @@ describe('EscalaFormPage', () => {
     digitar(tela, 'Fim', '02:00');
     await fixture.whenStable();
     expect(tela.textContent).toContain('Termina no dia seguinte.');
+    expect(tela.querySelector('.resumo')?.textContent).toContain('22h às 2h');
     await salvar(tela, fixture);
 
     expect(api.criar).toHaveBeenCalledWith({

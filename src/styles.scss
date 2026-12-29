@@ -3,6 +3,7 @@
 // Visual: minimalista, fundo branco, preto como cor principal, cinza-claro nos cartões e cantos
 // bem arredondados (botões e itens de menu em pílula). Títulos em Manrope, o resto em Inter.
 @use '@angular/material' as mat;
+@use 'formularios';
 
 html {
   height: 100%;
@@ -135,11 +136,6 @@ input,
 textarea,
 select {
   font-size: max(16px, 1em);
-}
-
-.erro-formulario {
-  margin: 0;
-  color: var(--mat-sys-error);
 }
 
 // Listas das telas em cartões: cada item é um cartão cinza-claro de cantos arredondados, com

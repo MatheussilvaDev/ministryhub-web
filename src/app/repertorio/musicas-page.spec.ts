@@ -1,6 +1,8 @@
 import { type Signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 
 import type { Tema, PaginaDeMusicas } from '../api/tipos';
 import { MinisterioAtual } from '../core/ministerio-atual';
@@ -24,6 +26,7 @@ describe('MusicasPage', () => {
     }),
   };
   const temas = umRecurso<Tema[]>([{ id: 4, nome: 'Conversão', ordem: 9, ativo: true }]);
+  const folha = { open: vi.fn() };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -34,6 +37,7 @@ describe('MusicasPage', () => {
         provideRouter([]),
         { provide: MusicaApi, useValue: api },
         { provide: TemaApi, useValue: { lista: () => temas } },
+        { provide: MatBottomSheet, useValue: folha },
       ],
     });
     TestBed.inject(MinisterioAtual).selecionar(umMinisterio());
@@ -82,30 +86,48 @@ describe('MusicasPage', () => {
     expect(titulos).toEqual(['A', 'B']);
   });
 
-  it('filtra por tema e pelas desativadas tocando nas pilulas', async () => {
-    recurso.value.set(umaPagina([]));
+  it('aplica os filtros da folha e volta para a primeira pagina', async () => {
+    recurso.value.set(umaPagina([umaMusica()], { totalPaginas: 3 }));
+    folha.open.mockReturnValue({ afterDismissed: () => of({ temaId: 4, ativa: false }) });
     const { tela, fixture } = await abrirTela();
-    const pilula = (texto: string) =>
-      [...tela.querySelectorAll<HTMLButtonElement>('.pilula')].find(
-        (b) => b.textContent?.trim() === texto,
-      )!;
+    botao(tela, 'Carregar mais')!.click();
 
-    expect(pilula('Todos os temas').getAttribute('aria-pressed')).toBe('true');
-    pilula('Conversão').click();
-    pilula('Desativadas').click();
+    botao(tela, 'Filtros')!.click();
     await fixture.whenStable();
 
+    expect(folha.open.mock.calls[0][1]).toEqual({ data: { filtros: {}, temas: temas.value() } });
     expect(consulta()).toEqual({
       filtros: { temaId: 4, ativa: false, busca: undefined },
       pagina: 0,
     });
-    expect(pilula('Conversão').getAttribute('aria-pressed')).toBe('true');
-    expect(pilula('Todos os temas').getAttribute('aria-pressed')).toBe('false');
+    const etiquetas = tela.querySelector('mat-chip-set')!.textContent;
+    expect(etiquetas).toContain('Conversão');
+    expect(etiquetas).toContain('Desativadas');
+  });
 
-    pilula('Todos os temas').click();
-    pilula('Desativadas').click();
+  it('fechar a folha sem aplicar mantem os filtros', async () => {
+    recurso.value.set(umaPagina([]));
+    folha.open.mockReturnValue({ afterDismissed: () => of(undefined) });
+    const { tela, fixture } = await abrirTela();
+
+    botao(tela, 'Filtros')!.click();
     await fixture.whenStable();
-    expect(consulta().filtros).toEqual({ temaId: undefined, ativa: undefined, busca: undefined });
+
+    expect(consulta().filtros).toEqual({ busca: undefined });
+    expect(tela.querySelector('mat-chip-set')).toBeNull();
+  });
+
+  it('tira um filtro pela etiqueta e mantem o outro', async () => {
+    recurso.value.set(umaPagina([]));
+    folha.open.mockReturnValue({ afterDismissed: () => of({ temaId: 4, ativa: false }) });
+    const { tela, fixture } = await abrirTela();
+    botao(tela, 'Filtros')!.click();
+    await fixture.whenStable();
+
+    tela.querySelector<HTMLButtonElement>('[aria-label="Tirar o filtro Conversão"]')!.click();
+    await fixture.whenStable();
+
+    expect(consulta().filtros).toEqual({ temaId: undefined, ativa: false, busca: undefined });
   });
 
   it('ministerio inativo desabilita o botao de nova musica', async () => {

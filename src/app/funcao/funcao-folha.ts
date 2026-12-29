@@ -10,11 +10,12 @@ import {
 } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
 
 import type { Funcao, TipoFuncao } from '../api/tipos';
+import { BotaoSalvar } from '../shared/botao-salvar';
+import { CabecalhoDaFolha } from '../shared/cabecalho-da-folha';
+import { Campo, Controle } from '../shared/campo';
 import { errosDaApi } from '../shared/erros-de-formulario';
 import { FuncaoApi, ROTULO_DO_TIPO } from './funcao-api';
 
@@ -30,13 +31,43 @@ export interface DadosDaFolhaDeFuncao {
  */
 export type ResultadoDaFolhaDeFuncao = 'salva' | 'alternarStatus' | 'excluir';
 
+/** As opções de tipo, com o que cada uma quer dizer. */
+const TIPOS: readonly { valor: TipoFuncao; rotulo: string; icone: string; explicacao: string }[] = [
+  {
+    valor: 'VOZ',
+    rotulo: ROTULO_DO_TIPO.VOZ,
+    icone: 'mic',
+    explicacao: 'Habilita a pessoa como vocalista nas escalas.',
+  },
+  {
+    valor: 'INSTRUMENTO',
+    rotulo: ROTULO_DO_TIPO.INSTRUMENTO,
+    icone: 'music_note',
+    explicacao: 'Violão, teclado, bateria.',
+  },
+  {
+    valor: 'OUTRO',
+    rotulo: ROTULO_DO_TIPO.OUTRO,
+    icone: 'more_horiz',
+    explicacao: 'Som, projeção e o que mais precisar.',
+  },
+];
+
 /** Formulário de função em folha inferior: criar, editar, ativar, desativar e excluir. */
 @Component({
   selector: 'app-funcao-folha',
-  imports: [FormField, MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [
+    BotaoSalvar,
+    CabecalhoDaFolha,
+    Campo,
+    Controle,
+    FormField,
+    MatButtonModule,
+    MatIconModule,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './funcao-folha.html',
-  styleUrl: '../shared/folha.scss',
+  styleUrl: './funcao-folha.scss',
 })
 export class FuncaoFolha {
   protected readonly dados = inject<DadosDaFolhaDeFuncao>(MAT_BOTTOM_SHEET_DATA);
@@ -44,7 +75,7 @@ export class FuncaoFolha {
     inject<MatBottomSheetRef<FuncaoFolha, ResultadoDaFolhaDeFuncao>>(MatBottomSheetRef);
   private readonly api = inject(FuncaoApi);
 
-  protected readonly tipos = Object.entries(ROTULO_DO_TIPO) as [TipoFuncao, string][];
+  protected readonly tipos = TIPOS;
 
   protected readonly formulario = form(
     signal<{ nome: string; tipo: TipoFuncao | '' }>({

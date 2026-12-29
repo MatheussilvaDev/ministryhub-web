@@ -23,6 +23,7 @@ describe('Shell', () => {
               { path: 'funcoes', component: Vazia },
               { path: 'ministeriados/:id', component: Vazia },
               { path: 'escalas', component: Vazia },
+              { path: 'escalas/nova', component: Vazia, data: { formulario: true } },
             ],
           },
         ]),
@@ -73,6 +74,20 @@ describe('Shell', () => {
     await TestBed.inject(Router).navigateByUrl('/m/7/escalas');
     await TestBed.inject(ApplicationRef).whenStable();
     expect(ministerio().classList).not.toContain('destacado');
+  });
+
+  it('no celular, o formulario em tela inteira fica sem topo e sem barra', async () => {
+    const tela = await abrir('ATIVO');
+
+    await TestBed.inject(Router).navigateByUrl('/m/7/escalas/nova');
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(tela.querySelector('.topo')).toBeNull();
+    expect(tela.querySelector('nav.navegacao')).toBeNull();
+
+    await TestBed.inject(Router).navigateByUrl('/m/7/escalas');
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(tela.querySelector('.topo')).not.toBeNull();
+    expect(tela.querySelector('nav.navegacao')).not.toBeNull();
   });
 
   it('no celular, o menu lateral tem os destinos, os cadastros e o sair', async () => {

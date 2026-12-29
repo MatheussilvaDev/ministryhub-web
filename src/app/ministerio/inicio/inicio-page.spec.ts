@@ -4,7 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 
 import { MinisterioAtual } from '../../core/ministerio-atual';
 import { ErroApi } from '../../shared/erro-api';
-import { umMinisterio } from '../../testes';
+import { digitar as digitarNoCampo, umMinisterio } from '../../testes';
 import { MinisterioApi } from '../ministerio-api';
 import { InicioPage } from './inicio-page';
 
@@ -27,11 +27,7 @@ describe('InicioPage', () => {
     const tela = fixture.nativeElement as HTMLElement;
 
     async function digitar(rotulo: string, valor: string) {
-      const campo = [...tela.querySelectorAll('mat-form-field')]
-        .find((f) => f.querySelector('mat-label')?.textContent?.trim() === rotulo)!
-        .querySelector('input')!;
-      campo.value = valor;
-      campo.dispatchEvent(new Event('input'));
+      digitarNoCampo(tela, rotulo, valor);
       await fixture.whenStable();
     }
 

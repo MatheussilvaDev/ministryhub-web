@@ -127,3 +127,36 @@ export function umRecurso<T>(valor?: T) {
     reload: vi.fn(),
   };
 }
+
+/** O campo de um formulário pelo rótulo, sem contar o "(opcional)". */
+export function campoPorRotulo(tela: HTMLElement, rotulo: string): HTMLInputElement {
+  const etiqueta = [...tela.querySelectorAll<HTMLLabelElement>('label.rotulo-do-campo')].find(
+    (label) => label.textContent?.replace('(opcional)', '').trim() === rotulo,
+  )!;
+  return tela.querySelector<HTMLInputElement>(`#${etiqueta.htmlFor}`)!;
+}
+
+export function digitar(tela: HTMLElement, rotulo: string, valor: string): void {
+  const campo = campoPorRotulo(tela, rotulo);
+  campo.value = valor;
+  campo.dispatchEvent(new Event('input'));
+}
+
+/** Toca numa opção (rádio, caixa de marcar ou pílula) pelo texto dela ou pelo `aria-label`. */
+export function tocarOpcao(tela: Element, texto: string): void {
+  [...tela.querySelectorAll<HTMLElement>('label.opcao')]
+    .find(
+      (opcao) =>
+        opcao.textContent?.includes(texto) ||
+        opcao.querySelector('input')!.getAttribute('aria-label') === texto,
+    )!
+    .querySelector('input')!
+    .click();
+}
+
+/** Uma ação em linha ("Inativar", "Excluir"), que tem ícone e explicação junto do nome. */
+export function acaoEmLinha(tela: HTMLElement, texto: string): HTMLButtonElement | undefined {
+  return [...tela.querySelectorAll<HTMLButtonElement>('.linha-de-acao')].find((acao) =>
+    acao.textContent?.includes(texto),
+  );
+}

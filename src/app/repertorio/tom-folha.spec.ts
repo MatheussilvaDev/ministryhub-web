@@ -4,7 +4,7 @@ import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bott
 import type { PaginaDeMinisteriados } from '../api/tipos';
 import { MinisteriadoApi } from '../ministeriado/ministeriado-api';
 import { ErroApi } from '../shared/erro-api';
-import { umaMusica, umaPagina, umMinisteriado, umRecurso } from '../testes';
+import { tocarOpcao, umaMusica, umaPagina, umMinisteriado, umRecurso } from '../testes';
 import { MusicaApi } from './musica-api';
 import { type DadosDaFolhaDeTom, TomFolha } from './tom-folha';
 
@@ -37,12 +37,6 @@ describe('TomFolha', () => {
     return { fixture, tela: fixture.nativeElement as HTMLElement };
   }
 
-  function digitarTom(tela: HTMLElement, valor: string) {
-    const campo = tela.querySelector<HTMLInputElement>('input')!;
-    campo.value = valor;
-    campo.dispatchEvent(new Event('input'));
-  }
-
   it('oferece so quem tem voz e ainda nao tem tom nesta musica', async () => {
     const { fixture } = abrir({
       musica: umaMusica(),
@@ -57,7 +51,7 @@ describe('TomFolha', () => {
     expect(vocalistas.map((v) => v.nome)).toEqual(['Bia']);
   });
 
-  it('troca o tom normalizado e devolve a musica atualizada', async () => {
+  it('troca o tom por toque e devolve a musica atualizada', async () => {
     const atualizada = umaMusica({
       tonsVocalistas: [{ ministeriadoId: 8, nome: 'Ana', tom: 'Bb' }],
     });
@@ -69,7 +63,9 @@ describe('TomFolha', () => {
     });
     await fixture.whenStable();
 
-    digitarTom(tela, ' bB ');
+    tocarOpcao(tela, 'B');
+    await fixture.whenStable();
+    tocarOpcao(tela, 'bemol');
     tela.querySelector('form')!.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
 
@@ -99,11 +95,8 @@ describe('TomFolha', () => {
     const { fixture, tela } = abrir({ musica: null, tons: [], tom: null });
     await fixture.whenStable();
 
-    const componente = fixture.componentInstance as unknown as {
-      formulario: { ministeriadoId: () => { value: { set(valor: number): void } } };
-    };
-    componente.formulario.ministeriadoId().value.set(9);
-    digitarTom(tela, 'd');
+    tocarOpcao(tela, 'Bia');
+    tocarOpcao(tela.querySelector('app-seletor-de-tom')!, 'D');
     tela.querySelector('form')!.dispatchEvent(new Event('submit'));
     await fixture.whenStable();
 
@@ -112,5 +105,17 @@ describe('TomFolha', () => {
       acao: 'definido',
       tom: { ministeriadoId: 9, nome: 'Bia', tom: 'D' },
     });
+  });
+
+  it('sem vocalista e sem tom, mostra o que falta', async () => {
+    const { fixture, tela } = abrir({ musica: null, tons: [], tom: null });
+    await fixture.whenStable();
+
+    tela.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+
+    expect(tela.textContent).toContain('Escolha o vocalista.');
+    expect(tela.textContent).toContain('Escolha o tom.');
+    expect(folha.dismiss).not.toHaveBeenCalled();
   });
 });

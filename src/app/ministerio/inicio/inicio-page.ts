@@ -9,15 +9,13 @@ import {
   submit,
 } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatListModule } from '@angular/material/list';
 import { Router, RouterLink } from '@angular/router';
 
 import type { Ministerio } from '../../api/tipos';
 import { MinisterioAtual } from '../../core/ministerio-atual';
+import { BotaoSalvar } from '../../shared/botao-salvar';
+import { Campo, Controle } from '../../shared/campo';
 import { errosDaApi } from '../../shared/erros-de-formulario';
 import { MinisterioApi } from '../ministerio-api';
 
@@ -27,16 +25,7 @@ import { MinisterioApi } from '../ministerio-api';
  */
 @Component({
   selector: 'app-inicio-page',
-  imports: [
-    FormField,
-    MatButtonModule,
-    MatCardModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    MatListModule,
-    RouterLink,
-  ],
+  imports: [BotaoSalvar, Campo, Controle, FormField, MatButtonModule, MatIconModule, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inicio-page.html',
   styleUrl: './inicio-page.scss',

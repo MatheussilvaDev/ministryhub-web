@@ -1,85 +1,121 @@
-<h2>{{ atual ? atual.titulo : 'Pôr uma música' }}</h2>
-
-@if (!atual) {
-  <mat-form-field>
-    <mat-label>Música</mat-label>
-    <input
-      #campoBusca
-      matInput
-      type="search"
-      autocomplete="off"
-      [matAutocomplete]="opcoesDeMusica"
-      (input)="busca.set(campoBusca.value); escolhida.set(null)"
-    />
-    <mat-autocomplete
-      #opcoesDeMusica="matAutocomplete"
-      [displayWith]="nomeDaMusica"
-      (optionSelected)="escolhida.set($event.option.value)"
-    >
-      @for (musica of encontradas(); track musica.id) {
-        <mat-option [value]="musica">
-          {{ musica.titulo }}
-          @if (musica.artista) {
-            <small> · {{ musica.artista }}</small>
-          }
-        </mat-option>
-      }
-    </mat-autocomplete>
-    <mat-hint>Busque pelo título ou artista no repertório.</mat-hint>
-  </mat-form-field>
-}
-
-<mat-form-field>
-  <mat-label>Tema</mat-label>
-  <mat-select [value]="temaId()" (selectionChange)="temaId.set($event.value)">
-    <mat-option [value]="null">Sem tema</mat-option>
-    @for (tema of opcoesDeTema(); track tema.id) {
-      <mat-option [value]="tema.id">{{ tema.nome }}</mat-option>
-    }
-  </mat-select>
-</mat-form-field>
-
-<mat-form-field>
-  <mat-label>Vocalista</mat-label>
-  <mat-select [value]="vocalistaId()" (selectionChange)="vocalistaId.set($event.value)">
-    <mat-option [value]="null">Sem vocalista</mat-option>
-    @for (integrante of vocalistas; track integrante.id) {
-      <mat-option [value]="integrante.ministeriadoId">{{ integrante.nome }}</mat-option>
-    }
-  </mat-select>
-  @if (vocalistas.length === 0) {
-    <mat-hint>Escale alguém com função de voz para escolher o vocalista.</mat-hint>
-  }
-</mat-form-field>
-
-<mat-form-field>
-  <mat-label>Tom</mat-label>
-  <input
-    #campoTom
-    matInput
-    autocomplete="off"
-    autocapitalize="characters"
-    [value]="tom()"
-    (input)="tom.set(campoTom.value)"
+<form class="folha" novalidate (submit)="salvar($event)">
+  <app-cabecalho-da-folha
+    [titulo]="atual ? atual.titulo : 'Pôr uma música'"
+    [subtitulo]="dados.escala.titulo"
+    (fechar)="fechar()"
   />
-  <mat-hint>Vazio: o tom do vocalista ou, sem ele, o original.</mat-hint>
-</mat-form-field>
 
-@if (erro(); as mensagem) {
-  <p class="erro-formulario" role="alert">{{ mensagem }}</p>
-}
+  @if (!atual) {
+    <div class="busca-e-opcoes">
+      <app-campo rotulo="Música">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          #campoBusca
+          appControle
+          type="search"
+          autocomplete="off"
+          placeholder="Buscar pelo título ou artista"
+          (input)="busca.set(campoBusca.value)"
+          (keydown.enter)="$event.preventDefault()"
+        />
+      </app-campo>
+      <div class="linhas" role="radiogroup" aria-label="Música">
+        @for (musica of encontradas().mostradas; track musica.id) {
+          <label class="opcao linha">
+            <input
+              type="radio"
+              name="musica"
+              [checked]="escolhida()?.id === musica.id"
+              (change)="escolhida.set(musica)"
+            />
+            <span class="textos-da-linha">
+              {{ musica.titulo }}
+              @if (musica.artista) {
+                <small>{{ musica.artista }}</small>
+              }
+            </span>
+            @if (musica.tomOriginal) {
+              <span class="tom-em-linha">{{ musica.tomOriginal }}</span>
+            }
+            <span class="marcador"><mat-icon aria-hidden="true">check</mat-icon></span>
+          </label>
+        } @empty {
+          @if (!carregando()) {
+            <p class="dica-do-campo">Nenhuma música encontrada.</p>
+          }
+        }
+        @if (encontradas().escondidas > 0) {
+          <p class="dica-do-campo">
+            Mais {{ encontradas().escondidas }} no repertório. Busque pelo título ou artista.
+          </p>
+        }
+      </div>
+    </div>
+  }
 
-<div class="acoes">
-  <button mat-button type="button" (click)="fechar()">Voltar</button>
-  <button mat-flat-button type="button" [disabled]="salvando()" (click)="salvar()">
-    {{ atual ? 'Salvar' : 'Pôr na escala' }}
-  </button>
-</div>
+  <app-campo rotulo="Tema" opcional>
+    <select #campoTema appControle (change)="temaId.set(+campoTema.value || null)">
+      <option value="">Sem tema</option>
+      @for (tema of opcoesDeTema(); track tema.id) {
+        <option [value]="tema.id" [selected]="tema.id === temaId()">{{ tema.nome }}</option>
+      }
+    </select>
+  </app-campo>
 
-@if (atual) {
-  <div class="acoes-secundarias">
-    <button mat-button type="button" class="excluir" [disabled]="salvando()" (click)="tirar()">
-      Tirar da escala
-    </button>
+  <div class="grupo-de-campo">
+    <span class="rotulo-do-campo" id="rotulo-vocalista">Vocalista</span>
+    @if (vocalistas.length > 0) {
+      <div class="pilulas" role="radiogroup" aria-labelledby="rotulo-vocalista">
+        @for (integrante of vocalistas; track integrante.id) {
+          <label class="opcao">
+            <input
+              type="radio"
+              name="vocalista"
+              [checked]="vocalistaId() === integrante.ministeriadoId"
+              (change)="vocalistaId.set(integrante.ministeriadoId)"
+            />
+            <mat-icon aria-hidden="true">check</mat-icon>
+            {{ integrante.nome }}
+          </label>
+        }
+        <label class="opcao">
+          <input
+            type="radio"
+            name="vocalista"
+            [checked]="vocalistaId() === null"
+            (change)="vocalistaId.set(null)"
+          />
+          <mat-icon aria-hidden="true">check</mat-icon>
+          Sem vocalista
+        </label>
+      </div>
+    } @else {
+      <p class="dica-do-campo">Escale alguém com função de voz para escolher o vocalista.</p>
+    }
   </div>
-}
+
+  <app-campo-de-tom
+    rotulo="Tom"
+    dica="Sem escolher, vale o tom do vocalista ou o original."
+    [semTom]="tomQueVale()"
+    [(value)]="tom"
+  />
+
+  @if (erro(); as mensagem) {
+    <p class="erro-formulario" role="alert">{{ mensagem }}</p>
+  }
+
+  <div class="botoes">
+    <button mat-stroked-button type="button" class="cancelar" (click)="fechar()">Cancelar</button>
+    <app-botao-salvar [rotulo]="atual ? 'Salvar' : 'Pôr na escala'" [salvando]="salvando()" />
+  </div>
+
+  @if (atual) {
+    <div class="outras-acoes">
+      <button type="button" class="linha-de-acao perigo" [disabled]="salvando()" (click)="tirar()">
+        <mat-icon aria-hidden="true">delete</mat-icon>
+        Tirar da escala
+      </button>
+    </div>
+  }
+</form>

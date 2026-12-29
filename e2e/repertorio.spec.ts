@@ -24,17 +24,18 @@ test('cadastra uma musica com tom e temas, edita e desativa', async ({ page, req
   await expect(page).toHaveURL(`/m/${id}/repertorio/nova`);
   await page.getByLabel('Título', { exact: true }).fill('Noite de Paz');
   await page.getByLabel('Artista').fill('Franz Gruber');
-  await page.getByLabel('Tom original').fill('H');
-  await page.getByLabel('Link da cifra').fill('cifras.example/noite');
+  await page.getByLabel('Cifra').fill('cifras.example/noite');
   await page.getByRole('button', { name: 'Salvar' }).click();
-  await expect(page.getByText('Use uma nota de A a G')).toBeVisible();
   await expect(page.getByText('Use um link que comece com http:// ou https://.')).toBeVisible();
   await semRolagemHorizontal(page);
 
-  await page.getByLabel('Tom original').fill(' f#M ');
-  await page.getByLabel('Link da cifra').fill('https://cifras.example/noite');
-  await page.getByRole('option', { name: 'Conversão' }).click();
-  await page.getByRole('option', { name: 'Marianas' }).click();
+  await page.getByRole('button', { name: /^Tom original/ }).click();
+  await page.getByRole('radio', { name: 'F', exact: true }).check();
+  await page.getByRole('radio', { name: 'sustenido' }).check();
+  await page.getByRole('radio', { name: 'Menor' }).check();
+  await page.getByLabel('Cifra').fill('https://cifras.example/noite');
+  await page.getByRole('checkbox', { name: 'Conversão' }).check();
+  await page.getByRole('checkbox', { name: 'Marianas' }).check();
   await page.getByRole('button', { name: 'Salvar' }).click();
 
   await expect(page).toHaveURL(`/m/${id}/repertorio`);
@@ -43,17 +44,16 @@ test('cadastra uma musica com tom e temas, edita e desativa', async ({ page, req
   await expect(musica).toContainText('Tom F#m');
 
   await musica.click();
-  await expect(page.getByRole('option', { name: 'Conversão' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
+  await expect(page.getByRole('checkbox', { name: 'Conversão' })).toBeChecked();
   const cifra = page.getByRole('link', { name: 'Abrir a cifra' });
   await expect(cifra).toHaveAttribute('href', 'https://cifras.example/noite');
   await expect(cifra).toHaveAttribute('target', '_blank');
   await expect(page.getByText('Ainda não foi tocada')).toBeVisible();
   await semRolagemHorizontal(page);
 
-  await page.getByLabel('Tom original').fill('G');
+  await page.getByRole('button', { name: 'Tom original: F#m' }).click();
+  await page.getByRole('button', { name: 'Limpar o tom' }).click();
+  await page.getByRole('radio', { name: 'G', exact: true }).check();
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByRole('link', { name: /Noite de Paz/ })).toContainText('Tom G');
 
@@ -63,7 +63,9 @@ test('cadastra uma musica com tom e temas, edita e desativa', async ({ page, req
   await page.getByRole('link', { name: 'Voltar para a lista' }).click();
   await expect(page.getByRole('link', { name: /Noite de Paz/ })).toBeHidden();
 
-  await page.getByRole('button', { name: 'Desativadas' }).click();
+  await page.getByRole('button', { name: 'Filtros' }).click();
+  await page.getByRole('radio', { name: 'Desativadas' }).check();
+  await page.getByRole('button', { name: 'Aplicar' }).click();
   await expect(page.getByRole('link', { name: /Noite de Paz/ })).toContainText('Desativada');
 });
 
@@ -84,13 +86,14 @@ test('busca, filtra por tema e mostra o 409 de musica repetida', async ({ page, 
   await expect(page.getByRole('link', { name: /Pão da Vida/ })).toBeVisible();
   await page.getByLabel('Buscar por título ou artista').fill('');
 
-  await page.getByRole('button', { name: 'Conversão', exact: true }).click();
-  await expect(page.getByText('1 música', { exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Conversão', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  await page.getByRole('button', { name: 'Filtros' }).click();
+  await page.getByRole('radio', { name: 'Conversão' }).check();
   await semRolagemHorizontal(page);
+  await page.getByRole('button', { name: 'Aplicar' }).click();
+  await expect(page.getByText('1 música', { exact: true })).toBeVisible();
+  await semRolagemHorizontal(page);
+  await page.getByRole('button', { name: 'Tirar o filtro Conversão' }).click();
+  await expect(page.getByText('2 músicas')).toBeVisible();
 
   await page.getByRole('button', { name: 'Nova música' }).click();
   await expect(page).toHaveURL(`/m/${id}/repertorio/nova`);
@@ -119,10 +122,9 @@ test('define, troca e remove o tom de um vocalista', async ({ page, request }) =
   await page.goto(`/m/${id}/repertorio/${musica}`);
   await expect(page.getByText('Nenhum vocalista tem tom nesta música.')).toBeVisible();
   await page.getByRole('button', { name: 'Definir tom de um vocalista' }).click();
-  await page.getByRole('combobox', { name: 'Vocalista' }).click();
-  await expect(page.getByRole('option', { name: 'Caio Violão' })).toBeHidden();
-  await page.getByRole('option', { name: 'Ana Voz' }).click();
-  await page.getByLabel('Tom', { exact: true }).fill('a');
+  await page.getByRole('radio', { name: 'Ana Voz' }).check();
+  await expect(page.getByRole('radio', { name: 'Caio Violão' })).toBeHidden();
+  await page.getByRole('radio', { name: 'A', exact: true }).check();
   await page.getByRole('button', { name: 'Salvar' }).last().click();
 
   const tom = page.getByRole('button', { name: /Ana Voz/ });
@@ -130,7 +132,8 @@ test('define, troca e remove o tom de um vocalista', async ({ page, request }) =
   await semRolagemHorizontal(page);
 
   await tom.click();
-  await page.getByLabel('Tom', { exact: true }).fill('Bb');
+  await page.getByRole('radio', { name: 'B', exact: true }).check();
+  await page.getByRole('radio', { name: 'bemol' }).check();
   await page.getByRole('button', { name: 'Salvar' }).last().click();
   await expect(page.getByRole('button', { name: /Ana Voz/ })).toContainText('Bb');
 
@@ -150,13 +153,12 @@ test('cadastra a musica nova ja com o tom de dois vocalistas', async ({ page, re
   await page.goto(`/m/${id}/repertorio/nova`);
   await page.getByLabel('Título', { exact: true }).fill('Ressuscitou');
   for (const [vocalista, tom] of [
-    ['Ana Voz', 'a'],
+    ['Ana Voz', 'A'],
     ['Bia Voz', 'D'],
   ]) {
     await page.getByRole('button', { name: 'Definir tom de um vocalista' }).click();
-    await page.getByRole('combobox', { name: 'Vocalista' }).click();
-    await page.getByRole('option', { name: vocalista }).click();
-    await page.getByLabel('Tom', { exact: true }).fill(tom);
+    await page.getByRole('radio', { name: vocalista }).check();
+    await page.getByRole('radio', { name: tom, exact: true }).check();
     await page.getByRole('button', { name: 'Salvar' }).last().click();
     await expect(page.getByRole('button', { name: new RegExp(vocalista) })).toBeVisible();
   }
@@ -178,7 +180,7 @@ test('so exclui musica que nao esta em escala', async ({ page, request }) => {
 
   await page.goto(`/m/${id}/repertorio/${usada}`);
   await expect(page.getByText('Está em alguma escala')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Excluir' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Excluir' })).toBeDisabled();
 
   await page.goto(`/m/${id}/repertorio`);
   await page.getByRole('link', { name: /Livre/ }).click();
