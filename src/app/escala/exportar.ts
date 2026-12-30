@@ -13,14 +13,21 @@ export function textoDasEscalas(escalas: Escala[]): string {
   return escalas.map(blocoDaEscala).join('\n\n');
 }
 
-function blocoDaEscala(escala: Escala): string {
-  const [, mes, dia] = partesDe(escala.inicio).data.split('-');
-  return [`Escala ${dia}/${mes}`, `Momento ES: ${MOMENTO_ES}`, ...linhasDasFuncoes(escala)].join(
-    '\n',
-  );
+/** O WhatsApp mostra em negrito o que está entre asteriscos. */
+function negrito(titulo: string): string {
+  return `*${titulo}*`;
 }
 
-/** "Vozes: @Ana e @Bia", uma linha por função. Quem recusou não vai servir e fica de fora. */
+function blocoDaEscala(escala: Escala): string {
+  const [, mes, dia] = partesDe(escala.inicio).data.split('-');
+  return [
+    negrito(`Escala ${dia}/${mes}`),
+    `${negrito('Momento ES')}: ${MOMENTO_ES}`,
+    ...linhasDasFuncoes(escala),
+  ].join('\n');
+}
+
+/** "*Vozes*: @Ana e @Bia", uma linha por função. Quem recusou não vai servir e fica de fora. */
 function linhasDasFuncoes(escala: Escala): string[] {
   const porFuncao = new Map<number, { nome: string; voz: boolean; pessoas: string[] }>();
   for (const integrante of escala.integrantes.filter((i) => i.confirmacao !== 'RECUSADO')) {
@@ -33,7 +40,8 @@ function linhasDasFuncoes(escala: Escala): string[] {
   return [...porFuncao.values()]
     .sort((a, b) => posicao(a) - posicao(b) || a.nome.localeCompare(b.nome, 'pt-BR'))
     .map(
-      ({ nome, pessoas }) => `${rotulo(nome, pessoas.length)}: ${emLista(mencoes(nome, pessoas))}`,
+      ({ nome, pessoas }) =>
+        `${negrito(rotulo(nome, pessoas.length))}: ${emLista(mencoes(nome, pessoas))}`,
     );
 }
 
