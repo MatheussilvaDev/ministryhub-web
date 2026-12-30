@@ -20,8 +20,11 @@ import { ErroApi } from '../shared/erro-api';
 import { Esqueleto } from '../shared/esqueleto';
 import { EstadoVazio } from '../shared/estado-vazio';
 import { EscalaApi, type FiltrosDeEscalas, ROTULO_DO_STATUS } from './escala-api';
+import { hojeNoMinisterio } from './datas';
+import { type DadosDaExportacao, ExportarEscalasFolha } from './exportar-escalas-folha';
 import { LinhaDeEscala } from './linha-de-escala';
 import { type DadosDosFiltrosDeEscalas, FiltrosDeEscalasFolha } from './filtros-de-escalas-folha';
+import { mesParaMontar } from './mes';
 import { VisoesDeEscalas } from './visoes-de-escalas';
 
 /** "13/12" de "2026-12-13". */
@@ -106,6 +109,13 @@ export class EscalasPage {
 
   protected nova(): void {
     void this.router.navigate(['nova'], { relativeTo: this.rota });
+  }
+
+  /** Começa com o mês do próximo domingo, o mesmo que a visão "Mês" abre. */
+  protected exportar(): void {
+    this.bottomSheet.open<ExportarEscalasFolha, DadosDaExportacao>(ExportarEscalasFolha, {
+      data: { mes: mesParaMontar(hojeNoMinisterio()) },
+    });
   }
 
   protected carregarMais(): void {

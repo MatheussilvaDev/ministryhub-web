@@ -65,7 +65,7 @@ export class EscalaApi {
     return this.detalhes(await this.resumos(de, ate));
   }
 
-  /** Como `completas`, sem as canceladas, para a tela de Início. */
+  /** Como `completas`, sem as canceladas, para a tela de Início e para exportar. */
   async agenda(de: string, ate: string): Promise<Escala[]> {
     const escalas = await this.resumos(de, ate);
     return this.detalhes(escalas.filter((escala) => escala.status !== 'CANCELADA'));
