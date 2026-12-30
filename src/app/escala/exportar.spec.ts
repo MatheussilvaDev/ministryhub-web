@@ -40,18 +40,18 @@ describe('textoDasEscalas', () => {
       ),
     ]);
 
-    expect(texto).toBe(`Escala 06/12
-Momento ES: Mini IDE
-Vozes: @Ana Luiza Secati, @Gabriel Firmino e @Iza Caetano
-Violão: @Duda Bonfim
-Cajon: @Paulinho JST
+    expect(texto).toBe(`*Escala 06/12*
+*Momento ES*: Mini IDE
+*Vozes*: @Ana Luiza Secati, @Gabriel Firmino e @Iza Caetano
+*Violão*: @Duda Bonfim
+*Cajon*: @Paulinho JST
 
-Escala 13/12
-Momento ES: Mini IDE
-Vozes: @Gabriel Firmino e @Iza Caetano
-Violão: Matheus&Kauan
-Bateria: @Pedro Bonfim
-Baixo: @Paulinho JST`);
+*Escala 13/12*
+*Momento ES*: Mini IDE
+*Vozes*: @Gabriel Firmino e @Iza Caetano
+*Violão*: Matheus&Kauan
+*Bateria*: @Pedro Bonfim
+*Baixo*: @Paulinho JST`);
   });
 
   it('so junta Matheus e Kauan quando os dois estao no violao', () => {
@@ -65,8 +65,8 @@ Baixo: @Paulinho JST`);
       ),
     ]);
 
-    expect(texto).toContain('Vozes: @Kauan Silva e @Matheus Pereira\nViolão: @Matheus Pereira');
-    expect(texto).toContain('Violão: Matheus&Kauan e @Duda Bonfim');
+    expect(texto).toContain('*Vozes*: @Kauan Silva e @Matheus Pereira\n*Violão*: @Matheus Pereira');
+    expect(texto).toContain('*Violão*: Matheus&Kauan e @Duda Bonfim');
   });
 
   it('deixa de fora quem recusou, usa Voz para uma pessoa e poe outras funcoes no fim', () => {
@@ -77,6 +77,8 @@ Baixo: @Paulinho JST`);
       }),
     ]);
 
-    expect(texto).toBe('Escala 06/12\nMomento ES: Mini IDE\nVoz: @Ana\nBaixo: @Caio\nFlauta: @Bia');
+    expect(texto).toBe(
+      '*Escala 06/12*\n*Momento ES*: Mini IDE\n*Voz*: @Ana\n*Baixo*: @Caio\n*Flauta*: @Bia',
+    );
   });
 });

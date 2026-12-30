@@ -13,7 +13,7 @@ describe('ExportarEscalasFolha', () => {
   const folha = { dismiss: vi.fn() };
   const avisos = { sucesso: vi.fn() };
   const areaDeTransferencia = { copy: vi.fn() };
-  const TEXTO = 'Escala 13/12\nMomento ES: Mini IDE\nVoz: @Ana Souza';
+  const TEXTO = '*Escala 13/12*\n*Momento ES*: Mini IDE\n*Voz*: @Ana Souza';
 
   beforeEach(() => {
     vi.resetAllMocks();
@@ -60,9 +60,9 @@ describe('ExportarEscalasFolha', () => {
 
   it('copia o texto como a pessoa ajustou', async () => {
     const { copiar, mudar } = await abrir();
-    await mudar('Texto', 'Escala 13/12\nVoz: @Eu');
+    await mudar('Texto', '*Escala 13/12*\n*Voz*: @Eu');
     await copiar();
-    expect(areaDeTransferencia.copy).toHaveBeenCalledWith('Escala 13/12\nVoz: @Eu');
+    expect(areaDeTransferencia.copy).toHaveBeenCalledWith('*Escala 13/12*\n*Voz*: @Eu');
   });
 
   it('busca de novo quando o periodo muda e nao busca com periodo invalido', async () => {

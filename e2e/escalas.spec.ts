@@ -337,14 +337,14 @@ test('exporta as escalas do periodo como texto para o WhatsApp', async ({ page, 
   const diaEMes = (data: string) => `${data.slice(8, 10)}/${data.slice(5, 7)}`;
   await expect(page.getByLabel('Texto', { exact: true })).toHaveValue(
     [
-      `Escala ${diaEMes(daquiA(2))}`,
-      'Momento ES: Mini IDE',
-      'Voz: @Ana Voz',
-      'Violão: @Bruno Violão',
+      `*Escala ${diaEMes(daquiA(2))}*`,
+      '*Momento ES*: Mini IDE',
+      '*Voz*: @Ana Voz',
+      '*Violão*: @Bruno Violão',
       '',
-      `Escala ${diaEMes(daquiA(9))}`,
-      'Momento ES: Mini IDE',
-      'Voz: @Ana Voz',
+      `*Escala ${diaEMes(daquiA(9))}*`,
+      '*Momento ES*: Mini IDE',
+      '*Voz*: @Ana Voz',
     ].join('\n'),
   );
   await semRolagemHorizontal(page);
