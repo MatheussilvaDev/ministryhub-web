@@ -1,6 +1,10 @@
 <header class="cabecalho-tela">
   <h1>Escalas</h1>
   <div class="acoes-tela">
+    <button mat-stroked-button type="button" (click)="exportar()">
+      <mat-icon>ios_share</mat-icon>
+      Exportar
+    </button>
     <a
       mat-stroked-button
       [routerLink]="['..', 'nova']"

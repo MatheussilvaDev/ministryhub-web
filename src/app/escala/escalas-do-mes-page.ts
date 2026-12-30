@@ -34,6 +34,7 @@ import {
 } from './datas';
 import { EscalaApi } from './escala-api';
 import { EtiquetaDaEscala } from './etiqueta-da-escala';
+import { type DadosDaExportacao, ExportarEscalasFolha } from './exportar-escalas-folha';
 import { type DadosDaFuncaoNoDia, FuncaoNoDiaFolha } from './funcao-no-dia-folha';
 import {
   type DiaDoMes,
@@ -192,6 +193,12 @@ export class EscalasDoMesPage {
     this.dados.reload();
     this.ministeriados.reload();
     this.todasAsFuncoes.reload();
+  }
+
+  protected exportar(): void {
+    this.bottomSheet.open<ExportarEscalasFolha, DadosDaExportacao>(ExportarEscalasFolha, {
+      data: { mes: this.mesAtual() },
+    });
   }
 
   protected async alterarPadrao(): Promise<void> {

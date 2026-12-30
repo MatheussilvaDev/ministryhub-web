@@ -319,3 +319,36 @@ test('abre pelo cartao do mes um domingo sem ninguem, poe musica e volta para o 
   await dias.nth(1).click({ position: { x: 6, y: 40 } });
   await expect(page.getByRole('heading', { name: 'Grupo de Jovens' })).toBeVisible();
 });
+
+test('exporta as escalas do periodo como texto para o WhatsApp', async ({ page, request }) => {
+  const { id, voz, violao, ana, bruno } = await prepararMinisterio(request);
+  const primeira = await criarEscala(request, id, { dias: 2 });
+  await adicionarIntegrante(request, id, primeira, ana, [voz]);
+  await adicionarIntegrante(request, id, primeira, bruno, [violao]);
+  const segunda = await criarEscala(request, id, { dias: 9 });
+  await adicionarIntegrante(request, id, segunda, ana, [voz]);
+
+  await page.goto(`/m/${id}/escalas`);
+  await semRolagemHorizontal(page);
+  await page.getByRole('button', { name: 'Exportar' }).click();
+  await page.getByLabel('Data início', { exact: true }).fill(daquiA(1));
+  await page.getByLabel('Data fim', { exact: true }).fill(daquiA(9));
+
+  const diaEMes = (data: string) => `${data.slice(8, 10)}/${data.slice(5, 7)}`;
+  await expect(page.getByLabel('Texto', { exact: true })).toHaveValue(
+    [
+      `Escala ${diaEMes(daquiA(2))}`,
+      'Momento ES: Mini IDE',
+      'Voz: @Ana Voz',
+      'Violão: @Bruno Violão',
+      '',
+      `Escala ${diaEMes(daquiA(9))}`,
+      'Momento ES: Mini IDE',
+      'Voz: @Ana Voz',
+    ].join('\n'),
+  );
+  await semRolagemHorizontal(page);
+  await page.getByRole('button', { name: 'Copiar' }).click();
+  await expect(page.getByText('Escalas copiadas. É só colar no WhatsApp.')).toBeVisible();
+  await expect(page.getByLabel('Texto', { exact: true })).toBeHidden();
+});
